@@ -85,7 +85,8 @@ class TestInteractiveJsContract(unittest.TestCase):
 
     def test_useful_inserted_after_sources(self):
         self.assertIn("details.src", self.text)
-        self.assertIn("htlb-useful", self.text)
+        self.assertIn("htlb-vote", self.text)
+        self.assertNotIn("htlb-useful", self.text)
         self.assertNotRegex(
             self.text,
             r"insertBefore\(bar,\s*title\.nextSibling\)",

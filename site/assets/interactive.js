@@ -1,10 +1,4 @@
-/**
- * HTLB interactive client — guest sync + optional OAuth (Google/GitHub).
- * Guest: X-HTLB-Sync. User: Authorization Bearer. Never mix.
- *
- * Auth/sync only on book.dlgrv.com (+ local preview). GitHub Pages stays
- * a static mirror without account UI.
- */
+
 (function () {
   'use strict';
 
@@ -41,7 +35,6 @@
     return;
   }
 
-  // Local preview (:8000) talks to make api-dev (:8090) unless __HTLB_API_FORCE__ is set.
   var _host = (typeof location !== 'undefined' && location.hostname) || '';
   var _local = _host === '127.0.0.1' || _host === 'localhost';
   var API =
@@ -112,7 +105,7 @@
       return null;
     }
   }
-  /** Prefer name, then username/nick, then email. */
+
   function authDisplayName(u) {
     if (!u) return '';
     var name = String(u.name || '').trim();
@@ -163,11 +156,12 @@
     return h;
   }
 
-  /** Useful endpoints: Bearer only — never send guest sync (avoids guest useful hydrate). */
   function usefulHeaders() {
     var h = { Accept: 'application/json', 'Content-Type': 'application/json' };
     var a = authToken();
     if (a) h.Authorization = 'Bearer ' + a;
+    var s = syncToken();
+    if (!a && s) h['X-HTLB-Sync'] = s;
     return h;
   }
 
@@ -197,133 +191,181 @@
     });
   }
 
-  async function ensureGuest() {
-    if (syncToken()) return syncToken();
-    var data = await api('/guest/session', { method: 'POST', body: {} });
-    setSyncToken(data.token);
-    return data.token;
+  async function solvePow(id, bits) {
+    var cryptoObj = window.crypto || window.msCrypto;
+    if (!cryptoObj || !cryptoObj.subtle) return null;
+    var enc = new TextEncoder();
+    for (var n = 0; n < 8e6; n++) {
+      var nonce = String(n);
+      var buf = await cryptoObj.subtle.digest('SHA-256', enc.encode(id + '.' + nonce));
+      if (hasLeadingZeroBits(new Uint8Array(buf), bits)) return nonce;
+    }
+    return null;
   }
 
-  /** Drop merged/revoked guest token and mint a fresh one. */
+  function hasLeadingZeroBits(bytes, bits) {
+    var remaining = bits;
+    for (var i = 0; i < bytes.length && remaining > 0; i++) {
+      var b = bytes[i];
+      if (remaining >= 8) {
+        if (b !== 0) return false;
+        remaining -= 8;
+      } else {
+        if (b >> (8 - remaining)) return false;
+        remaining = 0;
+      }
+    }
+    return true;
+  }
+
+  var guestMint = null;
+
+  function ensureGuest() {
+    if (syncToken()) return Promise.resolve(syncToken());
+    if (guestMint) return guestMint;
+    guestMint = (async function () {
+      var body = {};
+      try {
+        var ch = await api('/guest/challenge');
+        if (ch && ch.challenge) {
+          var nonce = await solvePow(ch.challenge, ch.bits || 20);
+          if (nonce) body = { challenge: ch.challenge, nonce: nonce };
+        }
+      } catch (e) {
+        if (e && e.status === 429) {
+          guestMint = null;
+          throw e;
+        }
+      }
+      var data = await api('/guest/session', { method: 'POST', body: body });
+      setSyncToken(data.token);
+      guestMint = null;
+      return data.token;
+    })();
+    return guestMint;
+  }
+
   async function refreshGuest() {
     setSyncToken('');
     return ensureGuest();
   }
 
-  /** Label + count badge (not "text expand" chrome). */
-  function renderUsefulButton(btn, count) {
-    var L = labels();
-    var n = Number(count) || 0;
-    var label = L.useful || 'Useful';
-    var lab = btn.querySelector('.htlb-useful-label');
-    var num = btn.querySelector('.htlb-useful-n');
-    if (!lab || !num) {
-      btn.textContent = '';
-      lab = document.createElement('span');
-      lab.className = 'htlb-useful-label';
-      num = document.createElement('span');
-      num.className = 'htlb-useful-n';
-      num.setAttribute('aria-hidden', 'true');
-      btn.appendChild(lab);
-      btn.appendChild(num);
-    }
-    lab.textContent = label;
-    num.textContent = String(n);
-    btn.setAttribute('aria-label', label + ', ' + n);
+  function renderVoteButton(btn, state) {
+    var n = Number(state && state.count) || 0;
+    var num = btn.querySelector('.htlb-vote-n');
+    if (num) num.textContent = String(n);
+    btn.setAttribute('aria-pressed', state && state.on ? 'true' : 'false');
   }
 
-  function promptSignIn() {
-    setAuthToken('');
-    var acc = document.getElementById('account');
-    if (acc) {
-      acc.open = true;
-      var btn = document.getElementById('account-btn');
-      if (btn) {
-        try {
-          btn.focus();
-        } catch (e) {}
-      }
-      return;
-    }
-    location.assign(loginHref());
+  function cardEl(entryId, root) {
+    return (
+      root ||
+      document.getElementById('e-' + entryId) ||
+      document.getElementById(entryId)
+    );
   }
 
-  /** Bottom-left toast — auto-dismisses (no modal / confirm). */
-  function showUsefulSignInToast() {
+  function renderVotes(entryId, state, root) {
+    var card = cardEl(entryId, root);
+    if (!card) return;
+    card.querySelectorAll('.htlb-vote').forEach(function (btn) {
+      var kind = btn.getAttribute('data-vote');
+      renderVoteButton(btn, { on: state.vote === kind, count: kind === 'like' ? state.likes : state.dislikes });
+    });
+  }
+
+  function showVoteToast(text) {
     var prev = document.getElementById('htlb-signin-toast');
     if (prev) prev.remove();
-    var L = labels();
     var toast = document.createElement('div');
     toast.id = 'htlb-signin-toast';
     toast.className = 'htlb-signin-toast';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
-    toast.textContent = L.usefulNeedSignIn || 'Sign in to mark this as useful.';
+    toast.textContent = text;
     document.body.appendChild(toast);
     window.setTimeout(function () {
       if (toast.parentNode) toast.remove();
     }, 3000);
   }
 
-  async function toggleUseful(entryId, useful) {
-    if (!authToken()) {
-      promptSignIn();
-      var err = new Error('sign-in required');
-      err.status = 401;
-      throw err;
+  function showRateLimitToast() {
+    var L = labels();
+    showVoteToast(L.voteRateLimited || 'Too many votes — try again later.');
+  }
+
+  async function setVote(entryId, vote) {
+    return usefulApi('/useful', {
+      method: 'POST',
+      body: { entryId: entryId, vote: vote },
+    });
+  }
+
+  async function fetchTallies(ids) {
+    var states = [];
+    var chunk = 50;
+    for (var i = 0; i < ids.length; i += chunk) {
+      var part = ids.slice(i, i + chunk);
+      var data = await usefulApi('/useful?entryIds=' + encodeURIComponent(part.join(',')));
+      states = states.concat((data && data.items) || []);
     }
-    try {
-      return await usefulApi('/useful', {
-        method: 'POST',
-        body: { entryId: entryId, useful: !!useful },
-      });
-    } catch (err) {
-      if (err && err.status === 401) {
-        promptSignIn();
-      }
-      throw err;
-    }
+    return states;
+  }
+
+  function renderVoteState(it) {
+    renderVotes(it.entryId, { vote: it.vote || '', likes: it.likes || 0, dislikes: it.dislikes || 0 });
   }
 
   async function hydrateUseful() {
     if (!window.CARDS || !window.CARDS.length) return;
     var ids = [];
-    var byId = {};
     window.CARDS.forEach(function (card) {
       var el = card.el;
       if (!el) return;
-      var btn = el.querySelector('.htlb-useful');
+      var btn = el.querySelector('.htlb-vote[data-vote="like"]');
       if (!btn) return;
       var id = btn.dataset.entry;
       if (!id) return;
       ids.push(id);
-      byId[id] = btn;
     });
-    var chunk = 50;
-    for (var i = 0; i < ids.length; i += chunk) {
-      var part = ids.slice(i, i + chunk);
-      try {
-        var data = await usefulApi('/useful?entryIds=' + encodeURIComponent(part.join(',')));
-        var items = (data && data.items) || [];
-        items.forEach(function (it) {
-          var btn = byId[it.entryId];
-          if (!btn) return;
-          applyUsefulState(btn, it.useful, it.count);
-        });
-      } catch (e) {
-        console.warn('useful hydrate', e);
-        break;
-      }
+    try {
+      var states = await fetchTallies(ids);
+      states.forEach(renderVoteState);
+    } catch (e) {
+      console.warn('vote hydrate', e);
     }
   }
 
-  function applyUsefulState(btn, useful, count) {
-    var on = !!useful;
-    btn.dataset.on = on ? '1' : '0';
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (typeof count === 'number') btn.dataset.count = String(count);
-    var n = typeof count === 'number' ? count : Number(btn.dataset.count) || 0;
-    renderUsefulButton(btn, n);
+  function currentVote(card) {
+    var likeBtn = card.querySelector('.htlb-vote[data-vote="like"]');
+    if (likeBtn && likeBtn.getAttribute('aria-pressed') === 'true') return 'like';
+    var disBtn = card.querySelector('.htlb-vote[data-vote="dislike"]');
+    if (disBtn && disBtn.getAttribute('aria-pressed') === 'true') return 'dislike';
+    return '';
+  }
+
+  function voteCount(card, kind) {
+    var el = card.querySelector('.htlb-vote[data-vote="' + kind + '"] .htlb-vote-n');
+    return Number(el && el.textContent) || 0;
+  }
+
+  async function onVoteClick(entryId, kind, root) {
+    var card = cardEl(entryId, root);
+    if (!card) return null;
+    var cur = currentVote(card);
+    var next = cur === kind ? '' : kind;
+    var likes = voteCount(card, 'like') + (next === 'like' ? 1 : 0) - (cur === 'like' ? 1 : 0);
+    var dislikes = voteCount(card, 'dislike') + (next === 'dislike' ? 1 : 0) - (cur === 'dislike' ? 1 : 0);
+    renderVotes(entryId, { vote: next, likes: likes, dislikes: dislikes });
+    try {
+      return await setVote(entryId, next);
+    } catch (err) {
+      try {
+        var states = await fetchTallies([entryId]);
+        if (states[0]) renderVoteState(states[0]);
+      } catch (e) { }
+      throw err;
+    }
   }
 
   async function mergeGuest() {
@@ -331,8 +373,7 @@
     try {
       return await api('/merge', { method: 'POST', body: {} });
     } catch (err) {
-      // After logout/re-login the stored guest is often already merged → 401.
-      // Auth itself succeeded; refresh guest and continue signed-in.
+
       if (err && err.status === 401) {
         console.warn('merge skipped (stale guest)', err);
         await refreshGuest();
@@ -342,7 +383,6 @@
     }
   }
 
-  /* ---------- self-check sync (guest|user, one answers map per owner) ---------- */
   var scRemote = null;
   var scTimer = null;
 
@@ -353,7 +393,7 @@
       var data = await api('/selfcheck');
       scRemote = (data && data.answers) || {};
     } catch (err) {
-      scRemote = {}; // offline / stub host: the site falls back to localStorage
+      scRemote = {};
     }
     return scRemote;
   }
@@ -365,7 +405,7 @@
         await ensureGuest();
         await api('/selfcheck', { method: 'PUT', body: { answers: answers } });
       } catch (err) {
-        /* keep local; the next answer retries the PUT */
+
       }
     }, 1200);
   }
@@ -392,7 +432,6 @@
     });
   }
 
-  /** OAuth via PocketBase popup (Google / GitHub only). */
   function loginOAuth(provider) {
     if (provider !== 'google' && provider !== 'github') {
       throw new Error('unsupported provider');
@@ -415,7 +454,6 @@
     setLoginBusy(true);
     setLoginStatus(L.loginWorking || 'Waiting for sign-in…');
 
-    // PocketBase UMD (vendored latest npm JS SDK; Go server version is independent — see api/go.mod)
     function failOAuth(err) {
       console.warn('oauth failed', err);
       try { popup.close(); } catch (e) {}
@@ -463,7 +501,7 @@
   function logout() {
     setAuthToken('');
     setAuthUser(null);
-    // Previous guest was merged into the user; mint a clean anonymous session.
+
     refreshGuest()
       .catch(function (e) {
         console.warn('guest refresh after logout', e);
@@ -474,7 +512,6 @@
       });
   }
 
-  /** Stub login for HTLB_DEV=1 API (localhost preview only). */
   async function loginDev() {
     var data = await api('/dev/login', { method: 'POST', body: {} });
     if (!data || !data.token) throw new Error('dev login: no token');
@@ -507,9 +544,10 @@
       hint: t.accountHint || 'Sign in so that on any of your devices you can continue reading where you left off, and keep which recommendations you marked as useful.',
       loginWorking: t.loginWorking || 'Waiting for sign-in…',
       loginError: t.loginError || 'Sign-in failed. Close the popup and try again.',
-      useful: t.usefulLabel || 'Useful',
-      myUseful: t.accountUseful || 'My useful',
-      usefulNeedSignIn: t.usefulNeedSignIn || 'Sign in to mark this as useful.',
+      likeLabel: t.likeLabel || 'Like',
+      dislikeLabel: t.dislikeLabel || 'Dislike',
+      myLikes: t.accountLikes || 'Liked',
+      voteRateLimited: t.voteRateLimited || 'Too many votes — try again later.',
     };
   }
 
@@ -653,38 +691,63 @@
       e.id = id;
       var bar = document.createElement('div');
       bar.className = 'htlb-actions';
-      var useful = document.createElement('button');
-      useful.type = 'button';
-      useful.className = 'htlb-useful';
-      useful.dataset.entry = id;
-      useful.dataset.count = '0';
-      useful.setAttribute('aria-pressed', 'false');
-      renderUsefulButton(useful, 0);
-      useful.addEventListener('click', function () {
-        if (!authToken()) {
-          showUsefulSignInToast();
-          return;
-        }
-        // One in-flight vote per button — blocks double-click / spam clicks.
-        if (useful.dataset.busy === '1') return;
-        var on = useful.dataset.on !== '1';
-        useful.dataset.busy = '1';
-        useful.disabled = true;
-        toggleUseful(id, on)
-          .then(function (r) {
-            applyUsefulState(useful, r.useful, r.count);
-          })
-          .catch(function (err) {
-            if (err && err.status === 401) return;
-            console.warn(err);
-          })
-          .finally(function () {
-            useful.dataset.busy = '';
-            useful.disabled = false;
-          });
+      var L = labels();
+      var votes = document.createElement('div');
+      votes.className = 'htlb-votes';
+      votes.setAttribute('role', 'group');
+      votes.setAttribute('aria-label', (L.likeLabel || 'Like') + ' / ' + (L.dislikeLabel || 'Dislike'));
+      [['like', L.likeLabel || 'Like'], ['dislike', L.dislikeLabel || 'Dislike']].forEach(function (pair) {
+        var kind = pair[0];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'htlb-vote' + (kind === 'dislike' ? ' htlb-vote-dislike' : '');
+        btn.dataset.entry = id;
+        btn.dataset.vote = kind;
+        btn.setAttribute('aria-pressed', 'false');
+        if (pair[1]) btn.setAttribute('aria-label', pair[1]);
+        var num = document.createElement('span');
+        num.className = 'htlb-vote-n';
+        num.setAttribute('aria-hidden', 'true');
+        btn.appendChild(num);
+        renderVoteButton(btn, { on: false, count: 0 });
+        btn.addEventListener('click', function () {
+
+          if (votes.dataset.busy === '1') return;
+          votes.dataset.busy = '1';
+          votes.querySelectorAll('.htlb-vote').forEach(function (b) { b.disabled = true; });
+
+          var attempt = function () {
+            var ready = authToken() ? Promise.resolve() : ensureGuest();
+            return ready.then(function () { return onVoteClick(id, kind, el); });
+          };
+          attempt()
+            .catch(function (err) {
+              // stale/merged guest token: drop it, mint a fresh one, retry once
+              if (err && err.status === 401 && !authToken()) {
+                setSyncToken('');
+                return attempt();
+              }
+              throw err;
+            })
+            .then(function (r) {
+              if (r) renderVotes(id, { vote: r.vote || '', likes: r.likes || 0, dislikes: r.dislikes || 0 });
+            })
+            .catch(function (err) {
+              if (err && err.status === 429) {
+                showRateLimitToast();
+                return;
+              }
+              console.warn(err);
+            })
+            .finally(function () {
+              votes.dataset.busy = '';
+              votes.querySelectorAll('.htlb-vote').forEach(function (b) { b.disabled = false; });
+            });
+        });
+        votes.appendChild(btn);
       });
-      bar.appendChild(useful);
-      // After Sources (<details class="src">); fall back to end of card.
+      bar.appendChild(votes);
+
       var src = el.querySelector('details.src') || el.querySelector('.src');
       if (src && src.parentNode) src.parentNode.insertBefore(bar, src.nextSibling);
       else el.appendChild(bar);
@@ -718,7 +781,7 @@
       note.textContent = authDisplayName(authUser()) || L.signedIn;
       menu.appendChild(note);
       menu.appendChild(
-        menuButton(L.myUseful, function () {
+        menuButton(L.myLikes, function () {
           location.assign(usefulHref());
         })
       );
@@ -820,7 +883,7 @@
           return re.test(f);
         });
         if (!file) {
-          // zh / root book/ fallback guesses
+
           var guesses = [
             'book/' + lang + '/' + pad + '-',
             'book/' + pad + '-',
@@ -867,11 +930,19 @@
     try {
       var data = await usefulApi('/useful/mine');
       var items = (data && data.items) || [];
+      var lang =
+        (typeof window !== 'undefined' && window.__HTLB_LANG__) || 'en';
+
       var ids = items.map(function (it) {
         return it.entryId;
       }).filter(Boolean);
-      var lang =
-        (typeof window !== 'undefined' && window.__HTLB_LANG__) || 'en';
+      var states = {};
+      try {
+        var fetched = await fetchTallies(ids);
+        fetched.forEach(function (it) {
+          states[it.entryId] = it;
+        });
+      } catch (e) {  }
       var titles = await resolveUsefulTitles(ids, lang, opts.readmes || {});
 
       if (status) status.textContent = '';
@@ -889,6 +960,11 @@
         a.href = siteBase() + lang + '/#e-' + id;
         a.textContent = titles[id] || id;
         li.appendChild(a);
+        var mark = document.createElement('span');
+        mark.className = 'useful-mark';
+        mark.textContent = states[id] && states[id].vote === 'dislike'
+          ? (i18n.dislikeMark || '👎') : (i18n.likeMark || '👍');
+        li.appendChild(mark);
         list.appendChild(li);
       });
     } catch (err) {
@@ -921,7 +997,7 @@
   addEventListener('htlb:ready', function () {
     init();
   });
-  // If the book finished loading before this script ran, init immediately.
+
   if (window.CARDS && window.CARDS.length) {
     init();
   }

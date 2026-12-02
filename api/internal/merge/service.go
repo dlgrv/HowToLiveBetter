@@ -55,8 +55,6 @@ func (s Service) MergeGuestIntoUser(guestID, userID string) (Result, error) {
 			res.ReadingMerged = true
 		}
 
-		// Self-check answers: guest state overlays the user's (guest wins per
-		// key — it is the device the user just logged in from).
 		sc := selfcheck.Service{App: txApp}
 		gAns, err := sc.Get(gOwner)
 		if err != nil {
@@ -73,8 +71,6 @@ func (s Service) MergeGuestIntoUser(guestID, userID string) (Result, error) {
 			res.SelfcheckMerged = len(gAns)
 		}
 
-		// Re-home useful votes: rehash voterKey to the user identity and collapse
-		// duplicates so guest+user votes on the same entry do not double-count.
 		votes, err := txApp.FindRecordsByFilter("useful_votes",
 			"ownerKind = 'guest' && ownerId = {:i}", "", 0, 0,
 			dbx.Params{"i": guestID},
@@ -85,14 +81,24 @@ func (s Service) MergeGuestIntoUser(guestID, userID string) (Result, error) {
 		newVK := useful.VoterKey(uOwner, s.VoteSalt)
 		for _, v := range votes {
 			entryID := v.GetString("entryId")
+			gVote := v.GetString("vote")
 			existing, findErr := txApp.FindFirstRecordByFilter(
 				"useful_votes",
 				"entryId = {:e} && voterKey = {:v}",
 				dbx.Params{"e": entryID, "v": newVK},
 			)
 			if findErr == nil && existing != nil && existing.Id != v.Id {
-				if v.GetBool("useful") || existing.GetBool("useful") {
-					existing.Set("useful", true)
+
+				merged := gVote
+				if merged == "" || (gVote != useful.VoteLike && existing.GetString("vote") == useful.VoteLike) {
+					merged = existing.GetString("vote")
+				}
+				if merged == "" {
+					if err := txApp.Delete(existing); err != nil {
+						return err
+					}
+				} else {
+					existing.Set("vote", merged)
 					if err := txApp.Save(existing); err != nil {
 						return err
 					}

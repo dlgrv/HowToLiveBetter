@@ -303,13 +303,12 @@ html.compact .compact-btn .ico-compact{display:none}
 }
 /* No ink/brand glow when signed in — same muted icon as the rest of the topbar. */
 
-/* Card chrome: Expand / Sources / Useful — type only; vertical rhythm = .card gap */
 .htlb-actions{
   display:block;margin:0;
   font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint);
 }
 .src summary,
-.htlb-useful,
+.htlb-vote,
 .card-expand{
   display:block;cursor:pointer;
   font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint);
@@ -324,40 +323,43 @@ html.compact .compact-btn .ico-compact{display:none}
 .card-expand::before{content:"";flex:none;align-self:center;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
 .src[open] summary::before,
 .card.expanded .card-expand::before{transform:rotate(45deg)}
-/* Useful — иконка закладки: контур в покое, залитая при aria-pressed.
-   Цвет через currentColor + mask (тёмная тема и hover наследуются сами). */
-.htlb-useful::before{
+.htlb-votes{
+  display:inline-flex;align-items:baseline;gap:var(--sp-3);
+}
+.htlb-vote{
+  appearance:none;border:0;background:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:var(--sp-2);
+  font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;color:inherit;
+  padding:2px 0;
+}
+.htlb-vote::before{
   content:"";flex:none;width:var(--sp-4);height:var(--sp-4);
   background-color:currentColor;
-  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E");
-  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E");
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v12'/%3E%3Cpath d='M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v12'/%3E%3Cpath d='M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'/%3E%3C/svg%3E");
   -webkit-mask-size:contain;mask-size:contain;
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-position:center;mask-position:center;
 }
-.htlb-useful[aria-pressed="true"]::before{
-  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E");
-  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E");
+.htlb-vote-dislike::before{transform:rotate(180deg)}
+.htlb-vote[aria-pressed="true"]::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v12'/%3E%3Cpath d='M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v12'/%3E%3Cpath d='M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'/%3E%3C/svg%3E");
 }
 .src summary:hover,
-.htlb-useful:hover,
+.htlb-vote:hover,
 .card-expand:hover{color:var(--ink)}
-.htlb-useful,
+.htlb-vote,
 .card-expand{appearance:none;border:0;background:none}
-.htlb-useful{
-  display:inline-flex;align-items:center;gap:var(--sp-2);
-  font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;color:inherit;
-}
-.htlb-useful-n{
-  font-variant-numeric:tabular-nums;
-}
-.htlb-useful-n::before{content:"–";margin-inline-end:var(--sp-2)}
-.htlb-useful[aria-pressed="true"]{color:var(--ink)}
-.htlb-useful:disabled{opacity:.55;cursor:wait}
-.htlb-useful:focus-visible,
-.card-expand:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+.htlb-vote:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 .card-expand{display:none}
 html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
+.htlb-vote-n{
+  font-variant-numeric:tabular-nums;
+}
+.htlb-vote[aria-pressed="true"]{color:var(--ink)}
+.htlb-vote:disabled{opacity:.55;cursor:wait}
+.card-expand:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 
 /* Guest Useful → brief bottom-right toast */
 .htlb-signin-toast{
@@ -510,14 +512,19 @@ body.useful-page .useful-main{max-width:28rem}
   width:100%;text-align:start;
 }
 .useful-list[hidden]{display:none}
-.useful-list li{margin:0;border-bottom:var(--line-w) solid var(--line)}
+.useful-list li{
+  display:flex;align-items:baseline;gap:var(--sp-3);
+  margin:0;border-bottom:var(--line-w) solid var(--line);
+}
 .useful-list li:first-child{border-top:var(--line-w) solid var(--line)}
 .useful-list a{
+  flex:1;min-width:0;
   display:block;padding:var(--sp-3) 0;
   font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
   color:var(--ink);text-decoration:none;
 }
 .useful-list a:hover{color:var(--hover)}
+.useful-list .useful-mark{flex:none;font-size:15px;line-height:1}
 
 /* ---------- tooltip popup ---------- */
 .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:15}
@@ -670,7 +677,6 @@ html.compact .card:not(.expanded) .marg{display:none}
 .rows .k::after{content:". "}
 .rows .v{min-width:0;overflow-wrap:break-word}
 .src{margin:0;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
-/* summary + .htlb-useful type rules live with Useful above (shared selectors) */
 .src .body{margin-top:var(--card-stack);font:var(--fs-2)/var(--lh-body) var(--serif);color:var(--text);overflow-wrap:break-word}
 .src .body ul{margin:var(--sp-2) 0 0;padding-left:var(--sp-5);list-style:disc}
 .src .body li{margin:0 0 var(--sp-2);padding-left:var(--sp-1)}
@@ -970,7 +976,7 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
       <p>Кому достаётся выгода, тоже разбито по уровням: сам ты — выше всего, затем супруг и близкие родственники, потом друзья и коллеги, незнакомцы — ниже всех. «Ниже всех» не значит «ноль»: просто надёжда на ответ меньше, а риски нужно учитывать вместе с выгодой.</p>
       <p class="meta-line" id="feedback-line-useful">
         <span aria-hidden="true">💡</span>
-        <span id="fb-useful">Понравилась рекомендация — отметьте «Полезно»: так видно, что людям реально помогает</span>
+        <span id="fb-useful">Понравилась рекомендация — поставьте 👍 (не понравилась — 👎): так видно, что реально помогает</span>
       </p>
       <p class="meta-line" id="feedback-line-star">
         <span aria-hidden="true">⭐</span>
@@ -1094,7 +1100,7 @@ const I18N = {
    noscriptLink:'Фильтры и поиск на этой странице требуют JavaScript. Текст можно читать напрямую: <a href="../README.ru.md">README.ru.md</a> (оглавление) и каталог <a href="../book/ru/">book/ru/</a>.',
    docHead:'Каждая рекомендация отвечает на два вопроса: чем рискуешь — и что получаешь.',
    docHead2:'Кому достаётся выгода, тоже разбито по уровням: сам ты — выше всего, затем супруг и близкие родственники, потом друзья и коллеги, незнакомцы — ниже всех. «Ниже всех» не значит «ноль»: просто надежда на ответ меньше, а риски нужно учитывать вместе с выгодой.',
-   fbAria:'Обратная связь', fbUseful:'Понравилась рекомендация — отметьте «Полезно»: так видно, что людям реально помогает', fbStarT:'Понравилась книга —', fbStar:'поставьте звезду репозиторию', fbStarWhy:': это лучшая поддержка', fbDlT:'Нужны PDF или EPUB —', fbDl:'скачайте из репозитория',
+   fbAria:'Обратная связь', fbUseful:'Понравилась рекомендация — поставьте 👍 (не понравилась — 👎): так видно, что реально помогает', fbStarT:'Понравилась книга —', fbStar:'поставьте звезду репозиторию', fbStarWhy:': это лучшая поддержка', fbDlT:'Нужны PDF или EPUB —', fbDl:'скачайте из репозитория',
    shown:'Показано', of:'из', loading:'Загружаю текст…',
    empty:'Ничего не найдено. Уберите один из фильтров или попробуйте более короткий запрос.', reset:'Сбросить', resetF:'Сбросить фильтры',
    sections:'Разделы', ratioH:'Выгода/затраты', ratioS:'Оценка автора, сравнима в рамках одной категории',
@@ -1124,7 +1130,7 @@ const I18N = {
    errLoad:(m)=>`Не удалось загрузить текст (${m}). Проверьте, что README и каталог book/ лежат рядом с index.html.`,
    cap:true,
    allSections:'Разделы',
-   menuAria:'Открыть фильтры', sideCollapse:'Свернуть оглавление', sideExpand:'Показать оглавление', themeAria:'Переключить тёмную тему', compactAria:'Краткий вид', compactAriaOn:'Полный вид', cardExpand:'Подробнее', cardCollapse:'Свернуть', accountAria:'Аккаунт', accountSignIn:'Войти', accountGoogle:'Войти через Google', accountGithub:'Войти через GitHub', accountLogout:'Выйти', accountSignedIn:'Вы вошли', accountHint:'Войдите, чтобы на любом устройстве продолжать чтение с того места, где остановились, и сохранять отметки «Полезно» у рекомендаций.', accountUseful:'Мои «Полезно»', usefulLabel:'Полезно', usefulLabelN:'Полезно {n}', usefulNeedSignIn:'Чтобы отметить «Полезно», нужно войти.', ghTitle:'Исходный репозиторий на GitHub', ddTitle:'Выбрать язык',
+   menuAria:'Открыть фильтры', sideCollapse:'Свернуть оглавление', sideExpand:'Показать оглавление', themeAria:'Переключить тёмную тему', compactAria:'Краткий вид', compactAriaOn:'Полный вид', cardExpand:'Подробнее', cardCollapse:'Свернуть', accountAria:'Аккаунт', accountSignIn:'Войти', accountGoogle:'Войти через Google', accountGithub:'Войти через GitHub', accountLogout:'Выйти', accountSignedIn:'Вы вошли', accountHint:'Войдите, чтобы на любом устройстве продолжать чтение с того места, где остановились, и сохранять оценки рекомендаций.', accountLikes:'Понравившиеся', likeLabel:'Нравится', dislikeLabel:'Не нравится', voteRateLimited:'Слишком много оценок подряд — попробуйте позже.', ghTitle:'Исходный репозиторий на GitHub', ddTitle:'Выбрать язык',
    metaDesc:'Руководство, отсортированное по соотношению «результат/затраты»: 690 рекомендаций — здоровье и долголетие, первая помощь, деньги, защита от мошенников, правовые красные линии, работа, семья. У каждой — стоимость, эффект, уровень доказательности и первоисточник; фильтры по деньгам, времени и силе воли.',
    keywords:'здоровье,долголетие,доказательная медицина,смертность,экономия,финансы,мошенники,первая помощь,право,психология',
    author:'Как жить выгодно (перевод HowToLiveBetter)',
@@ -1137,7 +1143,7 @@ const I18N = {
    noscriptLink:'Filters and search on this page require JavaScript. The text can be read directly: <a href="../README.md">README.md</a> (table of contents) and the <a href="../book/en/">book/en/</a> directory.',
    docHead:'Every recommendation answers two questions: what it costs — and what it buys back.',
    docHead2:'Whose account the benefit lands on is tiered too: you yourself come first, then spouse and immediate family, then friends and colleagues; strangers come lowest. "Lowest" does not mean "zero": the chance of return is smaller, and the risks must be weighed together with the benefit.',
-   fbAria:'Feedback', fbUseful:'Liked a recommendation — mark it Useful: that shows what actually helps people', fbStarT:'Like the book —', fbStar:'give the repo a star', fbStarWhy:': the best way to support it', fbDlT:'Need a PDF or EPUB —', fbDl:'download it from the repo',
+   fbAria:'Feedback', fbUseful:'Liked a recommendation — give it a thumbs up (or thumbs down): that shows what actually helps people', fbStarT:'Like the book —', fbStar:'give the repo a star', fbStarWhy:': the best way to support it', fbDlT:'Need a PDF or EPUB —', fbDl:'download it from the repo',
    shown:'Showing', of:'of', loading:'Loading text…',
    empty:'Nothing found. Remove one of the filters or try a shorter query.', reset:'Reset', resetF:'Reset filters',
    sections:'Sections', ratioH:'Benefit / costs', ratioS:'Author judgment, comparable within one category only',
@@ -1167,7 +1173,7 @@ const I18N = {
    errLoad:(m)=>`Failed to load the text (${m}). Make sure the README and the book/ directory sit next to index.html.`,
    cap:true,
    allSections:'Sections',
-   menuAria:'Open filters', sideCollapse:'Collapse sidebar', sideExpand:'Expand sidebar', themeAria:'Toggle dark theme', compactAria:'Compact view', compactAriaOn:'Full view', cardExpand:'More', cardCollapse:'Collapse', accountAria:'Account', accountSignIn:'Sign in', accountGoogle:'Continue with Google', accountGithub:'Continue with GitHub', accountLogout:'Log out', accountSignedIn:'Signed in', accountHint:'Sign in so that on any of your devices you can continue reading where you left off, and keep which recommendations you marked as useful.', accountUseful:'My useful', usefulLabel:'Useful', usefulLabelN:'Useful {n}', usefulNeedSignIn:'Sign in to mark this as useful.', ghTitle:'Source repository on GitHub', ddTitle:'Choose language',
+   menuAria:'Open filters', sideCollapse:'Collapse sidebar', sideExpand:'Expand sidebar', themeAria:'Toggle dark theme', compactAria:'Compact view', compactAriaOn:'Full view', cardExpand:'More', cardCollapse:'Collapse', accountAria:'Account', accountSignIn:'Sign in', accountGoogle:'Continue with Google', accountGithub:'Continue with GitHub', accountLogout:'Log out', accountSignedIn:'Signed in', accountHint:'Sign in so that on any of your devices you can continue reading where you left off, and keep your recommendation ratings.', accountLikes:'Liked', likeLabel:'Like', dislikeLabel:'Dislike', voteRateLimited:'Too many votes — try again later.', ghTitle:'Source repository on GitHub', ddTitle:'Choose language',
    metaDesc:'A guide sorted by value for money: 690 recommendations — health and longevity, first aid, money, fraud protection, legal red lines, work, family. Each states its cost, benefit, evidence grade, and primary source; filter by money, time, and willpower.',
    keywords:'health,longevity,evidence-based medicine,mortality,saving money,personal finance,fraud,first aid,law,psychology',
    author:'HowToLiveBetter (English translation)',
@@ -1180,7 +1186,7 @@ const I18N = {
    noscriptLink:'Los filtros y la búsqueda de esta página requieren JavaScript. El texto se puede leer directamente: <a href="../README.es.md">README.es.md</a> (índice) y el directorio <a href="../book/es/">book/es/</a>.',
    docHead:'Cada recomendación responde a dos preguntas: qué cuesta — y qué devuelve.',
    docHead2:'A quién llega el beneficio también está por niveles: primero tú mismo, luego tu cónyuge y la familia directa, después amigos y colegas; los extraños van al final. «Final» no significa «cero»: la probabilidad de retorno es menor y hay que sopesar los riesgos junto con el beneficio.',
-   fbAria:'Comentarios', fbUseful:'¿Te gustó una recomendación — márcala como Útil: así se ve lo que de verdad ayuda', fbStarT:'¿Te gusta el libro —', fbStar:'dale una estrella al repositorio', fbStarWhy:': es la mejor forma de apoyar', fbDlT:'¿Quieres PDF o EPUB —', fbDl:'descárgalo del repositorio',
+   fbAria:'Comentarios', fbUseful:'¿Te gustó una recomendación — dale a Me gusta (o No me gusta): así se ve lo que de verdad ayuda', fbStarT:'¿Te gusta el libro —', fbStar:'dale una estrella al repositorio', fbStarWhy:': es la mejor forma de apoyar', fbDlT:'¿Quieres PDF o EPUB —', fbDl:'descárgalo del repositorio',
    shown:'Mostrando', of:'de', loading:'Cargando el texto…',
    empty:'No se encontró nada. Quita uno de los filtros o prueba con una búsqueda más corta.', reset:'Reiniciar', resetF:'Reiniciar filtros',
    sections:'Secciones', ratioH:'Beneficio / costos', ratioS:'Juicio del autor, comparable solo dentro de una misma categoría',
@@ -1210,7 +1216,7 @@ const I18N = {
    errLoad:(m)=>`No se pudo cargar el texto (${m}). Asegúrate de que el README y el directorio book/ estén junto a index.html.`,
    cap:true,
    allSections:'Secciones',
-   menuAria:'Abrir filtros', sideCollapse:'Contraer barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Cambiar tema oscuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Más', cardCollapse:'Ocultar', accountAria:'Cuenta', accountSignIn:'Iniciar sesión', accountGoogle:'Continuar con Google', accountGithub:'Continuar con GitHub', accountLogout:'Salir', accountSignedIn:'Sesión iniciada', accountHint:'Inicia sesión para, en cualquier dispositivo, seguir leyendo donde lo dejaste y conservar qué recomendaciones marcaste como útiles.', accountUseful:'Mis útiles', usefulLabel:'Útil', usefulLabelN:'Útil {n}', usefulNeedSignIn:'Inicia sesión para marcar como útil.', ghTitle:'Repositorio fuente en GitHub', ddTitle:'Elegir idioma',
+   menuAria:'Abrir filtros', sideCollapse:'Contraer barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Cambiar tema oscuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Más', cardCollapse:'Ocultar', accountAria:'Cuenta', accountSignIn:'Iniciar sesión', accountGoogle:'Continuar con Google', accountGithub:'Continuar con GitHub', accountLogout:'Salir', accountSignedIn:'Sesión iniciada', accountHint:'Inicia sesión para, en cualquier dispositivo, seguir leyendo donde lo dejaste y conservar tus valoraciones de las recomendaciones.', accountLikes:'Me gusta', likeLabel:'Me gusta', dislikeLabel:'No me gusta', voteRateLimited:'Demasiadas valoraciones — inténtalo más tarde.', ghTitle:'Repositorio fuente en GitHub', ddTitle:'Elegir idioma',
    metaDesc:'Guía ordenada por relación valor-precio: 690 recomendaciones — salud y longevidad, primeros auxilios, dinero, protección contra fraudes, límites legales, trabajo, familia. Cada una indica costo, beneficio, nivel de evidencia y fuente primaria; filtra por dinero, tiempo y voluntad.',
    keywords:'salud,longevidad,medicina basada en evidencia,mortalidad,ahorrar dinero,finanzas personales,fraude,primeros auxilios,ley,psicología',
    about:['salud','longevidad','finanzas personales','primeros auxilios','ley','protección del consumidor'],
@@ -1223,7 +1229,7 @@ const I18N = {
    noscriptLink:'Os filtros e a busca desta página exigem JavaScript. O texto pode ser lido diretamente: <a href="../README.pt.md">README.pt.md</a> (índice) e o diretório <a href="../book/pt/">book/pt/</a>.',
    docHead:'Cada recomendação responde a duas perguntas: o que custa — e o que devolve.',
    docHead2:'A quem o benefício chega também é em camadas: primeiro você, depois cônjuge e família direta, depois amigos e colegas; estranhos vêm por último. «Por último» não significa «zero»: a chance de retorno é menor e os riscos precisam ser pesados junto com o benefício.',
-   fbAria:'Feedback', fbUseful:'Gostou de uma recomendação — marque Útil: assim dá para ver o que realmente ajuda', fbStarT:'Gostou do livro —', fbStar:'dê uma estrela ao repositório', fbStarWhy:': é a melhor forma de apoiar', fbDlT:'Quer PDF ou EPUB —', fbDl:'baixe no repositório',
+   fbAria:'Feedback', fbUseful:'Gostou de uma recomendação — dê um curtir (ou não curtir): assim dá para ver o que realmente ajuda', fbStarT:'Gostou do livro —', fbStar:'dê uma estrela ao repositório', fbStarWhy:': é a melhor forma de apoiar', fbDlT:'Quer PDF ou EPUB —', fbDl:'baixe no repositório',
    shown:'Mostrando', of:'de', loading:'Carregando o texto…',
    empty:'Nada encontrado. Remova um dos filtros ou tente uma busca mais curta.', reset:'Reiniciar', resetF:'Reiniciar filtros',
    sections:'Seções', ratioH:'Benefício / custos', ratioS:'Julgamento do autor, comparável só dentro da mesma categoria',
@@ -1253,7 +1259,7 @@ const I18N = {
    errLoad:(m)=>`Não foi possível carregar o texto (${m}). Confira se o README e o diretório book/ estão ao lado de index.html.`,
    cap:true,
    allSections:'Seções',
-   menuAria:'Abrir filtros', sideCollapse:'Recolher barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Alternar tema escuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Mais', cardCollapse:'Recolher', accountAria:'Conta', accountSignIn:'Entrar', accountGoogle:'Continuar com Google', accountGithub:'Continuar com GitHub', accountLogout:'Sair', accountSignedIn:'Sessão iniciada', accountHint:'Entre para, em qualquer dispositivo, continuar a leitura de onde parou e guardar quais recomendações marcou como úteis.', accountUseful:'Meus úteis', usefulLabel:'Útil', usefulLabelN:'Útil {n}', usefulNeedSignIn:'Entre para marcar como útil.', ghTitle:'Repositório fonte no GitHub', ddTitle:'Escolher idioma',
+   menuAria:'Abrir filtros', sideCollapse:'Recolher barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Alternar tema escuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Mais', cardCollapse:'Recolher', accountAria:'Conta', accountSignIn:'Entrar', accountGoogle:'Continuar com Google', accountGithub:'Continuar com GitHub', accountLogout:'Sair', accountSignedIn:'Sessão iniciada', accountHint:'Entre para, em qualquer dispositivo, continuar a leitura de onde parou e guardar suas avaliações das recomendações.', accountLikes:'Curtidas', likeLabel:'Curtir', dislikeLabel:'Não curtir', voteRateLimited:'Avaliações demais — tente novamente mais tarde.', ghTitle:'Repositório fonte no GitHub', ddTitle:'Escolher idioma',
    metaDesc:'Guia ordenado por custo-benefício: 690 recomendações — saúde e longevidade, primeiros socorros, dinheiro, proteção contra fraudes, limites legais, trabalho, família. Cada uma indica custo, benefício, nível de evidência e fonte primária; filtre por dinheiro, tempo e força de vontade.',
    keywords:'saúde,longevidade,medicina baseada em evidências,mortalidade,economizar dinheiro,finanças pessoais,fraude,primeiros socorros,direito,psicologia',
    about:['saúde','longevidade','finanças pessoais','primeiros socorros','direito','proteção do consumidor'],
@@ -1266,7 +1272,7 @@ const I18N = {
    noscriptLink:'Pencarian dan filter memerlukan JavaScript. Kamu juga bisa membaca <a href="../README.id.md">daftar isi</a> dan berkas di <a href="../book/id/">book/id/</a>.',
    docHead:'Tiap saran menjawab: apa yang kamu keluarkan, dan apa yang kamu dapatkan.',
    docHead2:'Manfaat untuk diri sendiri didahulukan, lalu keluarga dekat, teman dan rekan kerja, kemudian orang yang tidak dikenal. Risiko dan manfaat tetap perlu ditimbang bersama.',
-   fbAria:'Masukan', fbUseful:'Suka rekomendasinya — tandai Berguna: supaya terlihat mana yang benar-benar membantu', fbStarT:'Suka bukunya?', fbStar:'Beri bintang di GitHub', fbStarWhy:': dukungan terbaik', fbDlT:'Butuh PDF atau EPUB —', fbDl:'unduh dari repositori',
+   fbAria:'Masukan', fbUseful:'Suka rekomendasinya — beri suka (atau tidak suka): supaya terlihat mana yang benar-benar membantu', fbStarT:'Suka bukunya?', fbStar:'Beri bintang di GitHub', fbStarWhy:': dukungan terbaik', fbDlT:'Butuh PDF atau EPUB —', fbDl:'unduh dari repositori',
    shown:'Menampilkan', of:'dari', loading:'Memuat isi…',
    empty:'Tidak ada hasil. Coba lepas salah satu filter atau gunakan kata kunci yang lebih pendek.', reset:'Atur ulang', resetF:'Hapus filter',
    sections:'Bab', ratioH:'Manfaat dibanding biaya', ratioS:'Penilaian penulis; hanya dapat dibandingkan dalam kategori yang sama',
@@ -1296,7 +1302,7 @@ const I18N = {
    errLoad:(m)=>`Gagal memuat isi (${m}). Pastikan README dan folder book/ ada di samping index.html.`,
    cap:true, allSections:'Semua bab',
    readmeHref:'README.id.md', readmeTitle:'Buka README bahasa Indonesia',
-   menuAria:'Buka filter', sideCollapse:'Tutup daftar bab', sideExpand:'Tampilkan daftar bab', themeAria:'Ganti tema gelap', compactAria:'Tampilan ringkas', compactAriaOn:'Tampilan penuh', cardExpand:'Selengkapnya', cardCollapse:'Sembunyikan', accountAria:'Akun', accountSignIn:'Masuk', accountGoogle:'Lanjut dengan Google', accountGithub:'Lanjut dengan GitHub', accountLogout:'Keluar', accountSignedIn:'Sudah masuk', accountHint:'Masuk agar di perangkat mana pun Anda bisa lanjut membaca dari tempat terakhir, dan menyimpan tanda «Berguna» pada rekomendasi.', accountUseful:'Tanda Berguna saya', usefulLabel:'Berguna', usefulLabelN:'Berguna {n}', usefulNeedSignIn:'Masuk dulu untuk menandai sebagai Berguna.', ghTitle:'Repo sumber di GitHub', ddTitle:'Pilih bahasa',
+   menuAria:'Buka filter', sideCollapse:'Tutup daftar bab', sideExpand:'Tampilkan daftar bab', themeAria:'Ganti tema gelap', compactAria:'Tampilan ringkas', compactAriaOn:'Tampilan penuh', cardExpand:'Selengkapnya', cardCollapse:'Sembunyikan', accountAria:'Akun', accountSignIn:'Masuk', accountGoogle:'Lanjut dengan Google', accountGithub:'Lanjut dengan GitHub', accountLogout:'Keluar', accountSignedIn:'Sudah masuk', accountHint:'Masuk agar di perangkat mana pun Anda bisa lanjut membaca dari tempat terakhir, dan menyimpan penilaian pada rekomendasi.', accountLikes:'Yang saya suka', likeLabel:'Suka', dislikeLabel:'Tidak suka', voteRateLimited:'Terlalu banyak penilaian — coba lagi nanti.', ghTitle:'Repo sumber di GitHub', ddTitle:'Pilih bahasa',
    metaDesc:'Panduan hidup berisi 630 saran tentang kesehatan, pertolongan pertama, uang, hukum, kerja, dan keluarga. Cari menurut biaya, waktu, usaha, dan kekuatan bukti.',
    keywords:'kesehatan,umur panjang,pertolongan pertama,keuangan,penipuan,hukum,keluarga',
    author:'HowToLiveBetter (terjemahan bahasa Indonesia)',
@@ -1309,7 +1315,7 @@ const I18N = {
    noscriptLink:'تتطلب الفلاتر والبحث في هذه الصفحة JavaScript. يمكن قراءة النص مباشرة: <a href="../README.ar.md">README.ar.md</a> (الفهرس) ومجلد <a href="../book/ar/">book/ar/</a>.',
    docHead:'كل توصية تجيب عن سؤالين: ماذا تدفع — وماذا تستعيد.',
    docHead2:'لمن تعود الفائدة مقسّم أيضًا على درجات: أنت أولًا، ثم الزوج والأهل المباشرون، ثم الأصدقاء والزملاء؛ والغرباء في الدرجة الأدنى. «الأدنى» لا تعني «صفرًا»: بل إن احتمال العائد أصغر، ويجب وزن المخاطر مع الفائدة.',
-   fbAria:'ملاحظات', fbUseful:'أعجبتك توصية — ضع علامة «مفيد»: هكذا يتضح ما يساعد الناس فعلاً', fbStarT:'أعجبك الكتاب —', fbStar:'ضع نجمة للمستودع', fbStarWhy:': أفضل دعم', fbDlT:'هل تريد PDF أو EPUB —', fbDl:'نزّله من المستودع',
+   fbAria:'ملاحظات', fbUseful:'أعجبتك توصية — ضع إعجابًا (أو عدم إعجاب): هكذا يتضح ما يساعد الناس فعلاً', fbStarT:'أعجبك الكتاب —', fbStar:'ضع نجمة للمستودع', fbStarWhy:': أفضل دعم', fbDlT:'هل تريد PDF أو EPUB —', fbDl:'نزّله من المستودع',
    shown:'عرض', of:'من', loading:'جارٍ تحميل النص…',
    empty:'لا نتائج. أزل أحد الفلاتر أو جرّب كلمة أقصر.', reset:'إعادة ضبط', resetF:'إعادة ضبط الفلاتر',
    sections:'الأقسام', ratioH:'الفائدة / التكلفة', ratioS:'تقدير المؤلف، قابل للمقارنة داخل الفئة الواحدة فقط',
@@ -1339,7 +1345,7 @@ const I18N = {
    errLoad:(m)=>`تعذّر تحميل النص (${m}). تأكد من وجود README ومجلد book/ بجانب index.html.`,
    cap:false,
    allSections:'الأقسام',
-   menuAria:'افتح الفلاتر', sideCollapse:'اطوِ الشريط الجانبي', sideExpand:'اعرض الشريط الجانبي', themeAria:'بدّل المظهر الداكن', compactAria:'عرض مختصر', compactAriaOn:'عرض كامل', cardExpand:'المزيد', cardCollapse:'طيّ', accountAria:'الحساب', accountSignIn:'تسجيل الدخول', accountGoogle:'المتابعة مع Google', accountGithub:'المتابعة مع GitHub', accountLogout:'تسجيل الخروج', accountSignedIn:'أنت مسجّل الدخول', accountHint:'سجّل الدخول لتتابع القراءة من حيث توقفت على أي جهاز، وتحتفظ بعلامة «مفيد» على التوصيات.', accountUseful:'علاماتي «مفيد»', usefulLabel:'مفيد', usefulLabelN:'مفيد {n}', usefulNeedSignIn:'سجّل الدخول لتضع علامة «مفيد».', ghTitle:'المستودع الأصلي على GitHub', ddTitle:'اختر اللغة',
+   menuAria:'افتح الفلاتر', sideCollapse:'اطوِ الشريط الجانبي', sideExpand:'اعرض الشريط الجانبي', themeAria:'بدّل المظهر الداكن', compactAria:'عرض مختصر', compactAriaOn:'عرض كامل', cardExpand:'المزيد', cardCollapse:'طيّ', accountAria:'الحساب', accountSignIn:'تسجيل الدخول', accountGoogle:'المتابعة مع Google', accountGithub:'المتابعة مع GitHub', accountLogout:'تسجيل الخروج', accountSignedIn:'أنت مسجّل الدخول', accountHint:'سجّل الدخول لتتابع القراءة من حيث توقفت على أي جهاز، وتحتفظ بتقييماتك على التوصيات.', accountLikes:'الإعجابات', likeLabel:'أعجبني', dislikeLabel:'لم يعجبني', voteRateLimited:'تقييمات كثيرة جدًا — حاول لاحقًا.', ghTitle:'المستودع الأصلي على GitHub', ddTitle:'اختر اللغة',
    metaDesc:'دليل مرتب حسب القيمة مقابل المال: ٦٣٠ توصية — الصحة وطول العمر، الإسعافات الأولية، المال، الحماية من الاحتيال، الخطوط القانونية الحمراء، العمل، الأسرة. كل توصية تذكر التكلفة والفائدة ومستوى الدليل والمصدر الأصلي؛ صفِّ حسب المال والوقت والإرادة.',
    keywords:'الصحة,طول العمر,الطب المبني على الدليل,الوفيات,توفير المال,المالية الشخصية,الاحتيال,الإسعافات الأولية,القانون,علم النفس',
    author:'HowToLiveBetter (الترجمة العربية)',
@@ -1353,7 +1359,7 @@ const I18N = {
    noscriptLink:'本页的筛选与搜索需要 JavaScript。也可直接阅读：<a href="../README.zh.md">README.zh.md</a>（目录）与 <a href="../book/">book/</a> 目录。',
    docHead:'每条建议回答两个问题：付出什么——换回什么。',
    docHead2:'收益算在谁头上也分档：你自己最高，其次是配偶与直系亲属，再次是朋友同事，陌生人最低。「最低」不是「零」：只是回报的期望更小，风险要与收益一起权衡。',
-   fbAria:'反馈', fbUseful:'觉得某条建议有用 — 点「有用」：这样能看出大家真正觉得有帮助的条目', fbStarT:'觉得这本书不错 —', fbStar:'给仓库点个 star', fbStarWhy:'：这是最好的支持', fbDlT:'想要 PDF 或 EPUB —', fbDl:'从仓库下载',
+   fbAria:'反馈', fbUseful:'觉得某条建议有用 — 点👍（觉得没用就点👎）：这样能看出大家真正觉得有帮助的条目', fbStarT:'觉得这本书不错 —', fbStar:'给仓库点个 star', fbStarWhy:'：这是最好的支持', fbDlT:'想要 PDF 或 EPUB —', fbDl:'从仓库下载',
    shown:'显示', of:'/', loading:'正在载入正文…',
    empty:'没有符合条件的结果。请去掉一个筛选条件，或换更短的关键词。', reset:'重置', resetF:'重置筛选',
    sections:'小节', ratioH:'性价比', ratioS:'作者判断，仅在同一口径内可比',
@@ -1383,7 +1389,7 @@ const I18N = {
    errLoad:(m)=>`正文载入失败（${m}）。请确认 README 与 book/ 目录就在 index.html 旁边。`,
    cap:false,
    allSections:'小节',
-   menuAria:'打开筛选栏', sideCollapse:'收起侧栏', sideExpand:'展开侧栏', themeAria:'切换深色模式', compactAria:'简洁视图', compactAriaOn:'完整视图', cardExpand:'展开', cardCollapse:'收起', accountAria:'账户', accountSignIn:'登录', accountGoogle:'使用 Google 登录', accountGithub:'使用 GitHub 登录', accountLogout:'退出', accountSignedIn:'已登录', accountHint:'登录后，可在任意设备从上次停下的地方继续阅读，并保留你对条目的「有用」标记。', accountUseful:'我的「有用」', usefulLabel:'有用', usefulLabelN:'有用 {n}', usefulNeedSignIn:'标记「有用」前请先登录。', ghTitle:'GitHub 仓库', ddTitle:'选择语言',
+   menuAria:'打开筛选栏', sideCollapse:'收起侧栏', sideExpand:'展开侧栏', themeAria:'切换深色模式', compactAria:'简洁视图', compactAriaOn:'完整视图', cardExpand:'展开', cardCollapse:'收起', accountAria:'账户', accountSignIn:'登录', accountGoogle:'使用 Google 登录', accountGithub:'使用 GitHub 登录', accountLogout:'退出', accountSignedIn:'已登录', accountHint:'登录后，可在任意设备从上次停下的地方继续阅读，并保留你对条目的评价。', accountLikes:'赞过的', likeLabel:'赞', dislikeLabel:'踩', voteRateLimited:'操作太频繁，请稍后再试。', ghTitle:'GitHub 仓库', ddTitle:'选择语言',
    metaDesc:'按性价比排序的人生指南：690 条建议——健康长寿、急救、省钱、防骗、法律红线、工作、家庭。每条写明成本、收益、证据等级与原始出处，可按花钱、花时间、要毅力筛选。',
    keywords:'健康,长寿,循证医学,死亡率,省钱,个人理财,防骗,急救,法律,心理',
    author:'高性价比人生指南',
