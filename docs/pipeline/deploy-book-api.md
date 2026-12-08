@@ -13,12 +13,14 @@ Ops checklist for the interactive book stack (fork dlgrv). Product decisions liv
 
 DNS (Cloudflare, grey cloud / DNS only): `book` and `api` A → dlgrv `178.104.217.93`.
 
-SSH host alias: `dlgrv` (see `~/.ssh/config`). Nginx binds the **public** IP only so it does not fight Tailscale Serve on `:80`.
+SSH host alias: `dlgrv` (see `~/.ssh/config`).
+
+Nginx vhosts and TLS certificates for `book.dlgrv.com` and `api.dlgrv.com` are owned by `dlgrv/dlgrv-infra` (private): `stacks/nginx/`, `hosts/vps/`. This repo keeps no copies.
 
 ## Repo layout
 
 - [`api/`](../../api/) — Go module (`htlb-api`), custom routes `/api/htlb/v1`
-- [`deploy/`](../../deploy/) — nginx, systemd, THIRD_PARTY
+- [`deploy/`](../../deploy/) — systemd unit, deploy scripts, THIRD_PARTY
 - Workflows: `deploy-book.yml`, `deploy-api.yml`; CI job `api` in `ci.yml`
 
 ## Local API
@@ -48,7 +50,7 @@ Env (see `deploy/htlb-api.env.example`):
 1. GitHub OAuth App + Google Cloud OAuth client  
 2. Redirect URI: `https://api.dlgrv.com/api/oauth2-redirect`  
 3. Enable only Google + GitHub in PocketBase admin (`/_/`); disable password auth  
-4. Keep `/_/` publicly reachable in nginx — OAuth completion loads `/_/#/auth/oauth2-*` in the popup (admin actions still need a superuser)
+4. Keep `/_/` publicly reachable in the vhost (config in `dlgrv/dlgrv-infra`) — OAuth completion loads `/_/#/auth/oauth2-*` in the popup (admin actions still need a superuser)
 
 ## Secrets (GitHub Environment `production`)
 
