@@ -4,7 +4,7 @@
 <script>window.__HTLB_LANG__='ar';window.__HTLB_BASE__='../';window.__HTLB_V2__=1;document.documentElement.classList.add('v2');</script>
 <script>
 /* HTLB_LANGS_BEGIN */
-window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"en","shortLabels":{"en":"EN","ru":"РУ","zh":"中","es":"ES","pt":"PT","ar":"ع","id":"ID"},"menuLabels":{"en":"English","ru":"Русский","zh":"中文","es":"Español","pt":"Português","ar":"العربية","id":"Bahasa Indonesia"},"readmes":{"en":"README.md","ru":"README.ru.md","zh":"README.zh.md","es":"README.es.md","pt":"README.pt.md","ar":"README.ar.md","id":"README.id.md"},"ogLocales":{"en":"en_US","ru":"ru_RU","zh":"zh_CN","es":"es_419","pt":"pt_BR","ar":"ar_SA","id":"id_ID"},"inLanguages":{"en":"en","ru":"ru","zh":"zh-CN","es":"es-419","pt":"pt-BR","ar":"ar","id":"id"}};
+window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id","fa"],"primary":"en","shortLabels":{"en":"EN","ru":"РУ","zh":"中","es":"ES","pt":"PT","ar":"ع","id":"ID","fa":"فا"},"menuLabels":{"en":"English","ru":"Русский","zh":"中文","es":"Español","pt":"Português","ar":"العربية","id":"Bahasa Indonesia","fa":"فارسی"},"readmes":{"en":"README.md","ru":"README.ru.md","zh":"README.zh.md","es":"README.es.md","pt":"README.pt.md","ar":"README.ar.md","id":"README.id.md","fa":"README.fa.md"},"ogLocales":{"en":"en_US","ru":"ru_RU","zh":"zh_CN","es":"es_419","pt":"pt_BR","ar":"ar_SA","id":"id_ID","fa":"fa_IR"},"inLanguages":{"en":"en","ru":"ru","zh":"zh-CN","es":"es-419","pt":"pt-BR","ar":"ar","id":"id","fa":"fa"}};
 /* HTLB_LANGS_END */
 </script>
 <script>
@@ -855,6 +855,7 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
           <button type="button" role="menuitem" data-lang="pt">Português</button>
           <button type="button" role="menuitem" data-lang="ar">العربية</button>
           <button type="button" role="menuitem" data-lang="id">Bahasa Indonesia</button>
+          <button type="button" role="menuitem" data-lang="fa">فارسی</button>
         </div>
       </details>
       <button type="button" class="icon-btn compact-btn" id="compact" aria-pressed="false" aria-label="Краткий вид" title="Краткий вид"><svg class="ico-compact" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="14" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg><svg class="ico-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
@@ -1077,6 +1078,7 @@ let BOOK_FILES = 0;
 function fileCountPhrase(n){
   if (!n) return '…';
   if (LANG === 'zh') return n + ' 个文件';
+  if (LANG === 'fa') return n + ' فایل';
   if (LANG === 'en') return n + (n === 1 ? ' file' : ' files');
   if (LANG === 'pt') return n + (n === 1 ? ' arquivo' : ' arquivos');
   const m10 = n % 10, m100 = n % 100;
@@ -1353,6 +1355,49 @@ const I18N = {
    forkNote:'ترجمة مستقلة. المصدر — <a href="https://eternity4719.github.io/HowToLiveBetter/" target="_blank" rel="noopener">الأصل الصيني</a>',
    snapshotNote:'' },
 
+ fa:{ htmlLang:'fa', title:'راهنمای زندگی باارزش', search:'جست‌وجو در توصیه‌ها', searchShort:'جست‌وجو',
+   noscriptH:'راهنمای زندگی باارزش',
+   noscriptP:'ترجمهٔ فارسی HowToLiveBetter (高性价比人生指南): 34 بخش؛ هر توصیه هزینه، فایده، سطح شواهد و منبع اصلی خود را می‌گوید.',
+   noscriptLink:'فیلترها و جست‌وجوی این صفحه به JavaScript نیاز دارند. متن را می‌توان مستقیم خواند: <a href="../README.fa.md">README.fa.md</a> (فهرست) و پوشهٔ <a href="../book/fa/">book/fa/</a>.',
+   docHead:'هر توصیه به دو پرسش جواب می‌دهد: چه هزینه‌ای دارد و چه چیزی برمی‌گرداند.',
+   docHead2:'اینکه فایده به چه کسی می‌رسد هم رتبه دارد: اول خودتان، بعد همسر و خانوادهٔ نزدیک، بعد دوستان و همکاران؛ غریبه‌ها در پایین‌ترین رتبه‌اند. «پایین‌ترین» یعنی «صفر» نیست: احتمال برگشت فایده کمتر است و خطرها را باید همراه فایده سنجید.',
+   fbAria:'بازخورد', fbUseful:'از توصیه‌ای خوشتان آمد؟ آن را پسند کنید (یا نپسندید): این نشان می‌دهد چه چیزی واقعاً به مردم کمک می‌کند', fbStarT:'کتاب را پسندیدید؟', fbStar:'به مخزن ستاره بدهید', fbStarWhy:': بهترین راه حمایت', fbDlT:'PDF یا EPUB لازم دارید؟', fbDl:'از مخزن دانلود کنید',
+   shown:'نمایش', of:'از', loading:'در حال بارگیری متن…',
+   empty:'چیزی پیدا نشد. یکی از فیلترها را بردارید یا عبارت کوتاه‌تری را امتحان کنید.', reset:'بازنشانی', resetF:'بازنشانی فیلترها',
+   sections:'بخش‌ها', ratioH:'فایده / هزینه', ratioS:'قضاوت نویسنده؛ فقط درون یک دسته قابل مقایسه است',
+   lensH:'چه به دست می‌آورید', lensS:'دسته‌ها با هم مقایسه نمی‌شوند',
+   gradeH:'شواهد', gradeS:'فراتحلیل/کارآزمایی تصادفی · پژوهش وجود دارد · اجماع', gradeA:'سطح A', gradeB:'سطح B', gradeC:'سطح C',
+   moneyH:'پول', timeH:'زمان', willH:'اراده',
+   money0:'رایگان', moneyL:'کم', moneyM:'زیاد', timeL:'سرپایی', timeM:'چند ساعت', timeH2:'هر روز', willN:'لازم نیست', willS:'کمی', willB:'زیاد',
+   fDispute:'فقط موارد محل اختلاف', fTodo:'فقط موارد نیازمند بررسی',
+   updH:'تازه‌ها',
+   updS:'روز، بر پایهٔ تاریخچهٔ متن اصلی',
+   scStart:'خودارزیابی', scExit:'خروج', scYes:'بله، انجامش می‌دهم', scNo:'هنوز نه', scBack:'→ برگشت', scResultsH:'نتایج به تفکیک بخش', scTopH:'از این‌ها شروع کنید', scRestart:'از نو', scOf:'از', scNote:'پاسخ‌ها روی همین دستگاه ذخیره و با حساب شما همگام می‌شوند.',
+   sitH:'وضعیت', sitFree:'رایگان', sitD30:'یک‌باره', sit35:'35 به بالا', sit60:'60 به بالا', sitS:'برآورد تقریبی از روی بخش و برچسب', updAdded:'تازه', updChanged:'به‌روزشده', updDaysAria:'بازه به روز', updBadge:'به‌روزشده',
+   hint1:'هر بار یک بخش؛ هزینه و سطح را می‌توان ترکیب کرد. درون هر گروه انتخاب‌ها «یا» و بین گروه‌ها «و» هستند.',
+   hint2:'درون هر بخش به ترتیب فایدهٔ بیشتر. جست‌وجو ترتیب را عوض نمی‌کند.',
+   hint3:'داده‌ها از پوشهٔ <a href="../book/fa/">book/fa/</a> می‌آید ({n})؛ متن را همان‌جا ویرایش کنید.',
+   foot:'دستهٔ فایده روی هر توصیه آمده است (مرگ‌ومیر / زمان و انرژی / پول / امنیت و آزادی شخصی)؛ دسته‌ها با هم مقایسه نمی‌شوند. راستی‌آزمایی منابع: <a href="https://github.com/dlgrv/HowToLiveBetter/tree/main/docs/research/%E6%A0%B8%E5%AE%9E%E8%AE%B0%E5%BD%95">docs/research/核实记录 (به چینی)</a>. متن در مالکیت عمومی است (Unlicense).',
+   privacyLink:'حریم خصوصی',
+   kCost:'هزینه', kGain:'فایده', kNote:'توضیحات', src:'منابع', anchor:'پیوند به این توصیه',
+   ratioBadge:'فایده/هزینه', ratioTitle:'قضاوت نویسنده: بر پایهٔ اندازهٔ اثر', gradeBadge:'شواهد', dispute:'محل اختلاف', todo:'نیازمند بررسی',
+   ratio:{'极高':'بسیار بالا','高':'بالا','一般':'معمولی'},
+   lens:{'死亡率':'طول عمر','金钱':'پول','时间':'زمان و انرژی','自由':'آزادی'},
+   moneyL2:{'0':'رایگان','少':'خرج کم','多':'خرج قابل توجه'},
+   timeL2:{'少':'سرپایی','中':'چند ساعت','多':'هر روز'},
+   willL2:{'否':'بدون اراده','些':'کمی تلاش','是':'تلاش جدی'},
+   ratioFull:'فایده/هزینه: ', gradeFull:'شواهد: ',
+   errFile:'این صفحه فقط از راه http باز می‌شود. در پوشهٔ مخزن <code>python -m http.server</code> را اجرا کنید و <code>http://localhost:8000/</code> را باز کنید، یا از نشانی GitHub Pages استفاده کنید.',
+   errLoad:(m)=>`بارگیری متن ناموفق بود (${m}). مطمئن شوید README و پوشهٔ book/ کنار index.html هستند.`,
+   cap:false,
+   allSections:'بخش‌ها',
+   menuAria:'باز کردن فیلترها', sideCollapse:'جمع کردن نوار کناری', sideExpand:'باز کردن نوار کناری', themeAria:'تغییر پوستهٔ تیره', compactAria:'نمای فشرده', compactAriaOn:'نمای کامل', cardExpand:'بیشتر', cardCollapse:'بستن', accountAria:'حساب کاربری', accountSignIn:'ورود', accountGoogle:'ادامه با Google', accountGithub:'ادامه با GitHub', accountLogout:'خروج از حساب', accountSignedIn:'وارد شده‌اید', accountHint:'وارد شوید تا روی هر دستگاهی خواندن را از همان‌جا ادامه دهید و امتیازهایی که به توصیه‌ها داده‌اید حفظ شود.', accountLikes:'پسندیده‌ها', likeLabel:'پسندیدم', dislikeLabel:'نپسندیدم', voteRateLimited:'تعداد رأی‌ها زیاد شد؛ بعداً دوباره امتحان کنید.', ghTitle:'مخزن متن در GitHub', ddTitle:'انتخاب زبان',
+   metaDesc:'راهنمایی مرتب‌شده بر پایهٔ ارزش در برابر هزینه: 772 توصیه دربارهٔ سلامت و طول عمر، کمک‌های اولیه، پول، مقابله با کلاهبرداری، خط قرمزهای قانونی، کار و خانواده. هر توصیه هزینه، فایده، سطح شواهد و منبع اصلی دارد.',
+   keywords:'سلامت,طول عمر,پزشکی مبتنی بر شواهد,مرگ‌ومیر,صرفه‌جویی,مدیریت مالی,کلاهبرداری,کمک‌های اولیه,قانون,روان‌شناسی',
+   author:'HowToLiveBetter (ترجمهٔ فارسی)',
+   about:['سلامت','طول عمر','مالی شخصی','کمک‌های اولیه','قانون','حقوق مصرف‌کننده'],
+   forkNote:'ترجمهٔ مستقل و غیررسمی. منبع: <a href="https://eternity4719.github.io/HowToLiveBetter/" target="_blank" rel="noopener">متن اصلی چینی</a>',
+   snapshotNote:'' },
  zh:{ htmlLang:'zh-CN', title:'高性价比人生指南', search:'搜索建议', searchShort:'搜索',
    noscriptH:'高性价比人生指南',
    noscriptP:'《高性价比人生指南》：31 个小节，每条建议都写明成本、收益、证据等级与原始出处。',
@@ -1609,12 +1654,12 @@ function parseReadme(md){
       continue;
     }
     if (entry){
-      if ((m = /^- (?:成本|Стоимость|Costo|Custo|Cost|التكلفة|Biaya)[：:](.*)$/.exec(line))) entry.cost = m[1];
-      else if ((m = /^- (?:说人话|Простыми словами|En términos sencillos|Em linguagem simples|In plain terms|بعبارة بسيطة|Singkatnya)[：:](.*)$/.exec(line))) { entry.human = m[1]; if (T().cap) entry.human = entry.human.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
-      else if ((m = /^- (?:收益|Эффект|Beneficio|Benefício|Benefit|الفائدة|Manfaat)[：:](.*)$/.exec(line))) { entry.gain = m[1]; if (T().cap) entry.gain = entry.gain.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
-      else if ((m = /^- (?:证据等级|Уровень доказательности|Nivel de evidencia|Nível de evidência|Evidence grade|مستوى الدليل|Tingkat bukti)[：:]\s*([ABC])/.exec(line))) entry.grade = m[1];
-      else if ((m = /^- (?:来源|Источники|Fuentes|Fontes|Sources|المصادر|Sumber)[：:]?(.*)$/.exec(line))) entry.src = m[1];
-      else if ((m = /^- (?:备注|Примечания|Notas|Notes|ملاحظات|Catatan)[：:](.*)$/.exec(line))) { entry.note = m[1]; if (T().cap) entry.note = entry.note.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
+      if ((m = /^- (?:成本|Стоимость|Costo|Custo|Cost|التكلفة|Biaya|هزینه)[：:](.*)$/.exec(line))) entry.cost = m[1];
+      else if ((m = /^- (?:说人话|Простыми словами|En términos sencillos|Em linguagem simples|In plain terms|بعبارة بسيطة|Singkatnya|به زبان ساده)[：:](.*)$/.exec(line))) { entry.human = m[1]; if (T().cap) entry.human = entry.human.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
+      else if ((m = /^- (?:收益|Эффект|Beneficio|Benefício|Benefit|الفائدة|Manfaat|فایده)[：:](.*)$/.exec(line))) { entry.gain = m[1]; if (T().cap) entry.gain = entry.gain.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
+      else if ((m = /^- (?:证据等级|Уровень доказательности|Nivel de evidencia|Nível de evidência|Evidence grade|مستوى الدليل|Tingkat bukti|سطح شواهد)[：:]\s*([ABC])/.exec(line))) entry.grade = m[1];
+      else if ((m = /^- (?:来源|Источники|Fuentes|Fontes|Sources|المصادر|Sumber|منابع)[：:]?(.*)$/.exec(line))) entry.src = m[1];
+      else if ((m = /^- (?:备注|Примечания|Notas|Notes|ملاحظات|Catatan|توضیحات)[：:](.*)$/.exec(line))) { entry.note = m[1]; if (T().cap) entry.note = entry.note.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
       continue;
     }
     if (line && !sec.intro && !line.startsWith('>')) sec.intro = line;
@@ -1626,8 +1671,9 @@ function parseReadme(md){
               : LANG==='pt' ? /^\s*(Em disputa|Controvers)/.test(e.note)
               : LANG==='ar' ? /^\s*(متنازع|خلاف)/.test(e.note)
               : LANG==='id' ? /^\s*Kontroversi/.test(e.note)
+              : LANG==='fa' ? /^\s*(محل اختلاف|مورد اختلاف)/.test(e.note)
               : /^\s*(争议|[Сс]порно|[Сс]порный)/.test(e.note);
-    e.todo = /\bTODO\b|待核实|[Tt]o be verified/.test(e.src + e.gain + e.note + e.cost);
+    e.todo = /\bTODO\b|待核实|[Tt]o be verified|نیاز به بررسی/.test(e.src + e.gain + e.note + e.cost);
     e.cs = (COST_W.money[e.money] ?? 0) + (COST_W.time[e.time] ?? 0) + (COST_W.will[e.will] ?? 0);
     e.ratio = e.level === '大' ? (e.cs === 0 ? '极高' : (e.cs <= 2 ? '高' : '一般'))
             : e.level === '中' ? (e.cs === 0 ? '高' : '一般') : '一般';
@@ -1645,14 +1691,15 @@ function parseGlossary(md){
     LANG==='pt' ? /^## Como ler os números[^\n]*\n([\s\S]*?)(?=^## )/m :
     LANG==='ar' ? /^## قراءة الأرقام[^\n]*\n([\s\S]*?)(?=^## )/m :
     LANG==='id' ? /^## Cara membaca angka[^\n]*\n([\s\S]*?)(?=^## )/m :
+    LANG==='fa' ? /^## خواندن عددها[^\n]*\n([\s\S]*?)(?=^## )/m :
     /^## 读懂数字[^\n]*\n([\s\S]*?)(?=^## )/m;
   const m = glossHeading.exec(md);
   if (!m) return [];
   const rows = [];
   for (const line of m[1].split(/\r?\n/)){
     const c = /^\|\s*(.+?)\s*\|\s*(.+?)\s*\|$/.exec(line);
-    if (!c || /^(?:термин|Term|Termo|术语)$/i.test(c[1].trim()) || /^-+$/.test(c[1].trim())) continue;
-    for (const t of c[1].split('、')){
+    if (!c || /^(?:термин|Term|Termo|术语|اصطلاح)$/i.test(c[1].trim()) || /^-+$/.test(c[1].trim())) continue;
+    for (const t of c[1].split(LANG==='fa' ? /[、،]/ : '、')){
       const term = t.trim(); if (!term) continue;
       rows.push({term, meaning: c[2], latin: /^[A-Za-z0-9%. ]+$/.test(term)});
     }
@@ -1665,7 +1712,8 @@ function parseGlossary(md){
   const parts = [];
   const latin = rows.filter(g => g.latin), cjk = rows.filter(g => !g.latin);
   if (latin.length) parts.push(`(?<![A-Za-z0-9])(?:${alt(latin)})(?![A-Za-z0-9])`);
-  if (cjk.length) parts.push(`(?:${alt(cjk)})`);
+  // Persian writes with spaces: without a boundary a short term would underline the inside of a longer word.
+  if (cjk.length) parts.push(LANG==='fa' ? `(?<![\\u0600-\\u06FF])(?:${alt(cjk)})(?![\\u0600-\\u06FF])` : `(?:${alt(cjk)})`);
   GLOSS_RE = parts.length ? new RegExp(parts.join('|'), 'g') : null;
   GLOSS_BY = Object.fromEntries(rows.map(g => [g.term, g]));
   return rows;
@@ -2118,7 +2166,8 @@ function renderCard(card, terms, key){
 }
 function apply(){
   const t0 = performance.now();
-  const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  // Persian keyboards often send Arabic ي/ك and Persian or Arabic digits; the text uses ی, ک and 0-9.
+  const terms = (LANG==='fa' ? state.q.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹٠-٩]/g, d => String(d.charCodeAt(0) & 0xF)) : state.q).toLowerCase().split(/\s+/).filter(Boolean);
   const key = terms.join(' ');
   CUR_TERMS = terms; CUR_KEY = key;
   let shown = 0, rerender = 0; const perSec = {};
