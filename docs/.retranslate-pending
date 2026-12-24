@@ -1,14 +1,8 @@
-# Upstream sync through 33362af (path-filtered).
-# en/ru/es/pt catch-up DONE locally (verify OK) for:
-#   06 07 12 14 15 16 17 19 20 29 — still need commit/PRs.
-# Soft parity leftover for ar/id (item-count lag), still open:
-#   01 02 03 05 06 07 08 09 10 11 12 13 14 15 17 19 20 22 27 28 30 34
-# (16 and 29 aligned across all langs including ar/id — cleared.)
-# Also: locale long-read for Before Changing Jobs/Cities if still lagging.
-# README badges + site/assets/og/*.png refreshed to 677 / 441 / 1786.
+# Upstream 36c7856. Catch up book/{en,ru,es,pt,ar,id}/ before clearing.
 01
 02
 03
+04
 05
 06
 07
@@ -20,11 +14,22 @@
 13
 14
 15
+16
 17
+18
 19
 20
+21
 22
+23
+24
+25
+26
 27
 28
+29
 30
+31
+32
+33
 34

@@ -9,16 +9,18 @@ Ops checklist for the interactive book stack (fork dlgrv). Product decisions liv
 | `https://book.dlgrv.com` | Static book (nginx → `/var/www/book.dlgrv.com`) |
 | `https://book.dlgrv.com/login/` | Sign-in page (Google/GitHub); `?next=` returns to the book URL after OAuth |
 | `https://api.dlgrv.com` | `htlb-api` (Go + PocketBase) behind nginx → `127.0.0.1:8090` |
-| `https://dlgrv.github.io/HowToLiveBetter/` | Static mirror (no auth UI; interactive sync only on `book.dlgrv.com`) |
+| `https://dlgrv.github.io/HowToLiveBetter/` | Permanent redirect → `book.dlgrv.com` (deep links preserved via 404.html JS) |
 
 DNS (Cloudflare, grey cloud / DNS only): `book` and `api` A → dlgrv `178.104.217.93`.
 
-SSH host alias: `dlgrv` (see `~/.ssh/config`). Nginx binds the **public** IP only so it does not fight Tailscale Serve on `:80`.
+SSH host alias: `dlgrv` (see `~/.ssh/config`).
+
+Nginx vhosts and TLS certificates for `book.dlgrv.com` and `api.dlgrv.com` are owned by `dlgrv/dlgrv-infra` (private): `stacks/nginx/`, `hosts/vps/`. This repo keeps no copies.
 
 ## Repo layout
 
 - [`api/`](../../api/) — Go module (`htlb-api`), custom routes `/api/htlb/v1`
-- [`deploy/`](../../deploy/) — nginx, systemd, THIRD_PARTY
+- [`deploy/`](../../deploy/) — systemd unit, deploy scripts, THIRD_PARTY
 - Workflows: `deploy-book.yml`, `deploy-api.yml`; CI job `api` in `ci.yml`
 
 ## Local API
@@ -48,12 +50,32 @@ Env (see `deploy/htlb-api.env.example`):
 1. GitHub OAuth App + Google Cloud OAuth client  
 2. Redirect URI: `https://api.dlgrv.com/api/oauth2-redirect`  
 3. Enable only Google + GitHub in PocketBase admin (`/_/`); disable password auth  
-4. Keep `/_/` publicly reachable in nginx — OAuth completion loads `/_/#/auth/oauth2-*` in the popup (admin actions still need a superuser)
+4. Keep `/_/` publicly reachable in the vhost (config in `dlgrv/dlgrv-infra`) — OAuth completion loads `/_/#/auth/oauth2-*` in the popup (admin actions still need a superuser)
 
 ## Secrets (GitHub Environment `production`)
 
 - `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_USER`
 - Never commit OAuth client secrets or encryption keys
+
+## Mac deploy (while GitHub Actions is unavailable)
+
+Use `deployer` + `~/.ssh/htlb_deployer` → `178.104.217.93`. Book docroot is writable by `deployer`. API: `deployer` has NOPASSWD `systemctl` / `ln` / `chown` / `tar`; after each API release keep `/opt/htlb-api` as `root:htlb` `755` and `pb_data` as `htlb:htlb` (otherwise systemd fails with `status=200/CHDIR`).
+
+```bash
+# ssh/rsync as deployer with the deploy key
+WRAP=$(mktemp -d)
+printf '%s\n' '#!/bin/bash' 'exec /usr/bin/ssh -i "$HOME/.ssh/htlb_deployer" -o IdentitiesOnly=yes -o BatchMode=yes "$@"' >"$WRAP/ssh"
+chmod +x "$WRAP/ssh"
+export PATH="$WRAP:$PATH" RSYNC_RSH="$WRAP/ssh"
+export DEPLOY_USER=deployer DEPLOY_HOST=178.104.217.93
+
+PYTHONPATH=. python3 forge/site/build_pages.py
+PYTHONPATH=. python3 forge/site/pages_artifact.py
+bash deploy/scripts/deploy-book.sh
+
+make api-build
+bash deploy/scripts/deploy-api.sh
+```
 
 ## Deploy order (API)
 
@@ -87,4 +109,4 @@ Still manual:
 - GitHub Environment `production` secrets: `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_USER=deploy`
 - OAuth Google + GitHub client IDs/secrets in `/etc/htlb-api.env`, then `systemctl restart htlb-api`
 - PocketBase first superuser: `ssh dlgrv` → `/opt/htlb-api/htlb-api superuser upsert EMAIL PASS` (admin UI `/_/` — public shell, auth-gated)
-- Confirm github.io serves the static book (no redirect) after next Pages deploy on `main`
+- Confirm github.io serves the redirect to `book.dlgrv.com` (deep links preserved) after next Pages deploy on `main`

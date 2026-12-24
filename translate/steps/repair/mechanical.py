@@ -2,7 +2,7 @@
 """Mechanical post-MT / repair helpers (no LLM).
 
 Catchup lessons (2026-09):
-- Hy-MT2 oscillates on absolute digits — never re-prompt for ``number_absent``.
+- LLMs oscillate on absolute digits — never re-prompt for ``number_absent``.
 - es/pt: bare ``0.499`` folds to ``499`` in ``norm_numbers``; inject ``0,499``.
 - Space-separated ``2022 523`` folds to ``2022523`` (thousands strip); inject ``〔N〕``.
 - MT often puts the field value on the next line — collapse before ``validate_unit``.
@@ -169,6 +169,12 @@ def ensure_notes_inject(text: str, missing: list[tuple[str, int]], lang: str) ->
     payload = " " + " ".join(forms)
     notes = _notes_label(lang)
     notes_prefixes = (f"- {notes}:", f"- {notes}：")
+    # Chapter intros have no Notes field; a new "- Notes:" line fails validate_unit.
+    has_notes = any(line.startswith(notes_prefixes) for line in text.splitlines())
+    if "### " not in text and not has_notes:
+        lines = text.splitlines() or [""]
+        lines[-1] = lines[-1].rstrip() + payload
+        return "\n".join(lines)
     out: list[str] = []
     injected = False
     for raw in text.splitlines():

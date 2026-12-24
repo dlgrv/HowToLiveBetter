@@ -72,3 +72,13 @@ api/.local/
 api/pb_data/
 api/bin/
 api/coverage.out
+
+# ZCode session state
+.zcode/
+
+# ub-mode tool artifacts (crapper/dryer/mutator + coverage)
+.metrics/
+coverage.xml
+.coverage
+target/
+.gocache/

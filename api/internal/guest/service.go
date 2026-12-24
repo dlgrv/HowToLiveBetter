@@ -27,6 +27,7 @@ type Service struct {
 }
 
 func (s Service) CreateSession() (token string, expiresAt time.Time, err error) {
+	s.gcExpired()
 	token, err = randomToken(32)
 	if err != nil {
 		return "", time.Time{}, err
@@ -48,6 +49,12 @@ func (s Service) CreateSession() (token string, expiresAt time.Time, err error) 
 		return "", time.Time{}, err
 	}
 	return token, expiresAt, nil
+}
+
+func (s Service) gcExpired() {
+	_, _ = s.App.DB().NewQuery(
+		"DELETE FROM guest_sessions WHERE expiresAt < {:now} AND status != 'merged'",
+	).Bind(dbx.Params{"now": time.Now().UTC().Format(time.RFC3339)}).Execute()
 }
 
 func (s Service) CreateClaimCode(guestID string) (code string, expiresAt time.Time, err error) {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/dlgrv/HowToLiveBetter/api/internal/authz"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/library"
+	"github.com/dlgrv/HowToLiveBetter/api/internal/selfcheck"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/useful"
 	"github.com/pocketbase/pocketbase/core"
 )
@@ -20,6 +21,7 @@ type Service struct {
 type Result struct {
 	BookmarksMerged int  `json:"bookmarksMerged"`
 	ReadingMerged   bool `json:"readingMerged"`
+	SelfcheckMerged int  `json:"selfcheckMerged"`
 }
 
 func (s Service) MergeGuestIntoUser(guestID, userID string) (Result, error) {
@@ -53,8 +55,22 @@ func (s Service) MergeGuestIntoUser(guestID, userID string) (Result, error) {
 			res.ReadingMerged = true
 		}
 
-		// Re-home useful votes: rehash voterKey to the user identity and collapse
-		// duplicates so guest+user votes on the same entry do not double-count.
+		sc := selfcheck.Service{App: txApp}
+		gAns, err := sc.Get(gOwner)
+		if err != nil {
+			return err
+		}
+		if len(gAns) > 0 {
+			uAns, err := sc.Get(uOwner)
+			if err != nil {
+				return err
+			}
+			if err := sc.Put(uOwner, selfcheck.Overlay(uAns, gAns)); err != nil {
+				return err
+			}
+			res.SelfcheckMerged = len(gAns)
+		}
+
 		votes, err := txApp.FindRecordsByFilter("useful_votes",
 			"ownerKind = 'guest' && ownerId = {:i}", "", 0, 0,
 			dbx.Params{"i": guestID},
@@ -65,14 +81,24 @@ func (s Service) MergeGuestIntoUser(guestID, userID string) (Result, error) {
 		newVK := useful.VoterKey(uOwner, s.VoteSalt)
 		for _, v := range votes {
 			entryID := v.GetString("entryId")
+			gVote := v.GetString("vote")
 			existing, findErr := txApp.FindFirstRecordByFilter(
 				"useful_votes",
 				"entryId = {:e} && voterKey = {:v}",
 				dbx.Params{"e": entryID, "v": newVK},
 			)
 			if findErr == nil && existing != nil && existing.Id != v.Id {
-				if v.GetBool("useful") || existing.GetBool("useful") {
-					existing.Set("useful", true)
+
+				merged := gVote
+				if merged == "" || (gVote != useful.VoteLike && existing.GetString("vote") == useful.VoteLike) {
+					merged = existing.GetString("vote")
+				}
+				if merged == "" {
+					if err := txApp.Delete(existing); err != nil {
+						return err
+					}
+				} else {
+					existing.Set("vote", merged)
 					if err := txApp.Save(existing); err != nil {
 						return err
 					}
