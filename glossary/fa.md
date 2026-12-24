@@ -207,6 +207,6 @@ The Chinese number stays in the text; the Iranian equivalent goes only in the ch
 | 120 | medical emergency | 115 | given by owner |
 | 119 | fire | 125 | given by owner |
 | 110 | police | 110 | given by owner (same digits) |
-| 12356 | mental-health crisis line | — | ⚠ **no Iranian number added**. I will not insert one until you give me a number you have checked |
-| 12355 | youth helpline | — | ⚠ same |
+| 12356 | mental-health crisis line | — | Iran in the translator's note: 123 (social emergency, 24/7, free) and 1480 (counselling, 08:00-24:00), owner decision 2026-12-24; from behzisti.ir news in search results, the pages themselves would not load: https://www.behzisti.ir/news/204883 https://www.behzisti.ir/news/151538 |
+| 12355 | youth helpline | — | Iran in the translator's note: 123 (social emergency, 24/7, free) and 1480 (counselling, 08:00-24:00), owner decision 2026-12-24; from behzisti.ir news in search results, the pages themselves would not load: https://www.behzisti.ir/news/204883 https://www.behzisti.ir/news/151538 |
 | 12308 | consular protection | — | not localised; it is a Chinese consular line |
