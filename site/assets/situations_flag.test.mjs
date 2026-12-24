@@ -68,7 +68,7 @@ for (const [label, path] of pages()) {
   test(`[${label}] every I18N block carries situation strings`, () => {
     for (const key of ['sitH:', 'sitFree:', 'sitD30:', 'sit35:', 'sit60:', 'sitS:']) {
       const n = (html.match(new RegExp(`\\b${key}`, 'g')) || []).length;
-      assert.equal(n, 7, `${key} in 7 I18N blocks (got ${n})`);
+      assert.equal(n, 8, `${key} in 8 I18N blocks (got ${n})`);
     }
   });
 }

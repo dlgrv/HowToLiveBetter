@@ -154,6 +154,19 @@ WORD_VALUES = [
     (r"октябр\w*", "10"),
     (r"ноябр\w*", "11"),
     (r"декабр\w*", "12"),
+    # Persian month names replace the Chinese month digit.
+    (r"(?<!\w)ژانویه(?!\w)", "1"),
+    (r"(?<!\w)فوریه(?!\w)", "2"),
+    (r"(?<!\w)مارس(?!\w)", "3"),
+    (r"(?<!\w)آوریل(?!\w)", "4"),
+    (r"(?<=\d\s)مه(?!\w)", "5"),
+    (r"(?<!\w)ژوئن(?!\w)", "6"),
+    (r"(?<!\w)ژوئیه(?!\w)", "7"),
+    (r"(?<!\w)اوت(?!\w)", "8"),
+    (r"(?<!\w)سپتامبر(?!\w)", "9"),
+    (r"(?<!\w)اکتبر(?!\w)", "10"),
+    (r"(?<!\w)نوامبر(?!\w)", "11"),
+    (r"(?<!\w)دسامبر(?!\w)", "12"),
     (r"january(?!\w)", "1"),
     (r"february(?!\w)", "2"),
     (r"march(?!\w)", "3"),
@@ -660,6 +673,15 @@ def norm_numbers(text, lang=None, *, ru=False, es=False):
     return out
 
 
+def non_western_digit_lines(lines):
+    """1-based numbers of lines holding Persian or Arabic-Indic digits.
+
+    They match ``\\d``, so the numbers gate would accept them, while the book
+    keeps Western digits in every language.
+    """
+    return [i for i, ln in enumerate(lines, 1) if re.search("[\u0660-\u0669\u06f0-\u06f9]", ln)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("chapter")
@@ -749,6 +771,13 @@ def main():
                     "source line mismatch: " + a[:60],
                     {"kind": "source_line_mismatch", "preview": a[:60]},
                 )
+
+    bad_digits = non_western_digit_lines(body(tl))
+    if bad_digits:
+        add_fail(
+            f"non-Western digits on lines {bad_digits[:10]}",
+            {"kind": "non_western_digits", "lines": bad_digits},
+        )
 
     cn_body = body(sl)
     tr_body = body(tl)

@@ -200,7 +200,7 @@ test('es reuses English README markers', () => {
 });
 
 test('each locale TOC has 34 chapters and long reads', () => {
-  for (const code of ['en', 'ru', 'zh', 'es', 'pt', 'ar', 'id']) {
+  for (const code of ['en', 'ru', 'zh', 'es', 'pt', 'ar', 'id', 'fa']) {
     const book = readBook(code);
     assert.equal(book.bookFiles.length, EXPECTED_CHAPTERS, code);
     assert.ok(book.docFiles.length > 0, code);
@@ -303,4 +303,19 @@ test('PDF template carries Arabic fonts and an RTL branch', () => {
   assert.match(typ, /"Amiri", "Noto Naskh Arabic"/);
   assert.match(typ, /\$if\(rtl\)\$/);
   assert.match(typ, /align\(start, it\)/);
+});
+
+test('source citation lines are dropped for every locale', () => {
+  const codes = loadLangs().map((row) => row.code).filter((c) => c !== 'zh');
+  assert.ok(codes.length > 0);
+  for (const code of codes) {
+    const { source_label: label } = JSON.parse(read(`translate/rules/${code}.json`));
+    assert.equal(stripSourceLines(`- ${label}: x\ny`), 'y', code);
+  }
+});
+
+test('a status line above the chapter heading moves below it', () => {
+  // Left above, the PDF printed it on the previous chapter's last page.
+  const out = prepareSection('[← back](../../README.fa.md)\n\n> status\n\n# 2. Title\n\nbody\n');
+  assert.match(out, /^# 2\. Title\n\n> status\n\nbody/);
 });

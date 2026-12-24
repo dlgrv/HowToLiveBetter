@@ -83,7 +83,7 @@ for (const [label, path] of pages()) {
   test(`[${label}] every I18N block carries selfcheck strings`, () => {
     for (const key of ['scStart:', 'scExit:', 'scYes:', 'scNo:', 'scBack:', 'scResultsH:', 'scTopH:', 'scRestart:', 'scOf:', 'scNote:']) {
       const n = (html.match(new RegExp(`\\b${key}`, 'g')) || []).length;
-      assert.equal(n, 7, `${key} in 7 I18N blocks (got ${n})`);
+      assert.equal(n, 8, `${key} in 8 I18N blocks (got ${n})`);
     }
   });
 }
