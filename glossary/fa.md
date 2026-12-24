@@ -41,7 +41,7 @@ Draft for owner review (2026-10-12). One Persian term per concept; every `book/f
 | 万元级 | ~10,000-yuan level | مرتبهٔ ده هزار یوان | — | money-magnitude threshold for «بزرگ»; not «ده‌ها هزار» |
 | 口径 | Measure | معیار | 45 | 死亡率/金钱/时间/自由 → مرگ‌ومیر / پول / زمان / آزادی |
 | 性价比 | Value for money | ارزش در برابر هزینه | 9 | |
-| 反面清单 | The Anti-List | فهرست وارونه | — | ⚠ chapter 6 title; alternatives «چیزهایی که نمی‌ارزند», «فهرست ضدتوصیه‌ها» |
+| 反面清单 | The Anti-List | فهرست وارونه | — | chapter 6 title; owner decision 2026-12-24 |
 | 本节 | this section | همین بخش | — | |
 
 ## Statistics and evidence
@@ -53,7 +53,7 @@ Draft for owner review (2026-10-12). One Persian term per concept; every `book/f
 | 相对风险 (RR) | relative risk | خطر نسبی (RR) | 7 | |
 | OR | odds ratio | نسبت شانس (OR) | — | |
 | IRR | incidence rate ratio | نسبت نرخ بروز (IRR) | — | |
-| 可信范围 / 95% CI | confidence interval | بازهٔ اطمینان | 108 | ⚠ the textbook term is «فاصلهٔ اطمینان». The Chinese uses the plain 可信范围 on purpose, so I used the plainer «بازه». Pick one before the full run |
+| 可信范围 / 95% CI | confidence interval | بازهٔ اطمینان | 108 | owner decision 2026-12-24: «بازهٔ», not «فاصلهٔ» |
 | 显著 / 不显著 | (not) significant | معنادار / معنادار نیست | 43 | |
 | 碰巧 / 偶然 | by chance | تصادفی | 19 | |
 | 中位数 | median | میانه | 15 | |
@@ -182,9 +182,9 @@ Draft for owner review (2026-10-12). One Persian term per concept; every `book/f
 
 | 中文 | فارسی | Note |
 |---|---|---|
-| 医保 | بیمهٔ درمانی پایه (医保) | ⚠ 117 uses; RU/EN transliterate (ибао/yibao). I propose meaning, not transliteration |
+| 医保 | بیمهٔ درمانی پایه (医保) | 117 uses; meaning, not transliteration (owner decision 2026-12-24) |
 | 社保 | تأمین اجتماعی (社保) | |
-| 低保 | کمک‌هزینهٔ حداقل معیشت (低保) | ⚠ EN/RU transliterate «dibao» |
+| 低保 | کمک‌هزینهٔ حداقل معیشت (低保) | meaning, not transliteration (owner decision 2026-12-24) |
 | 户口 | ثبت سکونت خانوار، هوکو (户口) | |
 | 公积金 | صندوق پس‌انداز مسکن (公积金) | |
 | 疾控中心 | مرکز کنترل و پیشگیری بیماری چین (疾控中心) | |
