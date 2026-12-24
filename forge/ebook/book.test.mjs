@@ -304,3 +304,12 @@ test('PDF template carries Arabic fonts and an RTL branch', () => {
   assert.match(typ, /\$if\(rtl\)\$/);
   assert.match(typ, /align\(start, it\)/);
 });
+
+test('source citation lines are dropped for every locale', () => {
+  const codes = loadLangs().map((row) => row.code).filter((c) => c !== 'zh');
+  assert.ok(codes.length > 0);
+  for (const code of codes) {
+    const { source_label: label } = JSON.parse(read(`translate/rules/${code}.json`));
+    assert.equal(stripSourceLines(`- ${label}: x\ny`), 'y', code);
+  }
+});

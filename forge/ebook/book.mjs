@@ -248,7 +248,7 @@ function fenceMark(line) {
 // Locale source_label values from translate/rules/*.json — ebook drops these
 // full citation bullets; Evidence grade and Notes stay.
 const SOURCE_LINE =
-  /^- (?:来源|Sources|Источники|Fuentes|Fontes|المصادر|Sumber)\s*[：:].*$/;
+  /^- (?:来源|Sources|Источники|Fuentes|Fontes|المصادر|Sumber|منابع)\s*[：:].*$/;
 
 export function stripSourceLines(md) {
   const lines = md.split('\n');
