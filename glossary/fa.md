@@ -40,6 +40,7 @@ Draft for owner review (2026-10-12). One Persian term per concept; every `book/f
 | 受益人 | Beneficiary | ذی‌نفع | 105 | tiers ①–④: خودتان / همسر و خویشاوندان نسبی مستقیم / دوستان، همکاران و خویشاوندان دیگر / غریبه‌ها |
 | 万元级 | ~10,000-yuan level | مرتبهٔ ده هزار یوان | — | money-magnitude threshold for «بزرگ»; not «ده‌ها هزار» |
 | 口径 | Measure | معیار | 45 | 死亡率/金钱/时间/自由 → مرگ‌ومیر / پول / زمان / آزادی |
+| 收益量级 大 / 中 / 小 | Benefit size large / medium / small | اندازهٔ فایده: بزرگ / متوسط / کوچک | — | not «زیاد / کم» |
 | 性价比 | Value for money | ارزش در برابر هزینه | 9 | |
 | 反面清单 | The Anti-List | فهرست وارونه | — | chapter 6 title; owner decision 2026-12-24 |
 | 本节 | this section | همین بخش | — | |
