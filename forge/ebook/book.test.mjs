@@ -313,3 +313,9 @@ test('source citation lines are dropped for every locale', () => {
     assert.equal(stripSourceLines(`- ${label}: x\ny`), 'y', code);
   }
 });
+
+test('a status line above the chapter heading moves below it', () => {
+  // Left above, the PDF printed it on the previous chapter's last page.
+  const out = prepareSection('[← back](../../README.fa.md)\n\n> status\n\n# 2. Title\n\nbody\n');
+  assert.match(out, /^# 2\. Title\n\n> status\n\nbody/);
+});

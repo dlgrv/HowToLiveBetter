@@ -411,9 +411,15 @@ export function promoteItemHeadings(md) {
     .join('\n');
 }
 
+// ar and fa chapters put the status quote above the H1; the H1 starts a new page,
+// so the quote was printed at the end of the chapter before.
+function headingFirst(md) {
+  return md.replace(/^((?:>.*\n)+)\n+(# .*\n)/, '$2\n$1');
+}
+
 export function prepareSection(md, kind = 'deflist') {
   return promoteItemHeadings(
-    ensureH1(formatEntryFields(stripSourceLines(stripBackLink(md)), kind)),
+    ensureH1(formatEntryFields(stripSourceLines(headingFirst(stripBackLink(md))), kind)),
   );
 }
 
