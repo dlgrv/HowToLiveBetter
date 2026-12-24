@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="site/assets/og/en.png" alt="HowToLiveBetter — با وقت، زحمت و خرج کمتر، عمر، آزادی و پول بیشتر" width="820">
+<img src="site/assets/og/fa.png" alt="HowToLiveBetter — با وقت، زحمت و خرج کمتر، عمر، آزادی و پول بیشتر" width="820">
 
 # HowToLiveBetter: راهنمای زندگی باارزش — ترجمهٔ فارسی
 
