@@ -5,7 +5,7 @@ Self-hosted LT (Docker :8010). Run after green verify, before style/human.
 Server unreachable with plain-terms to check → exit 2.
 Grammar hits print as WARN lines; exit 0 when LT answered.
 
-CLI: python3 translate/shelf/lt_check.py --file book/<lang>/<chapter>.md --lang ru|en|es|pt
+CLI: python3 translate/shelf/lt_check.py --file book/<lang>/<chapter>.md --lang ru|en|es|pt|ar
 """
 
 import argparse
@@ -26,6 +26,7 @@ LT_LANG = {
     "en": "en-US",
     "es": "es",
     "pt": "pt-BR",
+    "ar": "ar",
 }
 
 
@@ -37,8 +38,7 @@ def lt_language_code(lang):
 
 
 def extract_plain_segments(text, lang):
-    if lang not in LT_LANG:
-        return []
+    lt_language_code(lang)
     prefix = f"- {field_labels(lang)[PLAIN_FIELD_INDEX]}:"
     out = []
     for line_no, line in enumerate(text.splitlines(), 1):
@@ -134,7 +134,7 @@ def exit_code_for_findings(findings):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="LanguageTool check (plain-terms; required)")
     ap.add_argument("--file", required=True, help="markdown chapter file")
-    ap.add_argument("--lang", required=True, help="language pack key (ru|en|es|pt)")
+    ap.add_argument("--lang", required=True, help="language pack key (ru|en|es|pt|ar)")
     ap.add_argument(
         "--base-url",
         default=DEFAULT_BASE_URL,

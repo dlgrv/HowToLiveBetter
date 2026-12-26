@@ -5,15 +5,16 @@
 # HowToLiveBetter: Guia de vida com melhor custo-benefício — tradução em português brasileiro
 
 Cobre longevidade e prevenção de doenças, acidentes e primeiros socorros, economizar e administrar dinheiro, fraudes e linhas vermelhas legais, rede de segurança no desemprego, riscos de empreender, montar uma plataforma dentro da lei, amor, casamento e filhos, viagens ao exterior e habilidades.<br>
-690 recomendações; cada uma diz o que custa, o que devolve e o grau de evidência. As fontes citam só artigos de periódicos e documentos oficiais.
+As 786 recomendações explicam o custo, o benefício e a força das evidências. As fontes são artigos científicos e documentos oficiais. Em alguns casos sem registro público, citam-se reportagens assinadas e arquivadas.
 
 Você não precisa fazer tudo: é uma lista ordenada por retorno, não uma lista de tarefas — uma ou duas já contam. O autor também não fez a maior parte.
 
 [![Busca online](https://img.shields.io/badge/Busca%20online-Abrir%20aqui-3451b2?style=flat-square)](https://book.dlgrv.com/pt/)
-[![Itens](https://img.shields.io/badge/Itens-772-18794e?style=flat-square)](#índice)
-[![Graus de evidência](https://img.shields.io/badge/Graus%20de%20evid%C3%AAncia-A%20497%20%C2%B7%20B%20223%20%C2%B7%20C%2052-915930?style=flat-square)](#graus-de-evidência)
-[![Fontes primárias](https://img.shields.io/badge/Fontes%20prim%C3%A1rias-1841%20links-565a5f?style=flat-square)](docs/research/核实记录/)
-[![Licença](https://img.shields.io/badge/Licen%C3%A7a-Unlicense-565a5f?style=flat-square)](LICENSE)
+[![Itens](https://img.shields.io/badge/Itens-786-18794e?style=flat-square)](#índice)
+[![Graus de evidência](https://img.shields.io/badge/Graus%20de%20evid%C3%AAncia-A%20493%20%C2%B7%20B%20238%20%C2%B7%20C%2055-915930?style=flat-square)](#graus-de-evidência)
+[![Fontes primárias](https://img.shields.io/badge/Fontes%20prim%C3%A1rias-2715%20links-565a5f?style=flat-square)](docs/research/核实记录/)
+
+Tradução não oficial com adaptações de [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter), de Liu Yuhang (刘宇航). Licença do texto original: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 **[Abrir a página de busca online](https://book.dlgrv.com/pt/)** | [Índice](#índice) | [Glossário](#como-ler-os-números-glossário) | [Registros de verificação](docs/research/核实记录/) | [Vale a pena casar (texto longo)](docs/research/pt/Is-Marriage-Worth-It.md) | [Kit de emergência doméstico (texto longo)](docs/research/pt/Home-Emergency-Kit.md) | [Devo parar para ajudar um estranho (texto longo)](docs/research/pt/Should-You-Stop-To-Help-A-Stranger.md) | [Quais licenças uma plataforma precisa (texto longo)](docs/research/pt/What-Licenses-A-Platform-Needs.md) | [Depois de uma demissão (texto longo)](docs/research/pt/After-A-Layoff-What-To-Do-First.md) | [Coisas a resolver no parto (texto longo)](docs/research/pt/Things-To-Handle-Around-Childbirth.md) | [Logo após diagnóstico de doença crônica (texto longo)](docs/research/pt/Right-After-A-Chronic-Disease-Diagnosis.md)
 
@@ -60,7 +61,7 @@ Este guia otimiza quatro recursos, não só a expectativa de vida:
 | B | Há pesquisa, mas difícil quantificar, ou amostra pequena / estudo único |
 | C | Experiência do autor ou consenso geral, sem literatura direta |
 
-Dos 690 itens do livro, 450 são grau A, 193 grau B e 47 grau C; 75 estão marcados como controversos e 3 como TODO, pendentes de verificação.
+Das 786 recomendações do original, 493 são de grau A, 238 de grau B e 55 de grau C. Há 91 marcadas como controversas e nenhuma com verificação pendente.
 
 ## Como ler os números (glossário)
 
@@ -102,13 +103,14 @@ O texto tenta falar de forma direta, mas citar pesquisa exige alguns termos esta
 32. [Estudar no exterior: status legal, trabalho, seguros e reconhecimento do diploma](book/pt/32-Estudar-no-exterior-status-legal-trabalho-seguros-e-reconhecimento-do-diploma.md)
 33. [Como viver após ficar com deficiência](book/pt/33-Como-viver-após-ficar-com-deficiência.md)
 34. [Cuidado ao usar os medicamentos que tem em casa](book/pt/34-Cuidado-ao-usar-os-medicamentos-que-tem-em-casa.md)
+35. [Grandes desastres: até que ponto vale a pena se preparar?](book/pt/35-Grandes-desastres.md)
 Textos longos: [Kit de emergência doméstico](docs/research/pt/Home-Emergency-Kit.md), [Quais licenças uma plataforma precisa](docs/research/pt/What-Licenses-A-Platform-Needs.md), [Vale a pena casar](docs/research/pt/Is-Marriage-Worth-It.md), [Devo parar para ajudar um estranho](docs/research/pt/Should-You-Stop-To-Help-A-Stranger.md), e três checklists por tempo: [Depois de uma demissão](docs/research/pt/After-A-Layoff-What-To-Do-First.md), [Coisas a resolver no parto](docs/research/pt/Things-To-Handle-Around-Childbirth.md) e [Logo após diagnóstico de doença crônica](docs/research/pt/Right-After-A-Chronic-Disease-Diagnosis.md). O rastro de verificação das fontes está em [docs/核实记录](docs/research/核实记录/).
 
 `site/index.html` é o modelo da busca online; `make web-build` gera páginas em `site/{en,ru,es,zh,pt}/`. Localmente: `make serve` e abra http://127.0.0.1:8000/pt/.
 
 ## O livro em si
 
-O texto está dividido em 34 arquivos de seção em [book/pt/](book/pt/); clique nos títulos do índice acima. A divisão evita o limite de 512 KB de renderização do GitHub em um único arquivo; a [busca online](https://book.dlgrv.com/pt/) lê os arquivos combinados da mesma forma.
+O texto está dividido em 35 arquivos de seção em [book/pt/](book/pt/); clique nos títulos do índice acima. A divisão evita o limite de 512 KB de renderização do GitHub em um único arquivo; a [busca online](https://book.dlgrv.com/pt/) lê os arquivos combinados da mesma forma.
 
 ## Colaboradores
 

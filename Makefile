@@ -199,15 +199,8 @@ web-build:  ## Regenerate site/{lang}/ pages from site/index.html
 og-html:  ## Render forge/og/{en,ru,es,zh,pt,ar,id}.html from _template.html
 	$(PY) forge/og/build_og_html.py
 
-og: og-html  ## Regenerate OG PNGs from forge/og/*.html → site/assets/og/
-	@mkdir -p site/assets/og
-	@for lang in en ru es zh pt ar id; do \
-		"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-			--headless --disable-gpu --hide-scrollbars \
-			--force-device-scale-factor=1 --window-size=1200,630 \
-			--screenshot=site/assets/og/$$lang.png forge/og/$$lang.html; \
-		echo "✓ site/assets/og/$$lang.png"; \
-	done
+og:  ## Regenerate OG HTML and PNGs with Chrome
+	$(PY) forge/og/build_og_html.py --png
 
 pages-artifact: web-build  ## Stage flat Pages tree in .publish/ (site + book + README*)
 	$(PY) forge/site/pages_artifact.py

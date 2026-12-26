@@ -66,8 +66,7 @@ def test_apkg_structure_and_counts(apkg_path):
         for md in sorted((ROOT / "book/en").glob("*.md")):
             item_count += len(re.findall(r"^### ", md.read_text(encoding="utf-8"), re.MULTILINE))
         assert notes == item_count
-        # One subdeck per chapter (34) + Default, one model, non-empty fields.
-        assert len(subdecks) == 34
+        assert len(subdecks) == 35
         assert all("HowToLiveBetter en::" in n for n in subdecks)
         assert len(models) == 1
         (mid,) = models.keys()

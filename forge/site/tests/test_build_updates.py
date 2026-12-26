@@ -118,7 +118,9 @@ def _commit_all(repo, date):
 
 
 @pytest.fixture
-def git_repo(tmp_path):
+def git_repo(tmp_path, monkeypatch):
+    monkeypatch.delenv("GIT_DIR", raising=False)
+    monkeypatch.delenv("GIT_WORK_TREE", raising=False)
     repo = tmp_path / "repo"
     (repo / "book").mkdir(parents=True)
     _git(repo, "init", "-q")

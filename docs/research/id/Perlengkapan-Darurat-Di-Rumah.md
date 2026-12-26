@@ -73,10 +73,10 @@ Kata-kata persis dari biro Beijing adalah: "periksa kondisi perlengkapan darurat
 
 ## 6. Barang yang tidak perlu dibeli
 
-- **AED rumahan.** Harganya lebih dari sekitar Rp26.847.850 (nilai sumber: 10.000 yuan) per unit, dan untuk penggunaan di rumah, tidak ada bukti yang mendukung pembelian alat ini secara mandiri. Tindakan yang benar saat terjadi henti jantung adalah segera lakukan kompresi dada dan minta seseorang menelepon 119 (nomor darurat medis Tiongkok) serta mengambil AED dari tempat umum terdekat, lihat Bagian 13, butir 1.
+- **AED rumahan.** Harganya lebih dari sekitar Rp26.847.850 (nilai sumber: 10.000 yuan) per unit, dan untuk penggunaan di rumah, tidak ada bukti yang mendukung pembelian alat ini secara mandiri. Jika terjadi henti jantung, segera lakukan kompresi dada dan minta orang lain menghubungi ambulans (119 di Indonesia, 120 di Tiongkok) serta mengambil AED dari tempat umum terdekat. Lihat Bagian 13, butir 1.
 - **"Masker api" dan "masker gas" tanpa tanda CCC.** Pasal 24 Undang-Undang Perlindungan Kebakaran menyatakan bahwa produk perlindungan kebakaran yang tunduk pada sertifikasi produk wajib berdasarkan undang-undang "hanya dapat diproduksi, dijual, dan digunakan setelah disertifikasi memenuhi persyaratan wajib standar nasional dan industri oleh lembaga sertifikasi dengan kualifikasi hukum." Gas beracun yang dilindungi oleh tabung filter industri tidak sama dengan asap dalam kebakaran gedung.
 - **"Paket hadiah darurat" kemasan.** Paket ini biasanya diisi dengan senter murah dan masker untuk memenuhi jumlah; membeli alat pemadam api, selang pemadam, respirator, dan kotak P3K secara terpisah biayanya lebih murah dan membuat pemeriksaan sertifikasi menjadi lebih mudah.
-- **Menimbun makanan dan air untuk lebih dari 3 hari.** Tolok ukur dalam daftar resmi adalah 3 hari per orang; lebih dari itu akan menjadi kedaluwarsa yang sia-sia, lihat Bagian 5, butir 24.
+- **Menimbun makanan dan air untuk lebih dari 3 hari.** Daftar resmi memperhitungkan kebutuhan tiap orang selama 3 hari. Persediaan berlebih biasanya kedaluwarsa dan akhirnya dibuang. Lihat Bagian 5, butir 24 (jangan menimbun barang hanya karena ada diskon besar). Untuk senter mahal, ransel taktis, dan perlengkapan lain untuk menghadapi kiamat, lihat Bagian 6, butir 36.
 
 Sumber: Komite Tetap Kongres Rakyat Nasional (2021). Undang-Undang Perlindungan Kebakaran Republik Rakyat Tiongkok (amandemen 2021, Pasal 24). <https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202307/t20230726_3207767.html>
 

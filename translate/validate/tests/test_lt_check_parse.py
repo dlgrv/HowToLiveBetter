@@ -48,6 +48,21 @@ class TestLtExtractPlain(unittest.TestCase):
         self.assertEqual(segs[0]["line_no"], 5)
         self.assertIn("sample plain-terms", segs[0]["text"])
 
+    def test_arabic_plain_text_is_checked(self):
+        from translate.shelf.lt_check import extract_plain_segments, lt_language_code
+
+        self.assertEqual(lt_language_code("ar"), "ar")
+        self.assertEqual(
+            extract_plain_segments("- بعبارة بسيطة: انتظر هنا.", "ar"),
+            [{"line_no": 1, "text": "انتظر هنا."}],
+        )
+
+    def test_unsupported_language_is_not_a_clean_check(self):
+        from translate.shelf.lt_check import check_text
+
+        with self.assertRaisesRegex(ValueError, "id"):
+            check_text("- Singkatnya: Tunggu di sini.", "id")
+
     def test_ru_label(self):
         from translate.shelf.lt_check import extract_plain_segments
 

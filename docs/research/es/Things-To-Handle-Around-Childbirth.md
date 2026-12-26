@@ -8,7 +8,7 @@ El libro va por temas; embarazo, parto y cuidado del lactante están repartidos.
 
 ## I. Al planificar un embarazo
 
-1. Tome 0,4 mg de ácido fólico al día, empezando tres meses antes de la concepción. Véase [sección 27, punto 1](../../../book/es/27-Embarazo-Y-Parto.md) (ácido fólico).
+1. Tome 0,4 mg de ácido fólico al día, empezando tres meses antes de la concepción. Si ya ha tenido un hijo con un defecto del tubo neural o toma antiepilépticos, consulte primero al médico para que le indique la dosis. Véase [sección 27, punto 1](../../../book/es/27-Embarazo-Y-Parto.md) (ácido fólico).
 2. Llame una vez a seguro social o médico y pregunte si bastan los meses de cotización del seguro de maternidad. Véase [sección 27, punto 11](../../../book/es/27-Embarazo-Y-Parto.md) (seguro de maternidad).
 3. Acuerde en casa que nadie fume en interiores a partir de ahora. Véase [sección 2, punto 2](../../../book/es/02-No-Te-Dejes-Morir-Lentamente.md) (no fumar en casa ni en el coche).
 4. Si alguien en casa depende de sus ingresos, contrate primero seguro de vida temporal para quien gana. Véase [sección 5, punto 40](../../../book/es/05-No-Desperdicies-Dinero.md) (seguro de vida temporal).
@@ -16,7 +16,7 @@ El libro va por temas; embarazo, parto y cuidado del lactante están repartidos.
 ## II. Tras el embarazo, antes del parto
 
 1. Antes de la semana 13, regístrese en un centro de salud comunitario para la Cartilla de Salud Materno-Infantil; allí empiezan las visitas prenatales gratuitas. Véase [sección 27, punto 2](../../../book/es/27-Embarazo-Y-Parto.md) (Cartilla de Salud Materno-Infantil).
-2. En la primera visita prenatal, análisis de VIH, sífilis y hepatitis B; no paga las pruebas. Véase [sección 27, punto 3](../../../book/es/27-Embarazo-Y-Parto.md) (VIH, sífilis, hepatitis B).
+2. En la primera visita prenatal, hágase las pruebas del VIH, la sífilis y la hepatitis B. En China, la prueba inicial del VIH es gratuita. Pregunte en el hospital donde acude a las consultas prenatales si cobran por las pruebas de sífilis y hepatitis B. Véase [sección 27, punto 3](../../../book/es/27-Embarazo-Y-Parto.md) (VIH, sífilis, hepatitis B).
 3. Durante el embarazo, ni tabaco ni alcohol. Véase [sección 27, punto 4](../../../book/es/27-Embarazo-Y-Parto.md) (sin cigarrillos ni alcohol).
 4. Cuente su historial médico completo en las visitas. Si hay factores de riesgo de preeclampsia, que el médico decida si iniciar aspirina en dosis baja tras la semana 12. Véase [sección 27, punto 5](../../../book/es/27-Embarazo-Y-Parto.md) (aspirina en dosis baja).
 5. Desde la semana 24, cribado de diabetes gestacional. Véase [sección 27, punto 6](../../../book/es/27-Embarazo-Y-Parto.md) (cribado de diabetes gestacional).
@@ -27,15 +27,15 @@ El libro va por temas; embarazo, parto y cuidado del lactante están repartidos.
 10. Si parirá fuera de su localidad de seguro, pregunte antes si hace falta registro de maternidad interregional. Véase [sección 27, punto 11](../../../book/es/27-Embarazo-Y-Parto.md) (seguro de maternidad).
 11. La baja por maternidad es de al menos 98 días; hasta 15 pueden tomarse antes del parto. Véase [sección 18, punto 2](../../../book/es/18-Merece-La-Pena-Tener-Hijos.md) (baja por maternidad).
 12. Si el empleador reduce el salario o la traslada por el embarazo, guarde avisos escritos y chats. Véase [sección 18, punto 3](../../../book/es/18-Merece-La-Pena-Tener-Hijos.md) (sin recorte por embarazo, parto o lactancia).
-13. Pida prestada cuna y carrito; si no puede, compre de segunda mano. No compre asiento infantil ni colchón usados. Véase [sección 20, punto 11](../../../book/es/20-Recien-Nacido.md) (prestar, segunda mano, nuevo).
+13. Intente conseguir prestados el carrito, los arrullos y los juguetes. Si no puede, cómprelos de segunda mano. Compre un colchón nuevo. Use una silla infantil de coche de segunda mano solo si puede confirmar que no ha estado en un accidente moderado o grave, que no ha sido objeto de una retirada del mercado y que tiene todas sus piezas. No use cunas antiguas con un lateral que se pueda subir y bajar. Véase [sección 20, punto 11](../../../book/es/20-Recien-Nacido.md) (prestar, segunda mano, nuevo).
 14. Pruebe pañales en paquete pequeño una semana antes de acumular. Véase [sección 20, punto 10](../../../book/es/20-Recien-Nacido.md) (pañales).
 15. Elija el nombre pronto y confirme que el sistema de registro domiciliario puede imprimir los caracteres. Véase [sección 27, punto 12](../../../book/es/27-Embarazo-Y-Parto.md) (certificado médico de nacimiento).
 
 ## III. Durante el parto en hospital
 
-1. Si se rompen membranas, acuéstese donde está, eleve la cadera, llame al 120; no camine. Véase [sección 27, punto 8](../../../book/es/27-Embarazo-Y-Parto.md) (rotura de membranas).
+1. Si rompe aguas, túmbese donde esté, eleve las caderas y llame a emergencias (120 en China). No camine. Véase [sección 27, punto 8](../../../book/es/27-Embarazo-Y-Parto.md) (rotura de membranas).
 2. Inicie la lactancia materna en la primera hora tras el nacimiento. Véase [sección 20, punto 4](../../../book/es/20-Recien-Nacido.md) (solo lactancia materna).
-3. Primera dosis de vacuna contra hepatitis B en 24 horas. Si la madre es HBsAg positiva, inmunoglobulina contra hepatitis B a la vez. Véase [sección 20, punto 2](../../../book/es/20-Recien-Nacido.md) (primera dosis contra hepatitis B).
+3. El bebé debe recibir la primera dosis de la vacuna contra la hepatitis B en las primeras 24 horas de vida. Si la madre da positivo en la prueba del antígeno de superficie de la hepatitis B (HBsAg), el bebé debe recibir esa dosis en las primeras 12 horas de vida y, al mismo tiempo, la inmunoglobulina contra la hepatitis B. Véase [sección 20, punto 2](../../../book/es/20-Recien-Nacido.md) (primera dosis contra hepatitis B).
 4. Administre la inyección de vitamina K. En parto en casa o en centro informal, pregunte explícitamente. Véase [sección 20, punto 7](../../../book/es/20-Recien-Nacido.md) (inyección de vitamina K).
 5. No rechace el pinchazo en el talón ni la audiometría. Antes de firmar el consentimiento, vea qué extras son opcionales de pago. Véase [sección 27, punto 13](../../../book/es/27-Embarazo-Y-Parto.md) (pinchazo en el talón y audición).
 
@@ -57,7 +57,7 @@ El libro va por temas; embarazo, parto y cuidado del lactante están repartidos.
 
 ## VI. Del mes al primer cumpleaños
 
-1. A los 42 días posparto, revisión, con cribado de depresión posparto. Véase [sección 27, punto 16](../../../book/es/27-Embarazo-Y-Parto.md) (visita a los 42 días).
+1. Acuda a la revisión 42 días después del parto. La inclusión del cribado de depresión posparto en esa consulta depende de la práctica local. Véase [sección 27, punto 16](../../../book/es/27-Embarazo-Y-Parto.md) (visita a los 42 días).
 2. Siga el calendario de vacunas en la clínica; la DTPa empieza a los dos meses. Véase [sección 20, punto 3](../../../book/es/20-Recien-Nacido.md) (programa nacional de inmunización).
 3. Solo lactancia los seis primeros meses; desde los seis, alimentos complementarios con productos animales ricos en hierro cada día. Véase [sección 20, punto 4](../../../book/es/20-Recien-Nacido.md) (alimentación complementaria desde los seis meses).
 4. No dé miel antes del año. Véase [sección 20, punto 6](../../../book/es/20-Recien-Nacido.md) (miel).

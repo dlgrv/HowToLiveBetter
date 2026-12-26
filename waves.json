@@ -24,6 +24,7 @@
     "21": {"chapters": [24, 25],     "type": "revise", "note": "upstream changes"},
     "22": {"chapters": [26, 27],     "type": "revise", "note": "upstream changes"},
     "23": {"chapters": [28, 29],     "type": "revise", "note": "upstream changes"},
-    "24": {"chapters": [32],         "type": "revise", "note": "upstream changes"}
+    "24": {"chapters": [32],         "type": "revise", "note": "upstream changes"},
+    "25": {"chapters": [35],         "type": "fresh"}
   }
 }
