@@ -8,7 +8,7 @@ O livro está dividido por tema; gravidez, parto e cuidados do bebê estão espa
 
 ## I. Ao planejar uma gravidez
 
-1. Tome 0,4 mg de ácido fólico por dia, começando três meses antes da concepção. Veja [seção 27, item 1](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (ácido fólico).
+1. Tome 0,4 mg de ácido fólico por dia, começando três meses antes da concepção. Se já teve um filho com defeito do tubo neural ou toma anticonvulsivantes, consulte o médico antes de começar para definir a dose. Veja [seção 27, item 1](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (ácido fólico).
 2. Ligue uma vez ao seguro social ou plano de saúde e pergunte se os meses de contribuição ao seguro-maternidade bastam. Veja [seção 27, item 11](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (seguro-maternidade).
 3. Combine em casa que ninguém fuma em ambientes fechados daqui em diante. Veja [seção 2, item 2](../../../book/pt/02-Não-Morra-Devagar.md) (não fumar em casa nem no carro).
 4. Se alguém em casa depende da sua renda, contrate seguro de vida temporário para quem sustenta primeiro. Veja [seção 5, item 40](../../../book/pt/05-Não-desperdice-dinheiro.md) (seguro de vida temporário).
@@ -16,7 +16,7 @@ O livro está dividido por tema; gravidez, parto e cuidados do bebê estão espa
 ## II. Depois da gravidez, antes do parto
 
 1. Antes da 13ª semana, registre-se no centro de saúde comunitário para o Manual de Saúde Materno-Infantil; as consultas pré-natais gratuitas começam ali. Veja [seção 27, item 2](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (Manual de Saúde Materno-Infantil).
-2. Na primeira consulta pré-natal, teste HIV, sífilis e hepatite B; você não paga os exames. Veja [seção 27, item 3](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (HIV, sífilis, hepatite B).
+2. Na primeira consulta de pré-natal, faça os exames de HIV, sífilis e hepatite B. Na China, o teste inicial de HIV é gratuito. Pergunte ao hospital onde faz o pré-natal se há cobrança pelos exames de sífilis e hepatite B. Veja [seção 27, item 3](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (HIV, sífilis, hepatite B).
 3. Durante a gravidez, zero cigarro e zero álcool. Veja [seção 27, item 4](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (sem cigarro nem álcool).
 4. Conte o histórico médico completo nas consultas. Se houver fatores de risco de pré-eclâmpsia, deixe o médico decidir aspirina em dose baixa após a 12ª semana. Veja [seção 27, item 5](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (aspirina em dose baixa).
 5. A partir da 24ª semana, rastreio de diabetes gestacional. Veja [seção 27, item 6](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (rastreio de diabetes gestacional).
@@ -27,15 +27,15 @@ O livro está dividido por tema; gravidez, parto e cuidados do bebê estão espa
 10. Se for parir fora da localidade do plano, pergunte antes se precisa de registro de maternidade entre regiões. Veja [seção 27, item 11](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (seguro-maternidade).
 11. Licença-maternidade é de no mínimo 98 dias; até 15 podem ser antes do parto. Veja [seção 18, item 2](../../../book/pt/18-Vale-a-pena-ter-filhos.md) (licença-maternidade).
 12. Se o empregador cortar salário ou transferir por gravidez, guarde avisos escritos e chats. Veja [seção 18, item 3](../../../book/pt/18-Vale-a-pena-ter-filhos.md) (sem corte por gravidez, parto ou amamentação).
-13. Peça emprestado berço e carrinho; se não der, compre usado. Não compre cadeirinha nem colchão usados. Veja [seção 20, item 11](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (emprestar, usado, novo).
+13. Tente conseguir o carrinho, as mantas de bebê e os brinquedos emprestados. Se não conseguir, compre esses itens usados. Compre um colchão novo. Só use uma cadeirinha de carro usada se puder confirmar que ela não passou por um acidente moderado ou grave, não foi alvo de recall e tem todas as peças. Não use berços antigos com uma grade lateral que sobe e desce. Veja [seção 20, item 11](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (emprestar, usado, novo).
 14. Teste fraldas em pacote pequeno por uma semana antes de estocar. Veja [seção 20, item 10](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (fraldas).
 15. Escolha o nome cedo e confirme que o sistema de registro domiciliar imprime os caracteres. Veja [seção 27, item 12](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (certidão médica de nascimento).
 
 ## III. No parto hospitalar
 
-1. Se romper a bolsa, deite onde está, eleve o quadril, ligue 120; não ande. Veja [seção 27, item 8](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (ruptura das membranas).
+1. Se a bolsa romper, deite-se onde estiver, eleve o quadril e ligue para o serviço de emergência (120 na China). Não caminhe. Veja [seção 27, item 8](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (ruptura das membranas).
 2. Inicie amamentação na primeira hora após o nascimento. Veja [seção 20, item 4](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (só leite materno).
-3. Primeira dose da vacina contra hepatite B em 24 horas. Se a mãe for HBsAg positiva, imunoglobulina contra hepatite B junto. Veja [seção 20, item 2](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (primeira dose contra hepatite B).
+3. O bebê deve receber a primeira dose da vacina contra a hepatite B nas primeiras 24 horas de vida. Se o teste da mãe para o antígeno de superfície da hepatite B (HBsAg) for positivo, o bebê deve receber essa dose nas primeiras 12 horas de vida e, ao mesmo tempo, a imunoglobulina contra a hepatite B. Veja [seção 20, item 2](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (primeira dose contra hepatite B).
 4. Aplique a injeção de vitamina K. Em parto em casa ou local informal, pergunte explicitamente. Veja [seção 20, item 7](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (injeção de vitamina K).
 5. Não recuse teste do pezinho nem triagem auditiva. Antes de assinar consentimento, veja o que é opcional pago. Veja [seção 27, item 13](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (teste do pezinho e audição).
 
@@ -57,7 +57,7 @@ O livro está dividido por tema; gravidez, parto e cuidados do bebê estão espa
 
 ## VI. Do mês ao primeiro aniversário
 
-1. Aos 42 dias pós-parto, consulta com rastreio de depressão pós-parto. Veja [seção 27, item 16](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (consulta aos 42 dias).
+1. Vá à consulta de revisão 42 dias após o parto. A oferta de rastreamento da depressão pós-parto nessa consulta varia de acordo com a região. Veja [seção 27, item 16](../../../book/pt/27-Gravidez-e-parto-desde-a-confirmação-da-gravidez-até-a-alta-hospitalar-e-emissão.md) (consulta aos 42 dias).
 2. Siga o calendário de vacinas na unidade; DTP começa aos dois meses. Veja [seção 20, item 3](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (programa nacional de imunização).
 3. Só leite materno nos seis primeiros meses; a partir dos seis, complementos com alimentos animais ricos em ferro diariamente. Veja [seção 20, item 4](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (alimentação complementar a partir dos seis meses).
 4. Não dê mel antes de um ano. Veja [seção 20, item 6](../../../book/pt/20-Recém-nascido-cuidados-iniciais.md) (mel).

@@ -8,7 +8,7 @@ The book is split by topic; pregnancy, birth, and infant care are spread across 
 
 ## I. When planning a pregnancy
 
-1. Take 0.4 mg folic acid daily, starting three months before conception. See [Section 27, item 1](../../../book/en/27-Pregnancy-And-Birth.md) (folic acid).
+1. Take 0.4 mg of folic acid daily, starting three months before conception. If you’ve had a child with a neural tube defect or you take antiseizure medication, ask your doctor to set the dose first. See [Section 27, item 1](../../../book/en/27-Pregnancy-And-Birth.md) (folic acid).
 2. Call social insurance or medical insurance once and ask whether maternity-insurance contribution months are sufficient. See [Section 27, item 11](../../../book/en/27-Pregnancy-And-Birth.md) (maternity insurance).
 3. Agree with household members that no one smokes indoors from now on. See [Section 2, item 2](../../../book/en/02-Do-Not-Die-Slowly.md) (no smoking at home or in the car).
 4. If someone at home depends on your income, buy term life insurance for the earner first. See [Section 5, item 40](../../../book/en/05-Do-Not-Waste-Money.md) (term life insurance).
@@ -16,7 +16,7 @@ The book is split by topic; pregnancy, birth, and infant care are spread across 
 ## II. After pregnancy, before birth
 
 1. Before week 13, register at a community health center for the Maternal and Child Health Handbook; free prenatal visits start there. See [Section 27, item 2](../../../book/en/27-Pregnancy-And-Birth.md) (Maternal and Child Health Handbook).
-2. At the first prenatal visit, test for HIV, syphilis, and hepatitis B; you do not pay for the tests. See [Section 27, item 3](../../../book/en/27-Pregnancy-And-Birth.md) (HIV, syphilis, hepatitis B).
+2. Get tested for HIV, syphilis, and hepatitis B at your first prenatal visit. In China, the initial HIV screening is free. Ask the hospital where you receive prenatal care whether it charges for the syphilis and hepatitis B tests. See [Section 27, item 3](../../../book/en/27-Pregnancy-And-Birth.md) (HIV, syphilis, hepatitis B).
 3. No smoking and no alcohol at all during pregnancy. See [Section 27, item 4](../../../book/en/27-Pregnancy-And-Birth.md) (no cigarettes, no alcohol).
 4. Tell your full medical history at prenatal visits. If you have high-risk factors for preeclampsia, let the doctor decide whether to start low-dose aspirin after week 12. See [Section 27, item 5](../../../book/en/27-Pregnancy-And-Birth.md) (low-dose aspirin).
 5. From week 24 onward, have gestational diabetes screening. See [Section 27, item 6](../../../book/en/27-Pregnancy-And-Birth.md) (gestational diabetes screening).
@@ -27,15 +27,15 @@ The book is split by topic; pregnancy, birth, and infant care are spread across 
 10. If you will deliver outside your insurance locality, ask in advance whether you need cross-region maternity filing. See [Section 27, item 11](../../../book/en/27-Pregnancy-And-Birth.md) (maternity insurance).
 11. Maternity leave is at least 98 days; up to 15 days may be taken before birth. See [Section 18, item 2](../../../book/en/18-Is-Having-Kids-Worth-It.md) (maternity leave).
 12. If the employer cuts pay or moves you because of pregnancy, keep written notices and chat records. See [Section 18, item 3](../../../book/en/18-Is-Having-Kids-Worth-It.md) (no pay cut for pregnancy, birth, or nursing).
-13. Borrow a crib and stroller first; buy second-hand if you cannot borrow. Do not buy a used car seat or mattress. See [Section 20, item 11](../../../book/en/20-Newborn.md) (borrow, second-hand, new).
+13. Try to borrow a stroller, baby blankets, and toys first. If you can’t, buy them secondhand. Buy a new mattress. Only use a secondhand car seat if you can confirm it hasn’t been in a moderate or severe crash, hasn’t been recalled, and has all its parts. Don’t use an old crib with a drop-down side. See [Section 20, item 11](../../../book/en/20-Newborn.md) (borrow, second-hand, new).
 14. Try diapers in a small pack for a week before stocking up. See [Section 20, item 10](../../../book/en/20-Newborn.md) (diapers).
 15. Choose the baby’s name early and confirm the household-registration system can print the characters. See [Section 27, item 12](../../../book/en/27-Pregnancy-And-Birth.md) (birth medical certificate).
 
 ## III. During hospital birth
 
-1. If membranes rupture, lie flat where you are, elevate the hips, call 120; do not walk around. See [Section 27, item 8](../../../book/en/27-Pregnancy-And-Birth.md) (ruptured membranes).
+1. If your water breaks, lie flat where you are, raise your hips, and call emergency services (120 in China). Don’t walk around. See [Section 27, item 8](../../../book/en/27-Pregnancy-And-Birth.md) (ruptured membranes).
 2. Start breastfeeding within the first hour after birth. See [Section 20, item 4](../../../book/en/20-Newborn.md) (breastfeeding only).
-3. Give the first hepatitis B vaccine dose within 24 hours of birth. If the mother is hepatitis B surface antigen positive, give hepatitis B immune globulin at the same time. See [Section 20, item 2](../../../book/en/20-Newborn.md) (first hepatitis B dose).
+3. The baby should get the first dose of hepatitis B vaccine within 24 hours of birth. If the mother tests positive for hepatitis B surface antigen (HBsAg), the baby needs that dose within 12 hours of birth and hepatitis B immune globulin at the same time. See [Section 20, item 2](../../../book/en/20-Newborn.md) (first hepatitis B dose).
 4. Give the vitamin K injection. If birthing at home or at an informal facility, ask explicitly. See [Section 20, item 7](../../../book/en/20-Newborn.md) (vitamin K injection).
 5. Do not refuse heel-prick screening or hearing screening. Before signing consent, see which items are optional paid add-ons. See [Section 27, item 13](../../../book/en/27-Pregnancy-And-Birth.md) (heel-prick and hearing screening).
 
@@ -57,7 +57,7 @@ The book is split by topic; pregnancy, birth, and infant care are spread across 
 
 ## VI. From one month through the first birthday
 
-1. At 42 days postpartum, go for the check-up, which includes postpartum depression screening. See [Section 27, item 16](../../../book/en/27-Pregnancy-And-Birth.md) (42-day postpartum visit).
+1. Go for a checkup 42 days after giving birth. Whether it includes screening for postpartum depression depends on local practice. See [Section 27, item 16](../../../book/en/27-Pregnancy-And-Birth.md) (42-day postpartum visit).
 2. Follow the immunization schedule at the clinic; DTaP starts at two months. See [Section 20, item 3](../../../book/en/20-Newborn.md) (national immunization program).
 3. Breastfeed only for the first six months; from six months add complementary foods with iron-rich animal foods daily. See [Section 20, item 4](../../../book/en/20-Newborn.md) (complementary feeding from six months).
 4. Do not give honey before age one. See [Section 20, item 6](../../../book/en/20-Newborn.md) (honey).

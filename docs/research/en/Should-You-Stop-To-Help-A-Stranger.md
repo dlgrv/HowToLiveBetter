@@ -41,7 +41,7 @@ This is the long-form version of Section 13, item 2. Under the book's beneficiar
 ## If you decide to stop, the lowest-hassle way to do it
 
 1. **Don't move them with your hands.** This is the only action with no second answer, and the reason is medical, not legal — forcing someone upright can worsen brain hemorrhage or spinal injury. On the legal side, harm caused in the course of rescue is exempted by 民法典第一百八十四条 (Civil Code, Art. 184 — voluntary emergency rescue exemption).
-2. Call out from a distance and check whether they are breathing; if not, start chest compressions (Section 13, item 1); if yes, call 120 from where you are and report the location.
+2. Call out from a short distance and check whether the person is breathing normally. If they don’t respond and aren’t breathing normally, have a bystander call emergency services (120 in China) and fetch an automated external defibrillator (AED). Start pressing hard on the person’s chest immediately. If you’re alone, make the call yourself on speakerphone while doing chest compressions. See Section 13, item 1. If the person is breathing normally, stay where you are, call emergency services (120 in China), and give your exact location.
 3. Pull in another passerby and start recording on your phone. Witness testimony and physical evidence beat arguing after the fact.
 4. Don't lift them into a car on your own, and don't pay out of pocket to get them to a hospital. This is the highest-cost, lowest-return stretch of the whole road.
 5. If you were injured rescuing them or spent your own money, how to get the money back is covered in Section 13, item 40.
