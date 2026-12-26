@@ -37,6 +37,9 @@ import sys
 from translate.lib.config import default_root, load_langs, translation_langs
 from translate.lib.labels import field_labels, source_label
 
+from forge.og.build_og_html import cover_issues
+from forge.ops.book_stats import book_stats
+
 ROOT = default_root()
 CJK = re.compile(r"[\u4e00-\u9fff]")
 NN = re.compile(r"^(\d{2})-")
@@ -272,15 +275,8 @@ def gate_chapter_h1(issues):
 
 
 def gate_stats(issues):
-    items = a_grade = links = 0
-    for path in sorted(glob.glob(os.path.join(ROOT, "book", "[0-9][0-9]-*.md"))):
-        s = open(path, encoding="utf-8").read()
-        items += len(re.findall(r"^### ", s, re.MULTILINE))
-        a_grade += len(re.findall(r"^\s*-\s*证据等级：A", s, re.MULTILINE))
-        for line in s.splitlines():
-            if line.startswith(("- 来源：", "- 来源:", "- 备注：", "- 备注:")):
-                links += len(re.findall(r"https?://", line))
-    computed = {"items": items, "A-grade": a_grade, "links": links}
+    computed = book_stats(ROOT)
+    issues.extend(cover_issues(ROOT, computed))
     marker = os.path.join(ROOT, "docs", ".retranslate-pending")
     retranslate_pending = os.path.exists(marker) and any(
         ln.strip() and not ln.startswith("#") for ln in open(marker, encoding="utf-8")

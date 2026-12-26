@@ -1,8 +1,12 @@
 <div align="center">
 
+<img src="site/assets/og/id.png" alt="HowToLiveBetter: Panduan Hidup yang Sepadan" width="820">
+
 # Panduan Hidup yang Sepadan
 
-**630 saran dalam 34 bab.** Edisi ini memuat 407 butir tingkat A, 169 tingkat B, dan 54 tingkat C, dengan 1304 tautan pada kolom Sumber. Buku ini membahas kesehatan, keadaan darurat, uang, waktu, kerja, keluarga, dan keputusan besar. Tiap saran menjelaskan biaya, manfaat, kekuatan bukti, dan sumbernya. Naskah dasarnya (fork EN/CN) mencatat 690 saran, 450 tingkat A, dan 1841 tautan; angka edisi Indonesia berubah karena Bab 7 menggunakan program Indonesia.
+**786 saran dalam 35 bab.** Setiap saran menjelaskan biaya, manfaat, kekuatan bukti, dan sumbernya. Edisi ini memuat 493 saran tingkat A, 238 tingkat B, dan 55 tingkat C, dengan 2726 tautan pada kolom Sumber dan Catatan. Naskah asli berbahasa Mandarin memuat 2715 tautan pada kedua kolom tersebut. Beberapa saran disesuaikan dengan kondisi Indonesia, termasuk program bantuan di Bab 7.
+
+Edisi ini merupakan terjemahan dan adaptasi tidak resmi dari [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter) karya Liu Yuhang (刘宇航). Lisensi naskah asli: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Kamu tidak harus melakukan semuanya. Pilih satu atau dua hal yang paling berguna untuk keadaanmu, lalu kembali lagi saat membutuhkan.
 
@@ -24,11 +28,11 @@ Kamu tidak harus melakukan semuanya. Pilih satu atau dua hal yang paling berguna
 
 Punya ide untuk proyek ini (aplikasi, checklist, fitur situs, …)? [Sampaikan di issue #127](https://github.com/dlgrv/HowToLiveBetter/issues/127) — satu ide per komentar; upvote dengan 👍
 
+## Pengantar
+
 > Edisi ini berdasarkan [versi Inggris dlgrv](README.md), dengan penyesuaian Indonesia yang diperiksa pada **30 September 2026**. [Bab 7](book/id/07-Saat-Tidak-Punya-Uang.md) memakai jalur bantuan Indonesia. Butir berlabel **Ada konteks luar negeri** tetap menjadi bahan perbandingan; gunakan [panduan Indonesia per bab](docs/research/id/Panduan-Untuk-Indonesia.md) untuk urusan setempat.
 
 **[Panduan Indonesia dan kontak penting](docs/research/id/Panduan-Untuk-Indonesia.md)** · **[Harga lokal dan kurs 2026](docs/research/id/Harga-Dan-Kurs-2026.md)**
-
-## Pengantar
 
 ## Daftar isi
 
@@ -68,6 +72,7 @@ Punya ide untuk proyek ini (aplikasi, checklist, fitur situs, …)? [Sampaikan d
 | [32](book/id/32-Kuliah-Di-Luar-Negeri.md) | Kuliah di luar negeri: izin tinggal, kerja, asuransi, dan ijazah. |
 | [33](book/id/33-Hidup-Setelah-Disabilitas.md) | Hidup setelah mengalami disabilitas. |
 | [34](book/id/34-Obat-Rumahan-Dengan-Aman.md) | Memakai obat yang biasa ada di rumah dengan aman. |
+| [35](book/id/35-Bencana-Besar.md) | Bencana besar: seberapa jauh kita perlu bersiap? |
 
 ## Bacaan panjang
 
