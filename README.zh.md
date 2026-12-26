@@ -80,6 +80,7 @@ English · Русский · Español · Português · العربية · Bahasa 
 | 🇧🇷 Português | [Ler no site](https://book.dlgrv.com/pt/) | [README.pt.md](README.pt.md) | [Baixar PDF](https://github.com/dlgrv/HowToLiveBetter/releases/download/ebooks-latest/HowToLiveBetter-pt.pdf) | [Baixar EPUB](https://github.com/dlgrv/HowToLiveBetter/releases/download/ebooks-latest/HowToLiveBetter-pt.epub) |
 | 🇸🇦 العربية | [اقرأ على الموقع](https://book.dlgrv.com/ar/) | [README.ar.md](README.ar.md) | [تنزيل PDF](https://github.com/dlgrv/HowToLiveBetter/releases/download/ebooks-latest/HowToLiveBetter-ar.pdf) | [تنزيل EPUB](https://github.com/dlgrv/HowToLiveBetter/releases/download/ebooks-latest/HowToLiveBetter-ar.epub) |
 | 🇮🇩 Bahasa Indonesia | [Baca di situs](https://book.dlgrv.com/id/) | [README.id.md](README.id.md) | [Unduh PDF](https://github.com/dlgrv/HowToLiveBetter/releases/download/ebooks-latest/HowToLiveBetter-id.pdf) | [Unduh EPUB](https://github.com/dlgrv/HowToLiveBetter/releases/download/ebooks-latest/HowToLiveBetter-id.epub) |
+| 🇮🇷 فارسی | [خواندن در وب‌سایت](https://book.dlgrv.com/fa/) | [README.fa.md](README.fa.md) | — | — |
 
 ---
 

@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-LOCALES = ["en", "ru", "es", "pt", "ar", "id"]
+LOCALES = ["en", "ru", "es", "pt", "ar", "id", "fa"]
 CJK = re.compile(r"[\u4e00-\u9fff]")
 LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 # zh long-reads that have no translated counterpart yet — CJK href allowed,

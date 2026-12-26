@@ -1,0 +1,48 @@
+{
+  "_comment": "FA language pack (Persian, RTL). Mirrors ar.json structure. Numbers stay Western digits (0-9) with '.' decimal and ',' thousands; 万 is folded into full digits (1.4 万 → 14,000) so the verify numbers gate sees the same absolute values.",
+  "labels": {
+    "cn": [
+      "成本",
+      "说人话",
+      "收益",
+      "证据等级",
+      "备注"
+    ],
+    "fa": [
+      "هزینه",
+      "به زبان ساده",
+      "فایده",
+      "سطح شواهد",
+      "توضیحات"
+    ]
+  },
+  "source_label": "منابع",
+  "evidence_grade_label": "سطح شواهد",
+  "banned_calques": [],
+  "style_markers": [
+    {
+      "pattern": "!",
+      "label": "exclamation",
+      "note": "tone rule: no exclamation marks"
+    },
+    {
+      "pattern": "[يك]",
+      "label": "arabic-yeh-kaf",
+      "note": "use Persian ی (U+06CC) and ک (U+06A9), not Arabic ي/ك"
+    }
+  ],
+  "whitelist_zones": [
+    "- هزینه:",
+    "- به زبان ساده:",
+    "- فایده:",
+    "- توضیحات:",
+    "- منابع:",
+    "- سطح شواهد:",
+    "<!-- 成本标签"
+  ],
+  "soft_calques": [
+    "کوهورت",
+    "مواجهه",
+    "چارک"
+  ]
+}

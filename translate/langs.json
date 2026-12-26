@@ -76,6 +76,17 @@
       "inLanguage": "id",
       "shortLabel": "ID",
       "menuLabel": "Bahasa Indonesia"
+    },
+    {
+      "code": "fa",
+      "primary": false,
+      "contentRoot": "book/fa",
+      "readme": "README.fa.md",
+      "htmlLang": "fa",
+      "ogLocale": "fa_IR",
+      "inLanguage": "fa",
+      "shortLabel": "فا",
+      "menuLabel": "فارسی"
     }
   ]
 }

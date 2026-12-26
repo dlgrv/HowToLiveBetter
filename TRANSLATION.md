@@ -269,3 +269,15 @@ Back-link in every `book/ar/` file: `[← العودة إلى الفهرس ال�
   dispute regex, RTL build — landed in scaffold commit.
 - Waves: 6 chapter waves (01–06, 07–12, 13–18, 19–24, 25–29, 30–34) +
   README.ar.md, via parallel subagents translating from `book/en/`.
+
+## Persian (FA) — conventions
+
+Applies to `book/fa/`, `docs/research/fa/` and `README.fa.md`. Status,
+keep-untouched, tone and China-context rules above are identical. Terms, field
+labels, numbers, dates, punctuation and file names are in
+[`glossary/fa.md`](glossary/fa.md), which is the single list to follow.
+
+- Translate from the Chinese, with English as the reference.
+- Western digits only; `verify.py NN --lang fa` rejects Persian and
+  Arabic-Indic digits.
+- Right-to-left like Arabic.

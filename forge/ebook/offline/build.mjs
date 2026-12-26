@@ -21,11 +21,11 @@ import {
 } from '../book.mjs';
 
 const GRADE_RE =
-  /^- (?:证据等级|Уровень доказательности|Evidence grade|Nivel de evidencia|Nível de evidência|مستوى الدليل|Tingkat bukti)[：:]\s*\(?([ABC])\)?/;
+  /^- (?:证据等级|Уровень доказательности|Evidence grade|Nivel de evidencia|Nível de evidência|مستوى الدليل|Tingkat bukti|سطح شواهد)[：:]\s*\(?([ABC])\)?/;
 
 const SEARCH_LABELS = {
   en: 'Search…', ru: 'Поиск…', zh: '搜索…', es: 'Buscar…', pt: 'Buscar…',
-  ar: 'بحث…', id: 'Cari…',
+  ar: 'بحث…', id: 'Cari…', fa: 'جست‌وجو…',
 };
 
 /** Split a raw chapter into { n, title, intro, items: [{n, title, grade, body}] }. */

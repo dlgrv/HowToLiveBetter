@@ -73,7 +73,7 @@ for (const [label, path] of pages()) {
   test(`[${label}] every I18N block carries the fresh strings`, () => {
     for (const key of ['updH:', 'updS:', 'updAdded:', 'updChanged:', 'updDaysAria:', 'updBadge:']) {
       const n = (html.match(new RegExp(`\\b${key}`, 'g')) || []).length;
-      assert.equal(n, 7, `${key} in 7 I18N blocks (got ${n})`);
+      assert.equal(n, 8, `${key} in 8 I18N blocks (got ${n})`);
     }
   });
 }

@@ -138,6 +138,24 @@ const LOCALE = {
       body: 'Teks',
     },
   },
+  fa: {
+    markers: {
+      front: '## پرسش‌هایی که این کتاب می‌کوشد پاسخ دهد',
+      toc: '## فهرست مطالب',
+      book: '## خود کتاب',
+    },
+    title: 'HowToLiveBetter',
+    typstLang: 'fa',
+    typstRegion: 'IR',
+    labels: {
+      front: 'پیش‌گفتار',
+      contents: 'راهنمای بخش‌ها',
+      about: 'دربارهٔ این نسخه',
+      toc: 'فهرست',
+      cover: 'جلد',
+      body: 'متن',
+    },
+  },
 };
 
 export const read = (rel) => readFileSync(resolveRepoFile(rel), 'utf8').replace(/\r\n/g, '\n');
@@ -161,6 +179,7 @@ export const EBOOK_IDS = {
   pt: 'urn:uuid:6f0e2a10-7b21-4c3a-9d11-000000000005',
   ar: 'urn:uuid:6f0e2a10-7b21-4c3a-9d11-000000000006',
   id: 'urn:uuid:6f0e2a10-7b21-4c3a-9d11-000000000007',
+  fa: 'urn:uuid:6f0e2a10-7b21-4c3a-9d11-000000000008',
 };
 
 export function loadLangs() {
@@ -186,7 +205,7 @@ export function localeFor(code) {
 
 export function parseLang(argv = process.argv.slice(2)) {
   const i = argv.indexOf('--lang');
-  if (i < 0 || !argv[i + 1]) throw new Error('usage: --lang en|ru|zh|es|pt|ar|id');
+  if (i < 0 || !argv[i + 1]) throw new Error('usage: --lang en|ru|zh|es|pt|ar|id|fa');
   return argv[i + 1];
 }
 
@@ -229,7 +248,7 @@ function fenceMark(line) {
 // Locale source_label values from translate/rules/*.json — ebook drops these
 // full citation bullets; Evidence grade and Notes stay.
 const SOURCE_LINE =
-  /^- (?:来源|Sources|Источники|Fuentes|Fontes|المصادر|Sumber)\s*[：:].*$/;
+  /^- (?:来源|Sources|Источники|Fuentes|Fontes|المصادر|Sumber|منابع)\s*[：:].*$/;
 
 export function stripSourceLines(md) {
   const lines = md.split('\n');
@@ -285,6 +304,11 @@ const FIELD_LABELS = [
   'Manfaat',
   'Tingkat bukti',
   'Catatan',
+  'هزینه',
+  'به زبان ساده',
+  'فایده',
+  'سطح شواهد',
+  'توضیحات',
 ].sort((a, b) => b.length - a.length);
 
 const FIELD_LINE = new RegExp(
@@ -387,9 +411,15 @@ export function promoteItemHeadings(md) {
     .join('\n');
 }
 
+// ar and fa chapters put the status quote above the H1; the H1 starts a new page,
+// so the quote was printed at the end of the chapter before.
+function headingFirst(md) {
+  return md.replace(/^((?:>.*\n)+)\n+(# .*\n)/, '$2\n$1');
+}
+
 export function prepareSection(md, kind = 'deflist') {
   return promoteItemHeadings(
-    ensureH1(formatEntryFields(stripSourceLines(stripBackLink(md)), kind)),
+    ensureH1(formatEntryFields(stripSourceLines(headingFirst(stripBackLink(md))), kind)),
   );
 }
 
@@ -402,8 +432,9 @@ const QUESTION_HEADERS = new Set([
   'pergunta',
   '问题',
   'السؤال',
+  'پرسش',
 ]);
-const WHERE_HEADERS = /посмотр|where to look|d[oó]nde|onde (ver|olhar)|在哪|去哪看|أين تنظر/i;
+const WHERE_HEADERS = /посмотр|where to look|d[oó]nde|onde (ver|olhar)|在哪|去哪看|أين تنظر|کجا را/i;
 // Evidence grade: body is A/B/C — size to header only (RU «Уровень» is the widest).
 const GRADE_HEADERS = new Set([
   'уровень',
@@ -415,6 +446,7 @@ const GRADE_HEADERS = new Set([
   '等级',
   '证据等级',
   'الدرجة',
+  'سطح',
 ]);
 const TERM_HEADERS = new Set([
   'термин',
@@ -423,6 +455,7 @@ const TERM_HEADERS = new Set([
   'termo',
   '术语',
   'المصطلح',
+  'اصطلاح',
 ]);
 const DIMENSION_HEADERS = new Set([
   'измерение',
@@ -431,9 +464,10 @@ const DIMENSION_HEADERS = new Set([
   'dimensão',
   '维度',
   'البعد',
+  'بُعد',
 ]);
 const HOW_SET_HEADERS =
-  /как определяется|how it is set|cómo se (define|fija)|como (é|e) definido|怎么定|كيف يحدد/i;
+  /как определяется|how it is set|cómo se (define|fija)|como (é|e) definido|怎么定|كيف يحدد|چطور تعیین/i;
 
 function plainTypstCell(cell) {
   return String(cell ?? '')

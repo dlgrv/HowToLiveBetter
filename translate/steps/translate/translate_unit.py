@@ -25,6 +25,7 @@ _LANG_NAMES = {
     "ar": "Arabic",
     "pt": "Brazilian Portuguese",
     "id": "Indonesian",
+    "fa": "Persian",
 }
 
 LOCALE_FIELD_HINTS = {

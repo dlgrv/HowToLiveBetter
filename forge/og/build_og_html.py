@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render forge/og/{en,ru,es,zh,pt,ar,id}.html from forge/og/_template.html.
+"""Render forge/og/{en,ru,es,zh,pt,ar,id,fa}.html from forge/og/_template.html.
 
 Usage (from repo root):
   python3 forge/og/build_og_html.py
@@ -117,6 +117,20 @@ LOCALES = {
         "links_label": "tautan sumber primer",
         "filter_label": "Filter menurut nilai dibanding biaya",
     },
+    "fa": {
+        "rtl": True,
+        "font_family": ARABIC_SERIF,
+        "h1_size": "52",
+        "brand": "HowToLiveBetter: راهنمای زندگی باارزش",
+        "h1_line1": "زمان، زحمت و خرج کمتر،",
+        "h1_line2": "عمر، آزادی و پول بیشتر",
+        "topics": "طول عمر | کمک‌های اولیه | پول | قانون | خانواده | مهارت‌ها",
+        "tips_label": "توصیه",
+        "grade_a_label": "شواهد سطح A",
+        "grade_a_suffix": "",
+        "links_label": "پیوند به منابع اصلی",
+        "filter_label": "غربال بر پایهٔ ارزش در برابر هزینه",
+    },
 }
 
 
@@ -140,13 +154,17 @@ def main() -> None:
     template = open(TEMPLATE, encoding="utf-8").read()
     for code, loc in LOCALES.items():
         values = {
-            **loc,
+            **{k: v for k, v in loc.items() if k != "rtl"},
             "tips_n": TIPS_N,
             "grade_a_n": GRADE_A_N,
             "links_n": LINKS_N,
         }
         path = os.path.join(HERE, f"{code}.html")
-        open(path, "w", encoding="utf-8").write(render(template, values))
+        html = render(template, values)
+        # Without a base direction the separators and counts of an RTL card reorder.
+        if loc.get("rtl"):
+            html = html.replace('<div class="in">', '<div class="in" dir="rtl">')
+        open(path, "w", encoding="utf-8").write(html)
         print(f"wrote {path}")
 
 

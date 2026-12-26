@@ -12,11 +12,11 @@ import { ROOT, read, readBook, parseLang } from '../book.mjs';
 import { splitChapter } from '../offline/build.mjs';
 
 const KIND_LABELS = {
-  cost: ['成本', 'Cost', 'Стоимость', 'Costo', 'Custo', 'التكلفة', 'Biaya'],
-  plain: ['说人话', 'In plain terms', 'Простыми словами', 'En términos sencillos', 'Em linguagem simples', 'بعبارة بسيطة', 'Singkatnya'],
-  gain: ['收益', 'Benefit', 'Эффект', 'Beneficio', 'Benefício', 'الفائدة', 'Manfaat'],
-  grade: ['证据等级', 'Evidence grade', 'Уровень доказательности', 'Nivel de evidencia', 'Nível de evidência', 'مستوى الدليل', 'Tingkat bukti'],
-  notes: ['备注', 'Notes', 'Примечания', 'Notas', 'ملاحظات', 'Catatan'],
+  cost: ['成本', 'Cost', 'Стоимость', 'Costo', 'Custo', 'التكلفة', 'Biaya', 'هزینه'],
+  plain: ['说人话', 'In plain terms', 'Простыми словами', 'En términos sencillos', 'Em linguagem simples', 'بعبارة بسيطة', 'Singkatnya', 'به زبان ساده'],
+  gain: ['收益', 'Benefit', 'Эффект', 'Beneficio', 'Benefício', 'الفائدة', 'Manfaat', 'فایده'],
+  grade: ['证据等级', 'Evidence grade', 'Уровень доказательности', 'Nivel de evidencia', 'Nível de evidência', 'مستوى الدليل', 'Tingkat bukti', 'سطح شواهد'],
+  notes: ['备注', 'Notes', 'Примечания', 'Notas', 'ملاحظات', 'Catatan', 'توضیحات'],
 };
 
 const LABEL_TO_KIND = new Map(
