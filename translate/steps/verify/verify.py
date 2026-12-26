@@ -508,6 +508,13 @@ def norm_numbers(text, lang=None, *, ru=False, es=False):
         text = text.replace("\x00", ".")
         text = re.sub(r"(?<=\d),(?=\d)", ".", text)
         text = re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "", text)
+    elif lang == "id":
+        text = re.sub(
+            r"(?<![\d.,])([1-9]\d{0,2}(?:\.\d{3})+)(?!\d)",
+            lambda m: m.group(1).replace(".", ""),
+            text,
+        )
+        text = re.sub(r"(?<=\d),(?=\d)", ".", text)
     elif lang in ("es", "pt"):
         # Fold thousands dots before commas become decimals. «9.676» / «1.234.567»
         # must not be read as 9.676 / 1.234 after the comma→dot pass.
@@ -546,6 +553,8 @@ def norm_numbers(text, lang=None, *, ru=False, es=False):
             r"тыс\.?|млн\.?|млрд\.?|трлн\.?|thousand|million|billion|тысяч|"
             r"миллион|миллиард|триллион|trillion|millones|millón|billones|mil"
         )
+    if lang == "id":
+        distrib_scales = r"ribu|juta|miliar|triliun"
     _distrib = re.compile(
         r"(\d+(?:\.\d+)?)((?:\s+(?:до|and|to|a|de)\s*|\s*[–—-]\s*)\d+(?:\.\d+)?)"
         rf"\s*({distrib_scales})\b",
@@ -604,7 +613,10 @@ def norm_numbers(text, lang=None, *, ru=False, es=False):
         ("million", 1e6),
         ("billion", 1e9),
     ]
-    if lang == "pt":
+    if lang == "id":
+        scale = [("ribu", 1e3), ("juta", 1e6), ("miliar", 1e9), ("triliun", 1e12), *scale_common]
+        romance_scales = rf"(?:{distrib_scales})\b"
+    elif lang == "pt":
         scale = [
             ("mil milhões", 1e9),
             ("milhões", 1e6),

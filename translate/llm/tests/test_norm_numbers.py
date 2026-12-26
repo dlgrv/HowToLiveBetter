@@ -74,5 +74,29 @@ class TestNormNumbersPortuguese(unittest.TestCase):
         assert norm_numbers("610.000", es=True) == ["610000"]
 
 
+class TestNormNumbersIndonesian(unittest.TestCase):
+    def test_id_rates_and_populations(self):
+        assert norm_numbers("62.218 orang; 17,4 per 100.000", lang="id") == [
+            "62218",
+            "17.4",
+            "100000",
+        ]
+        assert norm_numbers("P<0,001; 0.001; 1.234.567", lang="id") == [
+            "0.001",
+            "0.001",
+            "1234567",
+        ]
+
+    def test_id_scales_are_local(self):
+        assert norm_numbers("1,67 juta; 10–20 ribu; 2 miliar; 3 triliun", lang="id") == [
+            "1670000",
+            "10000",
+            "20000",
+            "2000000000",
+            "3000000000000",
+        ]
+        assert norm_numbers("1 juta; 62.218", lang="en") == ["1", "62.218"]
+
+
 if __name__ == "__main__":
     unittest.main()

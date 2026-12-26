@@ -74,6 +74,10 @@ def check_readme(chapters, readme_name):
     issues = []
     entries = re.findall(r"^\s*(\d{1,2})\.?\s+(.+)", content, re.MULTILINE)
     readme_ids = [int(n) for n, _ in entries]
+    table_ids = re.findall(
+        r"^\s*\|\s*\[(\d{1,2})\]\(book/[^)\s]+\.md\)\s*\|", content, re.MULTILINE
+    )
+    readme_ids.extend(map(int, table_ids))
     chapter_ids = [cid for cid, _, _ in chapters]
 
     missing_in_readme = set(chapter_ids) - set(readme_ids)

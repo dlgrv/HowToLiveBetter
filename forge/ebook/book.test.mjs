@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ensureH1, fitEpubTableColumns, fitTypstTableColumns, formatEntryFields, headingText, isChapterPath, localeFor, loadLangs, navLabel, prepareSection, promoteItemHeadings, read, readBook, renderEpubHtmlToken, requireRepoFile, stripBackLink, stripSourceLines, tableColumnFr, twoColumnTableFr, isRtl, EBOOK_IDS } from './book.mjs';
 
-const EXPECTED_CHAPTERS = 34;
+const EXPECTED_CHAPTERS = 35;
 
 test('stripBackLink drops known first-page back links', () => {
   const cases = [
@@ -199,7 +199,7 @@ test('es reuses English README markers', () => {
   assert.deepEqual(localeFor('es').markers, localeFor('en').markers);
 });
 
-test('each locale TOC has 34 chapters and long reads', () => {
+test('each locale TOC has all chapters and long reads', () => {
   for (const code of ['en', 'ru', 'zh', 'es', 'pt', 'ar', 'id']) {
     const book = readBook(code);
     assert.equal(book.bookFiles.length, EXPECTED_CHAPTERS, code);
