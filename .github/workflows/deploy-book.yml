@@ -48,12 +48,24 @@ jobs:
       - name: Setup SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHPCkqTdIENkN/707KHHGaYJyaLTInbXw740riKCQKkB
         run: |
           test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_HOST"
+          umask 077
           mkdir -p ~/.ssh
-          echo "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || true
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s %s\n' "$DEPLOY_HOST" "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host $DEPLOY_HOST
+            BatchMode yes
+            StrictHostKeyChecking yes
+            UpdateHostKeys no
+            ControlMaster auto
+            ControlPath ~/.ssh/book-%C
+            ControlPersist 60
+          EOF
       - name: Rsync to dlgrv
         env:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
