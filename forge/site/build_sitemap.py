@@ -1,100 +1,67 @@
 #!/usr/bin/env python3
-"""Generate sitemap.xml over the assembled .publish/ tree.
-
-Called from forge/site/pages_artifact.py after staging, so the sitemap always
-matches the real URL space (locale hubs, chapters, per-language READMEs).
-
-URL scheme on https://book.dlgrv.com:
-
-  /                    language router (site/index.html)   priority 1.0
-  /<lang>/             locale hub (site/<lang>/index.html) priority 0.9
-  /README*.md          per-language front matter            priority 0.8
-  /book/**.md          chapters (zh at /book/, others in /book/<lang>/) 0.7
-  /docs/research/**    linked research notes                priority 0.3
-
-Everything else (assets/, login/, privacy/, useful/, robots.txt, llms*.txt,
-sitemap.xml itself) is excluded.
-"""
+"""Generate sitemap.xml for canonical HTML pages in the staged publish tree."""
 
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
+from pathlib import Path
 from xml.sax.saxutils import escape
 
+from translate.lib.config import load_langs
+
 HOST = "https://book.dlgrv.com"
-
-EXCLUDED_DIRS = {"assets", "login", "privacy", "useful"}
-EXCLUDED_FILES = {"robots.txt", "llms.txt", "llms-full.txt", "sitemap.xml", "404.html"}
-MAX_URLS = 50_000  # sitemap protocol limit per file
+MAX_URLS = 50_000
 
 
-def _git_lastmod(root: str, candidates: list[str]) -> str | None:
-    """Last commit date (W3C) for the first existing source of a published file."""
-    for rel in candidates:
-        path = os.path.join(root, rel)
-        if not os.path.isfile(path):
-            continue
-        try:
-            out = subprocess.run(
-                ["git", "log", "-1", "--format=%cI", "--", rel],
-                cwd=root,
-                capture_output=True,
-                text=True,
-                timeout=10,
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            return None
-        if out.returncode == 0 and out.stdout.strip():
-            return out.stdout.strip()
-        return None
-    return None
+def _git_lastmods(root: str) -> dict[str, str]:
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=root, capture_output=True, text=True, timeout=30, check=True
+        ).stdout
 
+    try:
+        if git("rev-parse", "--is-shallow-repository").strip() != "false":
+            return {}
+        log = git("log", "--format=@%cI", "--name-only", "--no-renames", "-z", "--", "book")
+    except (OSError, subprocess.SubprocessError):
+        return {}
 
-def _priority(rel: str, langs: list[str]) -> str:
-    if rel == "index.html":
-        return "1.0"
-    parts = rel.split("/")
-    if len(parts) == 2 and parts[0] in langs and parts[1] == "index.html":
-        return "0.9"
-    if parts[0] == "README.md" or (parts[0].startswith("README.") and rel.endswith(".md")):
-        return "0.8"
-    if parts[0] == "book":
-        return "0.7"
-    return "0.3"
+    dates = {}
+    for field in log.split("\0"):
+        if field.startswith("@"):
+            date = field[1:]
+        elif field:
+            dates.setdefault(field.removeprefix("\n"), date)
+    return dates
 
 
 def collect_urls(publish_dir: str, root: str, langs: list[str]) -> list[dict]:
-    """Walk the publish tree and return sitemap entries sorted by URL."""
-    entries: list[dict] = []
-    for dirpath, dirnames, filenames in os.walk(publish_dir):
-        dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDED_DIRS)
-        for name in sorted(filenames):
-            full = os.path.join(dirpath, name)
-            rel = os.path.relpath(full, publish_dir)
-            if rel in EXCLUDED_FILES:
-                continue
-            if name.endswith(".md"):
-                pass  # chapters, READMEs, research — all indexable
-            elif rel.endswith("/index.html") or rel == "index.html":
-                pass  # router + locale hubs
-            else:
-                continue  # non-content files (html subpages, misc)
-            candidates = [rel, os.path.join("site", rel)]
-            url_rel = "" if rel == "index.html" else rel
-            if url_rel.endswith("/index.html"):
-                url_rel = url_rel[: -len("index.html")]
-            entries.append(
-                {
-                    "loc": f"{HOST}/{url_rel}",
-                    "priority": _priority(rel, langs),
-                    "lastmod": _git_lastmod(root, candidates),
-                }
-            )
-    entries.sort(key=lambda e: e["loc"])
-    return entries[:MAX_URLS]
+    publish = Path(publish_dir)
+    content_roots = {lang["code"]: lang["contentRoot"] for lang in load_langs(root)}
+    dates = _git_lastmods(root)
+    entries = {}
+
+    def add(route: str, priority: str, lastmod: str | None = None) -> None:
+        if (publish / route / "index.html").is_file():
+            entries[route] = {"loc": f"{HOST}/{route}", "priority": priority, "lastmod": lastmod}
+
+    add("", "1.0")
+    for code in langs:
+        add(f"{code}/", "0.9")
+        for page in (publish / code / "research").glob("*/index.html"):
+            slug = page.parent.name
+            if re.fullmatch(r"[a-z0-9-]+", slug):
+                add(f"{code}/research/{slug}/", "0.3")
+        if code not in content_roots:
+            continue
+        for source in (Path(root) / content_roots[code]).glob("[0-9][0-9]-*.md"):
+            if source.is_file():
+                route = f"{code}/chapters/{source.name[:2]}/"
+                add(route, "0.7", dates.get(source.relative_to(root).as_posix()))
+    return [entries[route] for route in sorted(entries)[:MAX_URLS]]
 
 
 def render_sitemap(entries: list[dict]) -> str:

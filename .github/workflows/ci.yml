@@ -78,6 +78,7 @@ jobs:
         run: |
           .venv/bin/python3 forge/site/pages_artifact.py
           test -f .publish/en/index.html
+          test -f .publish/en/chapters/01/index.html
           test -f .publish/README.md
           test -f .publish/updates.json
           test -d .publish/book
