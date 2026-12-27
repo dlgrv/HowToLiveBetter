@@ -1,0 +1,8 @@
+#chapter-index{margin-block:var(--sp-4,1rem)}
+#chapter-index summary{cursor:pointer;font-size:inherit;color:var(--hover,var(--brand-1));padding-block:var(--sp-2,.5rem)}
+#chapter-index :is(a,summary):is(:hover,:active){color:var(--hover-2,var(--brand-2));text-decoration:underline}
+#chapter-index ul{padding:0;list-style:none;margin-block:var(--sp-3,.75rem)}
+#chapter-index li a{display:block;padding-block:var(--sp-1,.25rem)}
+.editions{display:flex;flex-wrap:wrap;gap:var(--sp-1,.25rem) var(--sp-4,1rem);padding-block:var(--sp-3,.75rem);border-block:1px solid var(--line,var(--divider))}
+.editions a[aria-current]{font-weight:bold;color:var(--ink,var(--t1));text-decoration:none}
+#chapter-index a,.doc-head .meta-line a{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:from-font}
