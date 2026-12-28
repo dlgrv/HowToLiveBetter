@@ -2,17 +2,13 @@ name: test
 # Unit + integration tests for the translation pipeline.
 
 on:
-  push:
-    branches: [main]
-    # Root README*.md is the GitHub landing page. A commit that touches only
-    # those files does not change book text, site templates, or pipeline code.
-    # Skipping here also skips Pages: it deploys only after this workflow succeeds.
-    paths-ignore:
-      - 'README*.md'
   pull_request:
     branches: [main]
     paths-ignore:
       - 'README*.md'
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -20,13 +16,11 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          # Need full history so the PR merge ref has both parents; otherwise
-          # `rev-list --no-merges` can treat the synthetic merge as a normal
-          # commit and fail the conventional-commit check on its subject.
+          persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
       - name: Install system deps
@@ -36,22 +30,16 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
       - name: Commit message style
-        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -e
-          git fetch --no-tags origin "${{ github.base_ref }}"
-          base="origin/${{ github.base_ref }}"
-          # HEAD may be the synthetic PR merge commit (parents: base, pr-head).
           # Gate the PR head's own first-parent history so upstream history
           # imported by `-s ours` lineage merges (see AGENTS.md) is not gated.
-          tip=HEAD
-          if git rev-parse -q --verify HEAD^2 >/dev/null; then
-            if [ "$(git rev-parse HEAD^1)" = "$(git rev-parse "$base")" ]; then
-              tip=HEAD^2
-            fi
-          fi
+          commits=$(git rev-list --no-merges --first-parent "$BASE_SHA..$HEAD_SHA")
           failed=0
-          for c in $(git rev-list --no-merges --first-parent "$base".."$tip"); do
+          for c in $commits; do
             echo "── checking $c ──"
             if ! git log -1 --format=%B "$c" | .venv/bin/python3 forge/ops/check_commit_msg.py --stdin; then
               failed=1
@@ -107,8 +95,10 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
       - name: Install deps
@@ -125,8 +115,10 @@ jobs:
       run:
         working-directory: api
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
         with:
           go-version-file: api/go.mod
           cache-dependency-path: api/go.sum

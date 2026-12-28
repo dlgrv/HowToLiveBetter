@@ -1,0 +1,117 @@
+import json
+
+import pytest
+
+
+@pytest.fixture
+def release(tmp_path):
+    root = tmp_path / "web"
+    old = root / "releases/previous"
+    old.mkdir(parents=True)
+    (root / "current").symlink_to(old)
+    site = tmp_path / "new"
+    files = ["README.md", "assets/v2.css", "assets/interactive.js", "book/chapter.md"]
+    key = "7f63dd172bcfa3b6a981f13a38e03eaf"
+    site.mkdir()
+    (site / f"{key}.txt").write_text(key)
+    routes = ["/"]
+    for lang in ["en", "ru", "zh", "es", "pt", "ar", "id"]:
+        routes.append(f"/{lang}/")
+        routes.extend(f"/{lang}/chapters/{n:02}/" for n in range(1, 36))
+    files.extend(route[1:] + "index.html" for route in routes)
+    for name in files:
+        file = site / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("content")
+    entries = "".join(f"<url><loc>https://book.dlgrv.com{route}</loc></url>" for route in routes)
+    (site / "sitemap.xml").write_text(f"<urlset>{entries}</urlset>")
+    (site / "updates.json").write_text(json.dumps({"items": {"01-1": {}}}))
+    return root, site, old
+
+
+@pytest.mark.parametrize(
+    ("defect", "reason"),
+    [
+        ("symlink", "unsafe"),
+        ("missing", "incomplete"),
+        ("empty-history", "history"),
+        ("stale", "main changed"),
+        ("race", "current changed"),
+        ("partial-map", "sitemap"),
+        ("no-key", "IndexNow"),
+        ("empty-css", "incomplete"),
+    ],
+)
+def test_bad_release_leaves_current_intact(release, defect, reason):
+    from deploy.book.publish import publish
+
+    root, site, old = release
+    sha = "a" * 40
+    if defect == "symlink":
+        (site / "extra").symlink_to(old)
+    if defect == "missing":
+        (site / "ru/chapters/01/index.html").unlink()
+    if defect == "empty-history":
+        (site / "updates.json").write_text('{"items": {}}')
+    if defect == "partial-map":
+        (site / "sitemap.xml").write_text(
+            "<urlset><url><loc>https://book.dlgrv.com/</loc></url></urlset>"
+        )
+    if defect == "no-key":
+        next(site.glob("*.txt")).unlink()
+    if defect == "empty-css":
+        (site / "assets/v2.css").write_bytes(b"")
+    if defect == "race":
+        (root / "current").unlink()
+        (root / "current").symlink_to(root / "releases/other")
+    with pytest.raises(ValueError, match=reason):
+        publish(root, site, sha, old.name, lambda: "b" * 40 if defect == "stale" else sha)
+    assert (root / "current").readlink().name == ("other" if defect == "race" else "previous")
+    assert list((root / "releases").iterdir()) == [old]
+
+
+def test_release_is_atomic_and_preserves_previous(release):
+    from deploy.book.publish import publish
+
+    root, site, old = release
+    sha = "a" * 40
+
+    def tip():
+        assert (root / "current").resolve() == old
+        return sha
+
+    publish(root, site, sha, old.name, tip)
+    current = (root / "current").resolve(strict=True)
+    assert current.parent == root / "releases"
+    assert current.name.endswith(sha)
+    assert (current / "ru/index.html").read_text() == "content"
+    assert old.is_dir()
+
+
+def test_timer_only_builds_changed_main():
+    from deploy.book.publish import pending
+
+    sha = "f" * 40
+    assert pending("20261228T131000Z", sha)
+    assert pending("20261228T131000Z-" + "b" * 40, sha)
+    assert not pending("20261228T131000Z-" + sha, sha)
+
+
+def test_prune_only_owned_releases_and_keep_rollback(release):
+    from deploy.book.publish import prune
+
+    root, _, old = release
+    releases = old.parent
+    automatic = [releases / (f"20261228T1300{i:02}Z-" + "a" * 40) for i in range(8)]
+    for path in automatic:
+        path.mkdir()
+    (root / "current").unlink()
+    (root / "current").symlink_to(automatic[-1])
+    link = releases / ("20261228T120000Z-" + "b" * 40)
+    link.symlink_to(old)
+    prune(root, automatic[0].name)
+    assert old.is_dir()
+    assert link.is_symlink()
+    assert automatic[0].is_dir()
+    assert automatic[-1].is_dir()
+    assert not automatic[1].exists()
