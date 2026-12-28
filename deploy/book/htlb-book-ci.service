@@ -1,0 +1,23 @@
+[Unit]
+Description=Build and publish the public book from main
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/htlb-book-ci
+RuntimeDirectory=htlb-book-ci
+RuntimeDirectoryMode=0755
+ExecStart=/bin/bash deploy/book/run.sh
+TimeoutStartSec=20min
+TimeoutStopSec=45s
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/www/book.dlgrv.com
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+MemoryMax=1G

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the public book main branch every two minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
