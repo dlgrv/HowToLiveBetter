@@ -29,8 +29,10 @@ html.dark .login-page{
 .login-page .foot-legal a{display:inline-flex;align-items:center;min-height:44px}
 
 .login-panel{width:min(100%,22rem);margin:auto;text-align:center;padding-block:var(--sp-4)}
-.login-book{display:block;margin:0 auto var(--sp-3);filter:drop-shadow(0 6px 6px #691e001c)}
-.login-leaf{opacity:0;transform-origin:50% 50%}
+.login-book{
+  display:block;width:var(--sp-11);aspect-ratio:1;margin:0 auto var(--sp-4);
+  background:currentColor;mask:center/contain no-repeat url("favicon.svg");
+}
 .login-panel+.foot-legal{margin-top:0}
 .login-actions{display:grid;gap:var(--sp-3);margin-top:var(--sp-7)}
 .login-actions .login-provider{
@@ -113,7 +115,7 @@ html.dark .useful-filters button[aria-pressed=true]{background:var(--line-soft)}
 }
 @media (max-width:360px){.useful-filters button{flex-direction:column;gap:2px}}
 @media (max-height:640px){
-  .login-book{width:96px;height:72px}
+  .login-book{width:var(--sp-10)}
   .login-actions{margin-top:var(--sp-5)}
   .login-panel,.account-header,.login-page .foot-legal{padding-block:var(--sp-2)}
 }
@@ -123,8 +125,6 @@ html.dark .useful-filters button[aria-pressed=true]{background:var(--line-soft)}
   .useful-list a:hover,.login-feedback #login-cancel:hover{color:var(--accent);text-decoration:underline;text-underline-offset:.16em}
 }
 @media (prefers-reduced-motion:no-preference){
-  .login-book{animation:book-open .42s var(--ease)}
-  .login-leaf{animation:turn-page .52s .1s var(--ease)}
   .login-panel h1,.login-hint,.login-actions{animation:account-in .32s var(--ease) backwards}
   .login-actions{animation-delay:70ms}
   .login-page :is(button,a){transition:scale .26s cubic-bezier(.2,.9,.3,1.22),opacity .16s,color .16s,background-color .16s,box-shadow .16s;-webkit-tap-highlight-color:transparent}
@@ -132,12 +132,6 @@ html.dark .useful-filters button[aria-pressed=true]{background:var(--line-soft)}
   .login-provider[aria-busy=true] .login-provider-icon::before{animation:waiting .75s linear infinite}
   .login-status:not(:empty),#useful-empty,.useful-list li,.useful-filters{animation:ink-in .18s ease-out}
   .useful-list[aria-busy=true]::before{animation:skel-pulse 1.2s ease-in-out infinite}
-  @keyframes book-open{from{opacity:0;transform:translateY(8px) scale(.9)}}
-  @keyframes turn-page{
-    0%{opacity:0;transform:perspective(240px) rotateY(0deg)}
-    18%,72%{opacity:1}
-    100%{opacity:0;transform:perspective(240px) rotateY(-180deg)}
-  }
   @keyframes account-in{from{opacity:0;transform:translateY(6px)}}
   @keyframes waiting{to{transform:rotate(360deg)}}
 }

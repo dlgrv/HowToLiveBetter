@@ -427,9 +427,8 @@ html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
   html.side-collapsed .sidebar{transform:translateX(-110%);opacity:0}
 }
 .side-title{display:flex;gap:var(--sp-2);align-items:center;padding:var(--sp-1) var(--sp-2) var(--sp-4);border-radius:12px;outline-offset:-2px;font:650 17px/1.25 var(--sans);color:var(--ink);letter-spacing:-.02em}
-.side-title .logo{display:flex;flex:none;color:var(--hover)}
+.side-title .logo{flex:none;fill:currentColor}
 .side-title:lang(ar){letter-spacing:normal}
-.side-title svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .group{margin-bottom:var(--group-gap)}
 .group+.group{--ui-row-pad:var(--sp-1) 0}
 .sidebar .group+.group,.sidebar .hint{padding-inline:var(--sp-3)}
@@ -802,7 +801,7 @@ h1,h2,h3{text-wrap:wrap}
 <header class="nav" data-nosnippet>
   <div class="nav-in">
     <button type="button" class="icon-btn menu-btn" id="menu" aria-controls="sidebar" aria-label="Открыть фильтры" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9 4v16"/><path d="M5.5 8h.5m-.5 4h.5m-.5 4h.5"/></svg></button>
-    <a class="title nav-title" href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Пособие по выгодной жизни</span></a>
+    <a class="title nav-title" href="./"><svg class="logo" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><path id="book-mark" d="M2 13Q15 13 28 23V59Q16 49 2 49Z M34 46Q44 32 62 32V49Q46 49 34 59Z M34 37Q34 11 60 4Q60 29 34 37Z"/></svg><span>Пособие по выгодной жизни</span></a>
     <label class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input id="q" type="search" placeholder="Поиск по рекомендациям" autocomplete="off" aria-label="Поиск по рекомендациям">
@@ -830,7 +829,7 @@ h1,h2,h3{text-wrap:wrap}
 <div class="pop" id="pop" role="tooltip" hidden><b></b><span></span></div>
 <aside class="sidebar" id="sidebar" data-nosnippet>
 <div class="side-scroll">
-  <a class="title side-title" href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6c-3-2-6.5-2.5-10-1v14c3.5-1.5 7-1 10 1 3-2 6.5-2.5 10-1V5c-3.5-1.5-7-1-10 1v14"/></svg></span><span>Пособие по выгодной жизни</span></a>
+  <a class="title side-title" href="./"><svg class="logo" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><use href="#book-mark"/></svg><span>Пособие по выгодной жизни</span></a>
   <div class="group load-slot">
     <div class="skel-nav" id="skel-nav" aria-hidden="true"></div>
     <nav class="sec-links" id="f-sec" data-dim="sec" aria-label="Secciones">
