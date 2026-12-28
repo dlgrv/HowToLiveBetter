@@ -303,9 +303,8 @@ html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
   html.side-collapsed .sidebar{transform:translateX(-110%);opacity:0}
 }
 .side-title{display:flex;gap:var(--sp-2);align-items:center;padding:var(--sp-1) var(--sp-2) var(--sp-4);border-radius:12px;outline-offset:-2px;font:650 17px/1.25 var(--sans);color:var(--ink);letter-spacing:-.02em}
-.side-title .logo{display:flex;flex:none;color:var(--hover)}
+.side-title .logo{flex:none;fill:currentColor}
 .side-title:lang(ar){letter-spacing:normal}
-.side-title svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .group{margin-bottom:var(--group-gap)}
 .group+.group{--ui-row-pad:var(--sp-1) 0}
 .sidebar .group+.group,.sidebar .hint{padding-inline:var(--sp-3)}

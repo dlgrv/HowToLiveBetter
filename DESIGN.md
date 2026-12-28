@@ -20,6 +20,7 @@ Use the [sticky header](https://github.com/changeroa/StyleGallery/blob/main/patt
 
 ## 5. Components
 
+- Book mark: the right page of the open book lifts into a leaf. Keep the silhouette upright in every language, including Arabic. Use a 24px square in the index title, 8px from the text, in the title’s ink. Hide it from assistive technology next to the localized name. Center the same mark in the heading’s ink above the sign-in title, 96px square with a 16px gap. Use 64px on screens up to 640px tall. The transparent favicon uses #1d1d1f on light tabs and white on dark tabs. Keep the gaps open at 16px; no badge, stroke or accent color.
 - Left tools: return to book, chapters, current outline. Right: appearance, search and language. Use 20–22px round strokes, 44px hit areas and a centered, quiet, single-line running title. Mirror directional controls for Arabic.
 - Chapter opening: number, title, discreet outline button and count. No badges or rules. Separate paragraphs through rhythm; leave citations and all six advice fields expanded. Previous and next links retain the original chapter names.
 - Native popovers for both contents lists and language at every width. Native language names, tabular indices, current check or highlight and full wrapping titles. Inset by 12px on phones; respect the available viewport height. The active row scrolls into view on open.

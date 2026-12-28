@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpath d='M8 16.5l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/v2.css?v=7">
 <link rel="stylesheet" href="../assets/account.css">
 <script>
@@ -27,26 +27,7 @@ window.__HTLB_BASE__ = '../';
     <a class="login-back" id="login-back" href="../en/">Back to the book</a>
   </header>
   <main class="login-main login-panel">
-    <svg class="login-book" width="144" height="108" viewBox="0 0 144 108" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="binding" x2="0" y2="1">
-          <stop stop-color="#ffac43"/><stop offset="1" stop-color="#e95509"/>
-        </linearGradient>
-        <linearGradient id="sheet">
-          <stop stop-color="#ddc9ad"/><stop offset=".2" stop-color="#fff5e3"/><stop offset=".68" stop-color="#fffdf7"/><stop offset="1" stop-color="#fff6e4"/>
-        </linearGradient>
-        <g id="leaf">
-          <path d="M72 24Q94 12 131 19V87Q98 80 72 92Z" fill="url(#binding)" stroke="#d8540a" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M72 22Q99 8 127 15V82Q101 76 72 90Z" fill="#e6cdab" stroke="#fff7e6" stroke-width="2"/>
-          <path id="page" d="M72 22Q95 5 123 11V78Q96 72 72 89Z" fill="url(#sheet)" stroke="#dbc9ad" stroke-width=".7"/>
-          <path d="M82 31Q97 23 114 24M82 39Q97 31 114 32M82 47Q97 39 114 40M82 55Q97 47 114 48M82 63Q92 58 101 57" stroke="#dcc5a6" stroke-width="2" stroke-linecap="round"/>
-        </g>
-      </defs>
-      <use href="#leaf" transform="translate(144 0) scale(-1 1)"/>
-      <use href="#leaf"/>
-      <path d="M103 10Q108 9.5 113 10V42L108 38L103 43Z" fill="url(#binding)"/>
-      <use class="login-leaf" href="#page"/>
-    </svg>
+    <span class="login-book" aria-hidden="true"></span>
     <h1 id="login-title">Sign in</h1>
     <p class="login-hint" id="login-hint">Sign in to keep your ratings and find them on any device.</p>
 
