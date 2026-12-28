@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import math
 import re
+from bisect import bisect_right
 from dataclasses import dataclass
+from operator import attrgetter
 
 POS_KEY_PREFIX = "htlb-pos:"
 TOP_CLEAR_PX = 12.0
@@ -57,15 +59,10 @@ def pick_current_pos_id(
     """Id to persist, or None meaning clear storage (at top / nothing qualifies)."""
     if scroll_y < top_clear:
         return None
-    best: str | None = None
-    best_top = float("-inf")
-    for c in cards:
-        if c.hidden or not c.id:
-            continue
-        if c.top <= limit and c.top >= best_top:
-            best_top = c.top
-            best = c.id
-    return best
+    top = attrgetter("top")
+    shown = sorted((c for c in cards if c.id and not c.hidden), key=top)
+    end = bisect_right(shown, limit, key=top)
+    return shown[end - 1].id if end else None
 
 
 @dataclass(frozen=True)

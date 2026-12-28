@@ -1,0 +1,143 @@
+.login-page{
+  --ink:#1d1d1f;--mut:#626266;--accent:#ad430c;--error:#b62720;
+  --book-face:ui-serif,"Iowan Old Style",var(--serif);
+  display:flex;flex-direction:column;min-height:100vh;min-height:100svh;
+  padding:env(safe-area-inset-top) var(--sp-5) env(safe-area-inset-bottom);
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+html.dark .login-page{
+  --bg:#19191b;--ink:#e3e1dc;--mut:#aaa9a7;--accent:#ffae70;--error:#ff998f;
+}
+.login-page:lang(ar),.login-page:lang(zh){--book-face:var(--serif)}
+.login-page :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.login-page button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;padding:0}
+.account-header{padding-block:var(--sp-4)}
+.login-back{
+  display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;
+  padding-inline:var(--sp-4) var(--sp-5);font-size:15px;font-weight:550;
+  background:var(--glass);box-shadow:var(--rim);border-radius:100px;
+}
+.login-back::before,.useful-list a::after{
+  content:"";width:var(--chevron);height:var(--chevron);flex:none;
+  border-inline-start:2px solid;border-bottom:2px solid;transform:rotate(45deg);
+}
+[dir=rtl] .login-back::before{transform:rotate(-45deg)}
+.login-main{width:min(100%,42rem);margin:clamp(12px,5vh,64px) auto var(--sp-8);overflow-wrap:anywhere}
+.login-main h1{margin:0;font:700 clamp(32px,5vw,42px)/1.15 var(--book-face);text-wrap:balance}
+.login-hint{margin:var(--sp-3) auto 0;color:var(--mut);font-size:17px;line-height:1.45;text-wrap:balance}
+.login-page .foot-legal{margin:auto auto 0;padding-block:var(--sp-4);font-size:13px}
+.login-page .foot-legal a{display:inline-flex;align-items:center;min-height:44px}
+
+.login-panel{width:min(100%,22rem);margin:auto;text-align:center;padding-block:var(--sp-4)}
+.login-book{display:block;margin:0 auto var(--sp-3);filter:drop-shadow(0 6px 6px #691e001c)}
+.login-leaf{opacity:0;transform-origin:50% 50%}
+.login-panel+.foot-legal{margin-top:0}
+.login-actions{display:grid;gap:var(--sp-3);margin-top:var(--sp-7)}
+.login-actions .login-provider{
+  display:flex;align-items:center;justify-content:center;gap:var(--sp-3);
+  min-height:52px;padding:var(--sp-3) var(--sp-5);border-radius:100px;
+  background:var(--pop-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent);
+  font:600 var(--sp-4)/1.35 var(--sans);
+}
+.login-actions #login-github{background:var(--ink);color:var(--bg);box-shadow:none}
+.login-actions #login-dev{min-height:44px;background:var(--wash);box-shadow:none;font-size:var(--fs-ui)}
+.login-provider-icon{display:grid;place-items:center;flex:none}
+.login-provider:disabled{cursor:wait}
+.login-provider:disabled:not([aria-busy=true]){opacity:.48}
+.login-provider[aria-busy=true] .login-provider-icon svg{display:none}
+.login-provider[aria-busy=true] .login-provider-icon::before{
+  content:"";width:var(--icon);height:var(--icon);border-radius:50%;
+  border:2px solid currentColor;border-inline-end-color:transparent;
+}
+.login-feedback{
+  display:flex;justify-content:center;align-items:center;gap:var(--sp-2);
+  min-height:var(--sp-10);color:var(--mut);line-height:1.45;
+}
+.login-status{margin:0;text-wrap:balance}
+.login-status[data-tone=error]{color:var(--error)}
+.login-feedback #login-cancel{min-height:44px;padding-inline:var(--sp-1);font-weight:600;color:var(--accent)}
+
+.useful-filters{
+  display:flex;isolation:isolate;margin:var(--sp-6) 0 var(--sp-2);padding:3px;
+  background:var(--wash);border-radius:16px;
+}
+.useful-filters button{
+  display:flex;align-items:center;justify-content:center;gap:var(--sp-1);flex:1 1 auto;
+  padding:var(--sp-1) var(--sp-2);min-height:44px;border-radius:13px;
+  font:550 var(--fs-ui)/1.25 var(--sans);text-wrap:balance;
+}
+.useful-filters button[aria-pressed=true]{background:var(--bg);box-shadow:var(--rim)}
+html.dark .useful-filters button[aria-pressed=true]{background:var(--line-soft)}
+.useful-filters button span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.useful-list{margin:0;padding:0;list-style:none}
+.useful-list li{position:relative;display:flex;gap:var(--sp-4);align-items:center}
+.useful-list a{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);flex:1;
+  padding-block:var(--sp-5);font:400 20px/1.4 var(--book-face);
+  border-bottom:var(--hair) solid var(--selected);
+}
+.useful-list a::before{content:"";position:absolute;inset:0}
+.useful-list a::after{color:var(--mut);width:8px;height:8px;margin-inline-end:var(--sp-1);transform:rotate(-135deg)}
+[dir=rtl] .useful-list a::after{transform:rotate(135deg)}
+.useful-mark{display:grid;place-items:center;color:var(--accent)}
+.useful-mark[data-vote=dislike]{color:var(--mut)}
+.useful-mark::before{width:var(--icon);height:var(--icon)}
+#useful-status,#useful-empty{color:var(--mut);margin:var(--sp-8) auto 0;text-align:center;text-wrap:balance;font-size:17px;line-height:1.45}
+#useful-status:empty{margin:0}
+.useful-main #useful-retry{
+  display:block;min-height:44px;margin:var(--sp-4) auto 0;padding-inline:var(--sp-5);
+  border-radius:100px;font-weight:600;background:var(--wash);
+}
+#useful-empty{max-width:19rem;margin-top:clamp(48px,16vh,144px)}
+#useful-empty::before{
+  content:"";display:block;width:var(--sp-10);height:var(--sp-10);margin:0 auto var(--sp-4);
+  background:currentColor;mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 16Q20 8 4 12V50Q20 46 32 54Q44 46 60 50V12Q44 8 32 16V54M45 11V30L50 26L55 30V11'/%3E%3C/svg%3E");
+}
+.useful-list[aria-busy=true]::before{
+  content:"";display:block;width:78%;height:var(--sp-3);margin:var(--sp-8) 0 var(--sp-11);
+  border-radius:100px;color:var(--wash);background:currentColor;
+  box-shadow:0 24px currentColor,0 72px currentColor,0 96px currentColor;
+}
+
+.privacy-main{max-width:38rem}
+.privacy-section{margin-top:var(--sp-7);font:400 19px/1.55 var(--book-face)}
+.privacy-section h2{margin:0;font:700 var(--fs-3)/var(--lh-tight) var(--book-face)}
+.privacy-section p{margin:var(--sp-2) 0 0;text-wrap:pretty}
+.privacy-section a{color:var(--accent);text-decoration:underline;text-underline-offset:.15em}
+.privacy-section code{font:15px var(--mono)}
+
+@media (max-width:440px){
+  .useful-list a{font-size:19px;gap:var(--sp-3)}
+  .useful-list li{gap:var(--sp-3)}
+  .useful-filters button{font-size:13px;padding-inline:var(--sp-1)}
+}
+@media (max-width:360px){.useful-filters button{flex-direction:column;gap:2px}}
+@media (max-height:640px){
+  .login-book{width:96px;height:72px}
+  .login-actions{margin-top:var(--sp-5)}
+  .login-panel,.account-header,.login-page .foot-legal{padding-block:var(--sp-2)}
+}
+@media (hover:hover){
+  .login-back:hover,.useful-filters button[aria-pressed=false]:hover,.useful-main #useful-retry:hover{background-color:var(--selected)}
+  .login-provider:enabled:hover{opacity:.84}
+  .useful-list a:hover,.login-feedback #login-cancel:hover{color:var(--accent);text-decoration:underline;text-underline-offset:.16em}
+}
+@media (prefers-reduced-motion:no-preference){
+  .login-book{animation:book-open .42s var(--ease)}
+  .login-leaf{animation:turn-page .52s .1s var(--ease)}
+  .login-panel h1,.login-hint,.login-actions{animation:account-in .32s var(--ease) backwards}
+  .login-actions{animation-delay:70ms}
+  .login-page :is(button,a){transition:scale .26s cubic-bezier(.2,.9,.3,1.22),opacity .16s,color .16s,background-color .16s,box-shadow .16s;-webkit-tap-highlight-color:transparent}
+  .login-page :is(button:enabled,a):active{scale:.97;transition-duration:80ms}
+  .login-provider[aria-busy=true] .login-provider-icon::before{animation:waiting .75s linear infinite}
+  .login-status:not(:empty),#useful-empty,.useful-list li,.useful-filters{animation:ink-in .18s ease-out}
+  .useful-list[aria-busy=true]::before{animation:skel-pulse 1.2s ease-in-out infinite}
+  @keyframes book-open{from{opacity:0;transform:translateY(8px) scale(.9)}}
+  @keyframes turn-page{
+    0%{opacity:0;transform:perspective(240px) rotateY(0deg)}
+    18%,72%{opacity:1}
+    100%{opacity:0;transform:perspective(240px) rotateY(-180deg)}
+  }
+  @keyframes account-in{from{opacity:0;transform:translateY(6px)}}
+  @keyframes waiting{to{transform:rotate(360deg)}}
+}

@@ -149,16 +149,6 @@ def langs_script(payload) -> str:
     )
 
 
-def menu_html(langs) -> str:
-    buttons = "\n".join(
-        '          <button type="button" role="menuitem" data-lang="{}">{}</button>'.format(
-            entry["code"], esc_attr(entry["menuLabel"])
-        )
-        for entry in langs
-    )
-    return f'        <div class="lang-menu" role="menu">\n{buttons}\n        </div>'
-
-
 def i18n_block(src_html: str, lang: str) -> str:
     """Slice the I18N.{lang}:{ ... } object body from index.html (brace-aware)."""
     start = re.search(rf"\n {lang}:\{{", src_html)
@@ -239,32 +229,40 @@ def hub_content(page, langs, lang, router=False):
     code = lang["code"]
     block = i18n_block(page, code)
     routes = {entry["code"]: f"/{entry['code']}/" for entry in langs}
+    languages = language_links(langs, routes, None if router else code)
+    label = esc_attr(i18n_str(block, "ddTitle"))
+    summary = (
+        f'<summary title="{label}" aria-label="{label}">'
+        f'<span id="lang-label">{esc_attr(lang["shortLabel"])}</span>'
+    )
     links = []
     for number, path in chapter_sources(ROOT, lang).items():
-        title = chapter_title(path.read_text(encoding="utf-8"))
-        links.append(f'<li><a href="/{code}/chapters/{number}/">{esc_attr(title)}</a></li>')
+        n = int(number)
+        title = chapter_title(path.read_text(encoding="utf-8")).removeprefix(f"{n}. ")
+        links.append(
+            f'      <a class="sec-link" data-v="{n}" href="/{code}/chapters/{number}/">'
+            f'<span class="sec-no">{n}.</span> <span>{esc_attr(title)}</span></a>'
+        )
     chapters = "\n".join(links)
-    label = esc_attr(i18n_str(block, "sections"))
-    index = f"""<div id="chapter-index">
-<details open>
-<summary>{label} ({len(links)})</summary>
-{language_links(langs, routes, None if router else code)}
-<ul>
-{chapters}
-</ul>
-</details>
-</div>"""
+    sections = esc_attr(i18n_str(block, "sections"))
+    rail = f'<nav class="sec-links" id="f-sec" data-dim="sec" aria-label="{sections}">\n{chapters}\n    </nav>'
     intro = "\n      ".join(
         f"<{tag}>{esc_attr(i18n_str(block, key))}</{tag}>"
         for tag, key in [("h1", "title"), ("p", "docHead"), ("p", "docHead2")]
     )
-    return re.sub(
-        r'<h1>.*?<div id="chapter-index">.*?</div>\s*(?=<script>)',
-        lambda _: intro + "\n      " + index + "\n      ",
-        page,
-        count=1,
-        flags=re.DOTALL,
-    )
+    for pattern, content in (
+        (r'<summary [^>]+><span id="lang-label">.*?</span>', summary),
+        (
+            r'<div class="lang-menu">.*?</div>\s*(?=</details>)',
+            f'<div class="lang-menu">{languages}</div>\n      ',
+        ),
+        (r'<nav class="sec-links" .*?</nav>', rail),
+        (r"<h1>.*?</h1>\s*<p>.*?</p>\s*<p>.*?</p>", intro),
+    ):
+        page, count = re.subn(pattern, lambda _, html=content: html, page, flags=re.DOTALL)
+        if count != 1:
+            sys.exit(f"site/index.html: expected one match for {pattern}")
+    return page
 
 
 def by_code(langs):
@@ -376,14 +374,6 @@ def inject_root(src: str, langs, primary: str) -> str:
         sys.exit("site/index.html: missing /* HTLB_LANGS_BEGIN */ marker script")
     src = LANGS_BLOCK_RE.sub(script, src, count=1)
 
-    menu = menu_html(langs)
-    menu_re = re.compile(
-        r'^[ \t]*<div class="lang-menu" role="menu">.*?</div>', re.DOTALL | re.MULTILINE
-    )
-    if not menu_re.search(src):
-        sys.exit("site/index.html: lang-menu not found")
-    src = menu_re.sub(menu, src, count=1)
-
     # Router page OG → primary locale image
     og = og_image_url(primary)
     src = OGIMG_RE.sub(f'<meta property="og:image" content="{og}">', src, count=1)
@@ -401,9 +391,7 @@ def build_locale_page(src: str, bootstrap_tpl: str, v2css: str, lang_meta: dict)
     )
     # Locale pages live in site/{lang}/; content is fetched from the flat Pages root.
     page = page.replace('href="README', 'href="../README').replace('href="book/', 'href="../book/')
-    page = page.replace(
-        'src="assets/interactive.js?v=5"', 'src="../assets/interactive.js?v=5"'
-    ).replace('src="assets/interactive.js"', 'src="../assets/interactive.js?v=5"')
+    page = page.replace('src="assets/interactive.js', 'src="../assets/interactive.js')
     # Skin is inlined (forge/v2.css); drop the router stylesheet link so it is not
     # resolved as site/{lang}/assets/v2.css.
     page = STYLESHEET_V2_RE.sub("", page, count=1)

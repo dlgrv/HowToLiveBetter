@@ -13,6 +13,7 @@
   }
 
   if (!interactiveHostOk()) {
+    document.documentElement.classList.add('votes-disabled');
     function hideAccount() {
       var acc = document.getElementById('account');
       if (acc) acc.hidden = true;
@@ -27,6 +28,7 @@
         hideAccount();
         location.replace('../en/');
       },
+      initUsefulPage: function () { location.replace('../en/'); },
       api: function () { return Promise.reject(new Error('interactive disabled')); },
     };
     addEventListener('htlb:ready', hideAccount);
@@ -52,6 +54,7 @@
   var SYNC_KEY = 'htlb_sync_token';
   var AUTH_KEY = 'htlb_auth_token';
   var AUTH_USER_KEY = 'htlb_auth_user';
+  var pendingTallies = new Map();
 
   function syncToken() {
     try {
@@ -74,10 +77,12 @@
     }
   }
   function setAuthToken(t) {
+    pendingTallies.clear();
     try {
       if (t) localStorage.setItem(AUTH_KEY, t);
       else {
         localStorage.removeItem(AUTH_KEY);
+        localStorage.removeItem('pocketbase_auth');
         setAuthUser(null);
       }
     } catch (e) {}
@@ -130,12 +135,13 @@
         },
         credentials: 'omit',
       });
-      if (res.status === 401) {
+      if (res.status === 401 && tok === authToken()) {
         setAuthToken('');
         return null;
       }
       if (!res.ok) return authUser();
       var data = await res.json();
+      if (tok !== authToken()) return authUser();
       if (data.token) setAuthToken(data.token);
       if (data.record) {
         setAuthUser(data.record);
@@ -232,16 +238,12 @@
           if (nonce) body = { challenge: ch.challenge, nonce: nonce };
         }
       } catch (e) {
-        if (e && e.status === 429) {
-          guestMint = null;
-          throw e;
-        }
+        if (e && e.status === 429) throw e;
       }
       var data = await api('/guest/session', { method: 'POST', body: body });
       setSyncToken(data.token);
-      guestMint = null;
       return data.token;
-    })();
+    })().finally(function () { guestMint = null; });
     return guestMint;
   }
 
@@ -316,23 +318,24 @@
     renderVotes(it.entryId, { vote: it.vote || '', likes: it.likes || 0, dislikes: it.dislikes || 0 });
   }
 
-  async function hydrateUseful() {
-    if (!window.CARDS || !window.CARDS.length) return;
-    var ids = [];
-    window.CARDS.forEach(function (card) {
-      var el = card.el;
-      if (!el) return;
-      var btn = el.querySelector('.htlb-vote[data-vote="like"]');
-      if (!btn) return;
-      var id = btn.dataset.entry;
-      if (!id) return;
-      ids.push(id);
-    });
+  async function hydrateUseful(ids) {
+    if (!ids) {
+      ids = Array.from(document.querySelectorAll('.htlb-vote[data-vote="like"]'), function (btn) {
+        return btn.dataset.entry;
+      });
+    }
+    ids.forEach(function (id) { pendingTallies.set(id, ids); });
     try {
       var states = await fetchTallies(ids);
-      states.forEach(renderVoteState);
+      states.forEach(function (it) {
+        if (pendingTallies.get(it.entryId) === ids) renderVoteState(it);
+      });
     } catch (e) {
       console.warn('vote hydrate', e);
+    } finally {
+      ids.forEach(function (id) {
+        if (pendingTallies.get(id) === ids) pendingTallies.delete(id);
+      });
     }
   }
 
@@ -354,16 +357,20 @@
     if (!card) return null;
     var cur = currentVote(card);
     var next = cur === kind ? '' : kind;
-    var likes = voteCount(card, 'like') + (next === 'like' ? 1 : 0) - (cur === 'like' ? 1 : 0);
-    var dislikes = voteCount(card, 'dislike') + (next === 'dislike' ? 1 : 0) - (cur === 'dislike' ? 1 : 0);
+    var previousLikes = voteCount(card, 'like');
+    var previousDislikes = voteCount(card, 'dislike');
+    var likes = previousLikes + (next === 'like' ? 1 : 0) - (cur === 'like' ? 1 : 0);
+    var dislikes = previousDislikes + (next === 'dislike' ? 1 : 0) - (cur === 'dislike' ? 1 : 0);
+    var user = authToken();
+    pendingTallies.delete(entryId);
     renderVotes(entryId, { vote: next, likes: likes, dislikes: dislikes });
     try {
-      return await setVote(entryId, next);
+      var result = await setVote(entryId, next);
+      return user === authToken() ? result : null;
     } catch (err) {
-      try {
-        var states = await fetchTallies([entryId]);
-        if (states[0]) renderVoteState(states[0]);
-      } catch (e) { }
+      if (user !== authToken()) return null;
+      renderVotes(entryId, { vote: cur, likes: previousLikes, dislikes: previousDislikes });
+      if (err.status !== 401) hydrateUseful([entryId]);
       throw err;
     }
   }
@@ -410,104 +417,90 @@
     }, 1200);
   }
 
-  function setLoginStatus(text, tone) {
-    var el = document.getElementById('login-status');
-    if (!el) return;
-    if (!text) {
-      el.hidden = true;
-      el.textContent = '';
-      el.removeAttribute('data-tone');
-      return;
-    }
-    el.hidden = false;
-    el.textContent = text;
-    if (tone) el.setAttribute('data-tone', tone);
-    else el.removeAttribute('data-tone');
+  function loginState(provider, message, cancel) {
+    var status = document.getElementById('login-status');
+    if (!status) return;
+    status.textContent = message || '';
+    status.dataset.tone = provider ? 'busy' : message ? 'error' : 'idle';
+    document.querySelectorAll('.login-actions button').forEach(function (button) {
+      button.disabled = !!provider;
+      button.setAttribute('aria-busy', String(button.id === 'login-' + provider));
+    });
+    var stop = document.getElementById('login-cancel');
+    stop.hidden = !cancel;
+    stop.onclick = cancel || null;
+    if (cancel) stop.focus({ preventScroll: true });
   }
 
-  function setLoginBusy(busy) {
-    ['login-google', 'login-github'].forEach(function (id) {
-      var b = document.getElementById(id);
-      if (b) b.disabled = !!busy;
+  function loadPocketBase() {
+    if (window.PocketBase) return Promise.resolve(window.PocketBase);
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = siteBase() + 'assets/pocketbase.umd.js';
+      script.onload = function () { resolve(window.PocketBase); };
+      script.onerror = reject;
+      document.head.appendChild(script);
     });
   }
 
-  function loginOAuth(provider) {
-    if (provider !== 'google' && provider !== 'github') {
-      throw new Error('unsupported provider');
-    }
-    var L = labels();
-    var w = 600;
-    var h = 700;
-    var left = (screen.width - w) / 2;
-    var top = (screen.height - h) / 2;
-    var popup = window.open(
-      'about:blank',
-      'htlb_oauth',
-      'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top
-    );
+  async function loginOAuth(provider, t) {
+    if (provider !== 'google' && provider !== 'github') throw new Error('unsupported provider');
+    t = t || LOGIN_I18N[window.__HTLB_LANG__];
+    var popup = window.open('about:blank', 'htlb_oauth',
+      'width=600,height=700,left=' + (screen.width - 600) / 2 + ',top=' + (screen.height - 700) / 2);
     if (!popup) {
-      setLoginStatus(L.loginError || 'Sign-in failed. Close the popup and try again.', 'error');
-      throw new Error('popup blocked');
-    }
-
-    setLoginBusy(true);
-    setLoginStatus(L.loginWorking || 'Waiting for sign-in…');
-
-    function failOAuth(err) {
-      console.warn('oauth failed', err);
-      try { popup.close(); } catch (e) {}
-      setLoginBusy(false);
-      setLoginStatus(L.loginError || 'Sign-in failed. Close the popup and try again.', 'error');
-      dispatchEvent(new CustomEvent('htlb:auth', { detail: { ok: false, error: String(err && err.message || err) } }));
-    }
-    function runOAuth() {
-      var PBCtor = window.PocketBase;
-      if (!PBCtor) {
-        failOAuth(new Error('PocketBase SDK missing'));
-        return;
-      }
-      var pb = new PBCtor(PB);
-      pb.collection('users')
-        .authWithOAuth2({ provider: provider, urlCallback: function (url) { popup.location = url; } })
-        .then(function (auth) {
-          setAuthToken(auth.token);
-          if (auth.record) setAuthUser(auth.record);
-          return mergeGuest();
-        })
-        .then(function () {
-          return refreshAuthUser();
-        })
-        .then(function () {
-          try { popup.close(); } catch (e) {}
-          setLoginBusy(false);
-          setLoginStatus('');
-          dispatchEvent(new CustomEvent('htlb:auth', { detail: { ok: true } }));
-          renderAccountMenu();
-        })
-        .catch(failOAuth);
-    }
-    if (window.PocketBase) {
-      runOAuth();
+      loginState(null, t.blocked);
       return;
     }
-    var s = document.createElement('script');
-    s.src = siteBase() + 'assets/pocketbase.umd.js';
-    s.onload = runOAuth;
-    s.onerror = function () { failOAuth(new Error('failed to load PocketBase SDK')); };
-    document.head.appendChild(s);
+
+    var pb;
+    var cancelled = false;
+    var button = document.getElementById('login-' + provider);
+    function cancel() {
+      cancelled = true;
+      if (pb) pb.cancelRequest('sign-in');
+      popup.close();
+      loginState(null);
+      button.focus({ preventScroll: true });
+    }
+    loginState(provider, t.working, cancel);
+    try {
+      var PocketBase = await loadPocketBase();
+      if (cancelled) return;
+      pb = new PocketBase(PB);
+      var auth = await pb.collection('users').authWithOAuth2({
+        provider: provider,
+        requestKey: 'sign-in',
+        urlCallback: function (url) { if (!cancelled) popup.location = url; },
+      });
+      if (cancelled) return;
+      popup.close();
+      loginState(provider, t.working);
+      setAuthToken(auth.token);
+      if (auth.record) setAuthUser(auth.record);
+      await mergeGuest().catch(function (err) { console.warn('merge after sign-in', err); });
+      await refreshAuthUser();
+      if (!authToken()) throw new Error('session unavailable');
+      dispatchEvent(new CustomEvent('htlb:auth', { detail: { ok: true } }));
+      renderAccountMenu();
+    } catch (err) {
+      if (cancelled) return;
+      popup.close();
+      loginState(null, t.error);
+      button.focus({ preventScroll: true });
+      dispatchEvent(new CustomEvent('htlb:auth', { detail: { ok: false, error: String(err) } }));
+    }
   }
 
   function logout() {
     setAuthToken('');
-    setAuthUser(null);
+    renderAccountMenu();
 
     refreshGuest()
       .catch(function (e) {
         console.warn('guest refresh after logout', e);
       })
       .finally(function () {
-        renderAccountMenu();
         hydrateUseful().catch(function () {});
       });
   }
@@ -537,16 +530,12 @@
     return {
       aria: t.accountAria || 'Account',
       signIn: t.accountSignIn || 'Sign in',
-      google: t.accountGoogle || 'Continue with Google',
-      github: t.accountGithub || 'Continue with GitHub',
       logout: t.accountLogout || 'Log out',
       signedIn: t.accountSignedIn || 'Signed in',
-      hint: t.accountHint || 'Sign in so that on any of your devices you can continue reading where you left off, and keep which recommendations you marked as useful.',
-      loginWorking: t.loginWorking || 'Waiting for sign-in…',
-      loginError: t.loginError || 'Sign-in failed. Close the popup and try again.',
+      hint: t.accountHint || 'Sign in to keep your ratings and find them on any device.',
       likeLabel: t.likeLabel || 'Like',
       dislikeLabel: t.dislikeLabel || 'Dislike',
-      myLikes: t.accountLikes || 'Liked',
+      ratings: t.accountRatings || 'My ratings',
       voteRateLimited: t.voteRateLimited || 'Too many votes — try again later.',
     };
   }
@@ -556,124 +545,107 @@
   }
 
   function usefulHref() {
-    return siteBase() + 'useful/';
+    return siteBase() + 'useful/?lang=' + document.documentElement.lang.split('-')[0];
   }
 
   function loginHref() {
     return siteBase() + 'login/?next=' + encodeURIComponent(location.href);
   }
 
-  function closeAccount() {
-    var acc = document.getElementById('account');
-    if (acc) acc.open = false;
-  }
-
-  function menuButton(text, onClick) {
+  function menuButton(text, icon, onClick) {
+    var paths = {
+      enter: 'M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5',
+      exit: 'M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5',
+      ratings: 'M7 10v11M14 10h5.8a2 2 0 0 1 2 2.5l-2.3 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2a2 2 0 0 0 2-1L12 2c2 0 3.6 1.8 3 4Z',
+    };
     var b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'menuitem');
-    b.textContent = text;
-    b.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      closeAccount();
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[icon] + '"/></svg>';
+    b.append(text);
+    b.addEventListener('click', function () {
+      var trigger = document.getElementById('account-btn');
+      trigger.click();
+      trigger.focus({ preventScroll: true });
       onClick();
     });
     return b;
   }
 
   function safeNextUrl() {
-    var p = new URLSearchParams(location.search);
-    var next = p.get('next') || '';
-    if (!next) return '';
+    var next = new URLSearchParams(location.search).get('next');
+    if (!next) return null;
     try {
-      var u = new URL(next, location.origin);
-      if (u.origin !== location.origin) return '';
-      return u.pathname + u.search + u.hash;
-    } catch (e) {
-      return '';
+      var url = new URL(next, location.origin);
+      if (url.origin === location.origin && url.protocol === location.protocol &&
+          url.pathname !== location.pathname) return url;
+    } catch (e) {}
+    return null;
+  }
+
+  function accountLanguage(strings, next) {
+    var saved;
+    try { saved = localStorage.getItem('htlb-lang'); } catch (e) {}
+    var candidates = [
+      next && next.pathname.split('/')[1], next && next.searchParams.get('lang'),
+      new URLSearchParams(location.search).get('lang'), saved, navigator.language.slice(0, 2),
+    ];
+    var lang = candidates.map(function (l) { return (l || '').toLowerCase(); })
+      .find(function (l) { return Object.hasOwn(strings, l); }) || 'en';
+    window.__HTLB_LANG__ = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    var t = strings[lang];
+    document.title = t.title + ' · HowToLiveBetter';
+    document.querySelector('h1').textContent = t.title;
+    var back = document.querySelector('.login-back');
+    back.textContent = t.back;
+    back.href = next && next.pathname.split('/')[1] === lang ? next.href : siteBase() + lang + '/';
+    var privacy = document.getElementById('privacy-link');
+    privacy.textContent = t.privacyLink;
+    privacy.href = siteBase() + 'privacy/?lang=' + lang;
+    return t;
+  }
+
+  function initLoginPage(strings) {
+    var next = safeNextUrl();
+    var t = accountLanguage(strings, next);
+    function redirect() {
+      location.replace(next ? next.href : document.getElementById('login-back').href);
     }
-  }
-
-  function defaultBookUrl() {
-    var lang =
-      (typeof window !== 'undefined' && window.__HTLB_LANG__) ||
-      (function () {
-        try {
-          return localStorage.getItem('htlb-lang') || '';
-        } catch (e) {
-          return '';
-        }
-      })() ||
-      'en';
-    if (!/^(en|ru|zh|es|pt|ar|id)$/.test(lang)) lang = 'en';
-    return siteBase() + lang + '/';
-  }
-
-  function redirectAfterAuth() {
-    location.assign(safeNextUrl() || defaultBookUrl());
-  }
-
-  function initLoginPage() {
     if (authToken()) {
-      redirectAfterAuth();
+      redirect();
       return;
     }
-
-    ensureGuest().catch(function (e) {
-      console.warn('htlb login init', e);
+    document.getElementById('login-hint').textContent = t.hint;
+    document.getElementById('login-cancel').textContent = t.cancel;
+    ['google', 'github'].forEach(function (provider) {
+      document.getElementById('login-' + provider + '-label').textContent = t[provider];
+      document.getElementById('login-' + provider).onclick = function () { loginOAuth(provider, t); };
     });
-
-    var g = document.getElementById('login-google');
-    var gh = document.getElementById('login-github');
-    if (g) {
-      g.addEventListener('click', function () {
-        loginOAuth('google');
-      });
-    }
-    if (gh) {
-      gh.addEventListener('click', function () {
-        loginOAuth('github');
-      });
-    }
-
-    if (isLocalPreview()) {
-      ensureDevLoginButton();
-    }
-
+    ensureGuest().catch(function (e) { console.warn('htlb login init', e); });
+    if (isLocalPreview()) ensureDevLoginButton();
     addEventListener('htlb:auth', function (ev) {
-      if (ev && ev.detail && ev.detail.ok) redirectAfterAuth();
+      if (ev.detail.ok) redirect();
     });
   }
 
   function ensureDevLoginButton() {
-    var actions = document.querySelector('.login-actions') || document.querySelector('.account-menu');
-    if (!actions || document.getElementById('login-dev')) return;
-    api('/dev/status')
-      .then(function (st) {
-        if (!st || !st.enabled) return;
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.id = 'login-dev';
-        b.className = 'login-provider';
-        b.textContent = 'Dev sign-in';
-        b.addEventListener('click', function () {
-          setLoginBusy(true);
-          setLoginStatus('Dev sign-in…');
-          loginDev()
-            .then(function () {
-              setLoginBusy(false);
-              setLoginStatus('');
-            })
-            .catch(function (err) {
-              console.warn(err);
-              setLoginBusy(false);
-              setLoginStatus('Dev sign-in failed', 'error');
-            });
-        });
-        actions.appendChild(b);
-      })
-      .catch(function () {});
+    var actions = document.querySelector('.login-actions');
+    api('/dev/status').then(function (st) {
+      if (!st || !st.enabled) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'login-dev';
+      b.className = 'login-provider';
+      b.textContent = 'Dev sign-in';
+      b.disabled = !!actions.querySelector(':disabled');
+      b.onclick = function () {
+        loginState('dev', 'Dev sign-in…');
+        loginDev().catch(function () { loginState(null, 'Dev sign-in failed'); });
+      };
+      actions.appendChild(b);
+    }).catch(function () {});
   }
 
   function entryId(e) {
@@ -683,6 +655,12 @@
   function enhanceCards() {
     var cards = window.CARDS;
     if (!cards || !cards.length) return;
+    window.HTLBInteractive.enhanceNearby = enhanceNearby;
+    enhanceNearby(cards.filter(function (card) { return card.vis; }));
+  }
+
+  function enhanceNearby(cards) {
+    var ids = [];
     cards.forEach(function (card) {
       var e = card.e;
       var el = card.el;
@@ -751,13 +729,21 @@
       var src = el.querySelector('details.src') || el.querySelector('.src');
       if (src && src.parentNode) src.parentNode.insertBefore(bar, src.nextSibling);
       else el.appendChild(bar);
+      ids.push(id);
     });
+    if (ids.length) hydrateUseful(ids);
+  }
+
+  function updateAccountName(note) {
+    var name = authDisplayName(authUser());
+    note.textContent = name || labels().signedIn;
+    if (name) note.dataset.initial = name.split(/\s+/).slice(0, 2).map(function (word) {
+      return Array.from(word)[0];
+    }).join('');
+    else delete note.dataset.initial;
   }
 
   function renderAccountMenu() {
-    var old = document.getElementById('htlb-account');
-    if (old) old.remove();
-
     var acc = document.getElementById('account');
     var menu = document.getElementById('account-menu');
     var btn = document.getElementById('account-btn');
@@ -778,20 +764,14 @@
       var note = document.createElement('span');
       note.className = 'account-note';
       note.id = 'htlb-account-who';
-      note.textContent = authDisplayName(authUser()) || L.signedIn;
+      updateAccountName(note);
       menu.appendChild(note);
       menu.appendChild(
-        menuButton(L.myLikes, function () {
+        menuButton(L.ratings, 'ratings', function () {
           location.assign(usefulHref());
         })
       );
-      menu.appendChild(menuButton(L.logout, logout));
-      refreshAuthUser().then(function (rec) {
-        var el = document.getElementById('htlb-account-who');
-        if (!el) return;
-        var who = authDisplayName(rec || authUser());
-        if (who) el.textContent = who;
-      });
+      menu.appendChild(menuButton(L.logout, 'exit', logout));
       return;
     }
 
@@ -802,7 +782,7 @@
       menu.appendChild(hint);
     }
     menu.appendChild(
-      menuButton(L.signIn, function () {
+      menuButton(L.signIn, 'enter', function () {
         location.assign(loginHref());
       })
     );
@@ -810,9 +790,9 @@
       api('/dev/status')
         .then(function (st) {
           if (!st || !st.enabled) return;
-          if (!document.getElementById('account-menu')) return;
+          if (authToken() || !menu.isConnected) return;
           menu.appendChild(
-            menuButton('Dev sign-in', function () {
+            menuButton('Dev sign-in', 'enter', function () {
               loginDev().catch(function (err) {
                 console.warn('dev login', err);
               });
@@ -824,19 +804,16 @@
   }
 
   async function init() {
-    try {
-      await ensureGuest();
-    } catch (e) {
-      console.warn('htlb interactive init', e);
-    }
+    renderAccountMenu();
     if (authToken()) {
-      await refreshAuthUser().catch(function () {});
+      await refreshAuthUser();
+      if (authToken()) updateAccountName(document.getElementById('htlb-account-who'));
+      else if (document.getElementById('htlb-account-who')) renderAccountMenu();
+    }
+    if (!authToken()) {
+      await ensureGuest().catch(function (e) { console.warn('htlb interactive init', e); });
     }
     enhanceCards();
-    renderAccountMenu();
-    hydrateUseful().catch(function (e) {
-      console.warn('htlb useful hydrate', e);
-    });
   }
 
   function padSec(sec) {
@@ -912,72 +889,97 @@
     return titles;
   }
 
-  async function initUsefulPage(opts) {
-    opts = opts || {};
-    var i18n = opts.i18n || {};
+  function initUsefulPage(strings, readmes) {
+    var t = accountLanguage(strings);
+    if (!authToken()) {
+      location.replace(loginHref());
+      return;
+    }
+    var lang = document.documentElement.lang;
     var status = document.getElementById('useful-status');
     var list = document.getElementById('useful-list');
     var empty = document.getElementById('useful-empty');
-    if (!list) return;
+    var retry = document.getElementById('useful-retry');
+    var filters = document.querySelector('.useful-filters');
+    var buttons = filters.querySelectorAll('button');
+    retry.textContent = t.retry;
+    retry.onclick = load;
 
-    if (!authToken()) {
-      location.assign(loginHref());
-      return;
+    function filter(vote) {
+      buttons.forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === vote));
+      });
+      var visible = 0;
+      for (var row of list.children) {
+        row.hidden = vote !== 'all' && row.dataset.vote !== vote;
+        if (!row.hidden) visible++;
+      }
+      list.hidden = !visible;
+      empty.textContent = list.children.length ? t.none : t.empty;
+      empty.hidden = !!visible;
     }
 
-    if (status) status.textContent = i18n.loading || 'Loading…';
-
-    try {
-      var data = await usefulApi('/useful/mine');
-      var items = (data && data.items) || [];
-      var lang =
-        (typeof window !== 'undefined' && window.__HTLB_LANG__) || 'en';
-
-      var ids = items.map(function (it) {
-        return it.entryId;
-      }).filter(Boolean);
-      var states = {};
-      try {
-        var fetched = await fetchTallies(ids);
-        fetched.forEach(function (it) {
-          states[it.entryId] = it;
-        });
-      } catch (e) {  }
-      var titles = await resolveUsefulTitles(ids, lang, opts.readmes || {});
-
-      if (status) status.textContent = '';
-      list.innerHTML = '';
-      if (!ids.length) {
-        list.hidden = true;
-        if (empty) empty.hidden = false;
-        return;
-      }
-      if (empty) empty.hidden = true;
-      list.hidden = false;
-      ids.forEach(function (id) {
-        var li = document.createElement('li');
-        var a = document.createElement('a');
-        a.href = siteBase() + lang + '/#e-' + id;
-        a.textContent = titles[id] || id;
-        li.appendChild(a);
+    function render(items, titles) {
+      var counts = { all: items.length, like: 0, dislike: 0 };
+      var rows = document.createDocumentFragment();
+      items.forEach(function (item) {
+        var id = item.entryId;
+        var vote = item.vote;
+        counts[vote]++;
+        var row = document.createElement('li');
+        row.dataset.vote = vote;
         var mark = document.createElement('span');
         mark.className = 'useful-mark';
-        mark.textContent = states[id] && states[id].vote === 'dislike'
-          ? (i18n.dislikeMark || '👎') : (i18n.likeMark || '👍');
-        li.appendChild(mark);
-        list.appendChild(li);
+        mark.dataset.vote = vote;
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', t[vote]);
+        var link = document.createElement('a');
+        link.href = siteBase() + lang + '/#e-' + id;
+        link.textContent = titles[id] || id;
+        row.append(mark, link);
+        rows.appendChild(row);
       });
-    } catch (err) {
-      console.warn('useful page', err);
-      if (err && err.status === 401) {
-        setAuthToken('');
-        location.assign(loginHref());
-        return;
-      }
-      if (status) status.textContent = i18n.error || 'Could not load your list.';
-      list.hidden = true;
-      if (empty) empty.hidden = true;
+      list.replaceChildren(rows);
+      filters.hidden = !items.length;
+      buttons.forEach(function (button) {
+        var vote = button.dataset.filter;
+        button.textContent = t[vote];
+        var count = document.createElement('span');
+        count.id = 'count-' + vote;
+        count.textContent = counts[vote];
+        button.setAttribute('aria-label', t[vote]);
+        button.setAttribute('aria-describedby', count.id);
+        button.appendChild(count);
+        button.onclick = function () { filter(vote); };
+      });
+      filter('all');
     }
+
+    async function load() {
+      retry.hidden = true;
+      list.hidden = false;
+      list.setAttribute('aria-busy', 'true');
+      status.textContent = t.loading;
+      try {
+        var data = await usefulApi('/useful/mine');
+        var ids = data.items.map(function (item) { return item.entryId; });
+        var titles = await resolveUsefulTitles(ids, lang, readmes);
+        render(data.items, titles);
+        status.textContent = '';
+      } catch (err) {
+        if (err.status === 401) {
+          setAuthToken('');
+          location.replace(loginHref());
+          return;
+        }
+        list.hidden = true;
+        status.textContent = t.error;
+        retry.hidden = false;
+      } finally {
+        list.setAttribute('aria-busy', 'false');
+      }
+    }
+    load();
   }
 
   window.HTLBInteractive = {
