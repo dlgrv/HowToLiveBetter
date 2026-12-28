@@ -1,8 +1,12 @@
 <div align="center">
 
+<img src="site/assets/og/id.png" alt="HowToLiveBetter: Panduan Hidup yang Sepadan" width="820">
+
 # Panduan Hidup yang Sepadan
 
-**752 saran dalam 34 bab.** Edisi ini memuat 491 butir tingkat A, 210 tingkat B, dan 51 tingkat C, dengan 2311 tautan pada kolom Sumber dan Catatan. Buku ini membahas kesehatan, keadaan darurat, uang, waktu, kerja, keluarga, dan keputusan besar. Tiap saran menjelaskan biaya, manfaat, kekuatan bukti, dan sumbernya.
+**786 saran dalam 35 bab.** Setiap saran menjelaskan biaya, manfaat, kekuatan bukti, dan sumbernya. Edisi ini memuat 493 saran tingkat A, 238 tingkat B, dan 55 tingkat C, dengan 2726 tautan pada kolom Sumber dan Catatan. Naskah asli berbahasa Mandarin memuat 2715 tautan pada kedua kolom tersebut. Beberapa saran disesuaikan dengan kondisi Indonesia, termasuk program bantuan di Bab 7.
+
+Edisi ini merupakan terjemahan dan adaptasi tidak resmi dari [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter) karya Liu Yuhang (刘宇航). Lisensi naskah asli: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Kamu tidak harus melakukan semuanya. Pilih satu atau dua hal yang paling berguna untuk keadaanmu, lalu kembali lagi saat membutuhkan.
 
@@ -23,6 +27,8 @@ Kamu tidak harus melakukan semuanya. Pilih satu atau dua hal yang paling berguna
 | 🇸🇦 العربية | [اقرأ على الموقع](https://book.dlgrv.com/ar/) | [README.ar.md](README.ar.md) | [تنزيل PDF](https://github.com/dlgrv/HowToLiveBetter/releases/download/ebooks-latest/HowToLiveBetter-ar.pdf) | [تنزيل EPUB](https://github.com/dlgrv/HowToLiveBetter/releases/download/ebooks-latest/HowToLiveBetter-ar.epub) |
 
 Punya ide untuk proyek ini (aplikasi, checklist, fitur situs, …)? [Sampaikan di issue #127](https://github.com/dlgrv/HowToLiveBetter/issues/127) — satu ide per komentar; upvote dengan 👍
+
+## Pengantar
 
 > Edisi ini berdasarkan [versi Inggris dlgrv](README.md), dengan penyesuaian Indonesia yang diperiksa pada **30 September 2026**. [Bab 7](book/id/07-Saat-Tidak-Punya-Uang.md) memakai jalur bantuan Indonesia. Butir berlabel **Ada konteks luar negeri** tetap menjadi bahan perbandingan; gunakan [panduan Indonesia per bab](docs/research/id/Panduan-Untuk-Indonesia.md) untuk urusan setempat.
 
@@ -66,6 +72,7 @@ Punya ide untuk proyek ini (aplikasi, checklist, fitur situs, …)? [Sampaikan d
 | [32](book/id/32-Kuliah-Di-Luar-Negeri.md) | Kuliah di luar negeri: izin tinggal, kerja, asuransi, dan ijazah. |
 | [33](book/id/33-Hidup-Setelah-Disabilitas.md) | Hidup setelah mengalami disabilitas. |
 | [34](book/id/34-Obat-Rumahan-Dengan-Aman.md) | Memakai obat yang biasa ada di rumah dengan aman. |
+| [35](book/id/35-Bencana-Besar.md) | Bencana besar: seberapa jauh kita perlu bersiap? |
 
 ## Bacaan panjang
 

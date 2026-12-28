@@ -18,7 +18,7 @@ h1{margin-top:44px;font-size:{{h1_size}}px;line-height:1.22;letter-spacing:-.015
 }
 .stats b{color:#111111;font-weight:700}
 </style>
-<div class="in">
+<div class="in" lang="{{ language }}" dir="{{ direction }}">
     <div class="brand">{{ brand }}</div>
     <h1>
         {{ h1_line1 }}
@@ -28,7 +28,7 @@ h1{margin-top:44px;font-size:{{h1_size}}px;line-height:1.22;letter-spacing:-.015
     <p class="topics">{{ topics }}</p>
     <div class="stats">
         <span><b>{{ tips_n }}</b> {{ tips_label }}</span>
-        <span>{{ grade_a_label }} — <b>{{ grade_a_n }}</b>{{ grade_a_suffix }}</span>
+        <span><b>{{ grade_a_n }}</b> {{ grade_a_label }}</span>
         <span><b>{{ links_n }}</b> {{ links_label }}</span>
         <span>{{ filter_label }}</span>
     </div>

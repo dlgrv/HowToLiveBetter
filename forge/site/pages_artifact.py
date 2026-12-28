@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 from translate.lib.config import default_root
 from translate.lib.config import load_langs as load_langs_registry
 
+from forge.site.build_chapters import write_chapters
 from forge.site.build_llms_full import write_llms_full
 from forge.site.build_sitemap import write_sitemap
 from forge.site.build_updates import write_updates
@@ -61,6 +62,7 @@ def main() -> int:
     # not the source tree (they overwrite the placeholders copied from site/).
     langs = load_langs_registry(ROOT)
     lang_codes = [lang["code"] for lang in langs]
+    write_chapters(OUT, langs)
     write_sitemap(OUT, ROOT, lang_codes)
     generated_at = datetime.now(UTC).strftime("%Y-%m-%d")
     write_llms_full(OUT, langs, generated_at)

@@ -8,9 +8,11 @@ import (
 
 	"github.com/dlgrv/HowToLiveBetter/api/internal/authz"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/config"
+	"github.com/dlgrv/HowToLiveBetter/api/internal/devauth"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/guest"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/library"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/merge"
+	"github.com/dlgrv/HowToLiveBetter/api/internal/ratelimit"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/selfcheck"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/useful"
 	"github.com/pocketbase/pocketbase"
@@ -18,7 +20,6 @@ import (
 	"github.com/pocketbase/pocketbase/core"
 )
 
-// Bind wires custom routes and runtime auth settings onto the PocketBase app.
 func Bind(pb *pocketbase.PocketBase, cfg config.Config) {
 	pb.OnBootstrap().BindFunc(func(e *core.BootstrapEvent) error {
 		if err := e.Next(); err != nil {
@@ -54,11 +55,23 @@ func Bind(pb *pocketbase.PocketBase, cfg config.Config) {
 				"time":    time.Now().UTC().Format(time.RFC3339),
 			})
 		})
-		guest.Register(g, guest.Handlers{Svc: gSvc, Az: az})
-		useful.Register(g, useful.Handlers{Svc: uSvc, Az: az})
+		guest.Register(g, guest.Handlers{
+			Svc:           gSvc,
+			Az:            az,
+			Challenges:    guest.NewChallengeStore(guest.PowChallengeTTL),
+			MintLimiter:   ratelimit.New(guest.MintPerIPPerHour, time.Hour),
+			ChalLimiter:   ratelimit.New(guest.ChallengePerIPPerMin, time.Minute),
+			ClaimsLimiter: ratelimit.New(guest.ClaimsPerOwnerPerHour, time.Hour),
+		})
+		useful.Register(g, useful.Handlers{
+			Svc:         uSvc,
+			Az:          az,
+			VoteLimiter: ratelimit.New(useful.VotesPerOwnerPerMin, time.Minute),
+		})
 		library.Register(g, library.Handlers{Svc: lSvc, Az: az})
 		selfcheck.Register(g, selfcheck.Handlers{Svc: selfcheck.Service{App: e.App}, Az: az})
 		merge.Register(g, merge.Handlers{Svc: mSvc, Az: az})
+		devauth.Register(g, cfg)
 		return e.Next()
 	})
 }
@@ -97,8 +110,6 @@ func applyOAuth(app core.App, cfg config.Config) error {
 	return app.Save(users)
 }
 
-// lockUsersExceptOAuthCreate keeps users CRUD locked except Create, which must
-// allow OAuth signup (nil CreateRule = superuser-only → new OAuth users fail).
 func lockUsersExceptOAuthCreate(c *core.Collection) {
 	c.ListRule = nil
 	c.ViewRule = nil

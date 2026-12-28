@@ -2,6 +2,7 @@ package merge
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/dlgrv/HowToLiveBetter/api/internal/authz"
 	"github.com/pocketbase/dbx"
@@ -37,7 +38,13 @@ func (h Handlers) merge(e *core.RequestEvent) error {
 	}
 	res, err := h.Svc.MergeGuestIntoUser(guest.Id, e.Auth.Id)
 	if err != nil {
-		return e.BadRequestError(err.Error(), nil)
+		if strings.Contains(err.Error(), "already merged or revoked") {
+			return router.NewApiError(http.StatusConflict, "guest session is already merged or revoked", nil)
+		}
+		if strings.Contains(err.Error(), "guest not found") {
+			return e.BadRequestError("guest not found", nil)
+		}
+		return e.InternalServerError("merge failed", err)
 	}
 	return e.JSON(http.StatusOK, res)
 }

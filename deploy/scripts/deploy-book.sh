@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Rsync local .publish/ to a release dir; flip current symlink (nginx root);
-# ping IndexNow with the changed URLs.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -9,8 +7,10 @@ DEPLOY_USER="${DEPLOY_USER:-deploy}"
 DEPLOY_HOST="${DEPLOY_HOST:-dlgrv}"
 REMOTE_ROOT="${REMOTE_ROOT:-/var/www/book.dlgrv.com}"
 RELEASES="${REMOTE_RELEASES:-$REMOTE_ROOT/releases}"
-SITE_HOST="book.dlgrv.com"
+INDEXNOW="$REPO_ROOT/deploy/scripts/indexnow.py"
 INDEXNOW_KEY_FILE="$(find "$REPO_ROOT/deploy/indexnow" -maxdepth 1 -name '*.txt' -type f -print -quit 2>/dev/null || true)"
+
+REMOTE=(ssh "$DEPLOY_USER@$DEPLOY_HOST")
 
 if [[ ! -d "$SOURCE" ]]; then
   echo "Missing artifact dir: $SOURCE (run: make pages-artifact)" >&2
@@ -21,44 +21,30 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 REMOTE_RELEASE="$RELEASES/$STAMP"
 
 echo "==> rsync $SOURCE/ → $DEPLOY_USER@$DEPLOY_HOST:$REMOTE_RELEASE/"
-ssh "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$RELEASES'"
-CHANGED_LIST="$(mktemp)"
-rsync -az --delete --human-readable --out-format="%n" "$SOURCE/" \
-  "$DEPLOY_USER@$DEPLOY_HOST:$REMOTE_RELEASE/" | grep -v '/$' > "$CHANGED_LIST" || true
+"${REMOTE[@]}" "mkdir -p '$RELEASES'"
+rsync -az --delete "$SOURCE/" "$DEPLOY_USER@$DEPLOY_HOST:$REMOTE_RELEASE/"
+
+PAYLOAD=""
+if [[ -n "$INDEXNOW_KEY_FILE" ]]; then
+  KEY="$(basename "$INDEXNOW_KEY_FILE" .txt)"
+  if ! PREVIOUS="$("${REMOTE[@]}" "python3 - '$REMOTE_ROOT/current'" < "$INDEXNOW")" ||
+      ! PAYLOAD="$(python3 "$INDEXNOW" "$SOURCE" "$KEY" <<< "$PREVIOUS")"; then
+    PAYLOAD=""
+    echo "indexnow: comparison failed (non-fatal)" >&2
+  fi
+fi
 
 echo "==> activate release (symlink current)"
-ssh "$DEPLOY_USER@$DEPLOY_HOST" "ln -sfn '$REMOTE_RELEASE' '$REMOTE_ROOT/current'"
+"${REMOTE[@]}" "ln -sfn '$REMOTE_RELEASE' '$REMOTE_ROOT/current'"
+"${REMOTE[@]}" "ls -1dt '$RELEASES'/* 2>/dev/null | tail -n +6 | xargs -r rm -rf" || true
 
-# Keep last 5 releases
-ssh "$DEPLOY_USER@$DEPLOY_HOST" "ls -1dt '$RELEASES'/* 2>/dev/null | tail -n +6 | xargs -r rm -rf" || true
-
-# IndexNow: notify participating search engines (Yandex, Bing, …) about
-# changed content URLs. Key file is committed at deploy/indexnow/<key>.txt
-# and already shipped to the docroot inside the artifact.
-if [[ -n "$INDEXNOW_KEY_FILE" && -s "$CHANGED_LIST" ]]; then
-  KEY="$(basename "$INDEXNOW_KEY_FILE" .txt)"
-  mapfile -t URLS < <(
-    grep -E '\.(md|html|txt|xml)$' "$CHANGED_LIST" \
-      | grep -vE '^(assets/|login/|privacy/|useful/)' \
-      | sed "s|^|https://$SITE_HOST/|"
-  )
-  # Always include the hub so search engines refresh the sitemap entry point.
-  URLS+=("https://$SITE_HOST/")
-  if [[ ${#URLS[@]} -gt 0 ]]; then
-    PAYLOAD="$(jq -nc --arg host "$SITE_HOST" --arg key "$KEY" \
-      --arg keyloc "https://$SITE_HOST/$KEY.txt" \
-      --args '{host:$host, key:$key, keyLocation:$keyloc, urlList:$ARGS.positional}' \
-      "${URLS[@]}")"
-    echo "==> indexnow: pinging ${#URLS[@]} urls"
-    if ! curl -sS -f -X POST "https://api.indexnow.org/indexnow" \
-        -H 'Content-Type: application/json; charset=utf-8' \
-        -d "$PAYLOAD" >/dev/null; then
-      echo "indexnow: ping failed (non-fatal)" >&2
-    fi
+if [[ -n "$PAYLOAD" ]]; then
+  echo "==> indexnow: pinging changed URLs"
+  if ! curl -sS -f --max-time 30 -X POST "https://api.indexnow.org/indexnow" \
+      -H 'Content-Type: application/json; charset=utf-8' \
+      -d "$PAYLOAD" >/dev/null; then
+    echo "indexnow: ping failed (non-fatal)" >&2
   fi
-else
-  echo "indexnow: skipped (no key file or no changed files)"
 fi
-rm -f "$CHANGED_LIST"
 
 echo "deploy-book ok: $STAMP"

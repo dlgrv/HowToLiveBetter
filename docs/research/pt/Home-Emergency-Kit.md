@@ -26,6 +26,8 @@ A Lista nacional básica de recomendações de suprimentos de emergência domés
 
 Fonte: Ministério de Gestão de Emergências (2020). Lista nacional básica de recomendações de suprimentos de emergência domésticos. <https://www.mem.gov.cn/kp/shaq/202011/t20201129_372149.shtml>
 
+A lista oficial chinesa prevê água e alimentos para 3 dias por pessoa. O que se guarda a mais costuma vencer e acabar no lixo. Veja a seção 5, item 24 (não fazer estoque só porque há uma promoção). Sobre lanternas caras, mochilas táticas e outros itens para o fim do mundo, veja a seção 6, item 36 (gastar uma fortuna em equipamentos de sobrevivência).
+
 As versões locais são mais detalhadas. A lista de Pequim para domicílios residentes tem versão básica e ampliada. A básica cobre «3 categorias: itens de emergência, ferramentas e medicamentos»; inclui lanterna de manivela com rádio, apito, toalhas ou lenços, máscara respiratória, tesoura multifunção, corda de fuga, extintor ou manta ignífuga, além de anti-infecciosos e resfriado, material médico e bastões com povidona iodada. A ampliada cobre «5 categorias: alimentos, itens pessoais, ferramentas de fuga e autossalvamento, medicamentos e documentos importantes». A autoridade também recomenda comprar de empresas legais e com boa reputação, guardar primeiro os itens da versão básica e revisar prazos de validade.
 
 Fonte: Escritório de Gestão de Emergências de Pequim (2020). Pequim revisa e publica lista de suprimentos de emergência para domicílios. <https://yjglj.beijing.gov.cn/art/2020/12/23/art_6058_664632.html>

@@ -54,7 +54,7 @@ test('buildAnki(en): real deck stats and signature', async () => {
   const stats = await buildAnki('en', out);
   const buf = readFileSync(out);
   assert.ok(stats.notes >= 700, `notes ${stats.notes}`);
-  assert.equal(stats.chapters, 34);
+  assert.equal(stats.chapters, 35);
   assert.equal(buf[0], 0x50);
   assert.ok(stats.bytes > 500_000, `size ${stats.bytes}`);
 });

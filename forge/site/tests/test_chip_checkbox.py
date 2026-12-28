@@ -43,11 +43,12 @@ def _has_disclosure_markers(css: str) -> bool:
 
 def _has_useful_bookmark(css: str) -> bool:
     return (
-        ".htlb-useful::before" in css
+        ".htlb-vote::before" in css
         and "mask-image" in css
-        and "m19 21-7-4-7 4V5" in css  # bookmark path
-        and bool(re.search(r'\.htlb-useful\[aria-pressed="true"\]::before', css))
-        and "fill='black' stroke='black'" in css  # pressed = filled bookmark
+        and "M7 10v12" in css  # thumb path
+        and bool(re.search(r'\.htlb-vote\[aria-pressed="true"\]::before', css))
+        and "fill='black' stroke='black'" in css  # pressed = filled thumb
+        and ".htlb-vote-dislike" in css  # dislike = rotated thumb
     )
 
 

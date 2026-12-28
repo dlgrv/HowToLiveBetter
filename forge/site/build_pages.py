@@ -23,6 +23,7 @@ import os
 import re
 import shutil
 import sys
+from pathlib import Path
 
 from translate.lib.config import default_root
 from translate.lib.config import load_langs as load_langs_registry
@@ -198,19 +199,72 @@ def i18n_about(block: str):
     return re.findall(r"'([^']*)'", m.group(1))
 
 
-def count_entries(content_root: str) -> int:
-    d = os.path.join(ROOT, content_root)
-    if not os.path.isdir(d):
-        sys.exit(f"contentRoot missing: {content_root}")
-    n = 0
-    for f in os.listdir(d):
-        path = os.path.join(d, f)
-        if not (f.endswith(".md") and os.path.isfile(path)):
-            continue
-        with open(path, encoding="utf-8") as fh:
-            t = fh.read()
-        n += len(re.findall(r"^### \d+\. ", t, re.MULTILINE))
-    return n
+def chapter_sources(root, lang):
+    sources = {}
+    for path in sorted((Path(root) / lang["contentRoot"]).glob("[0-9][0-9]-*.md")):
+        number = path.name[:2]
+        if number in sources:
+            raise ValueError(f"Duplicate chapter {number}: {path}")
+        sources[number] = path
+    return sources
+
+
+def chapter_title(source):
+    match = re.search(r"^# (.+)$", source, re.MULTILINE)
+    if not match:
+        raise ValueError("Missing chapter heading")
+    return match[1].strip()
+
+
+def alternates(routes, default):
+    return "\n".join(
+        f'<link rel="alternate" hreflang="{code}" href="{HOST}{route}">'
+        for code, route in {**routes, "x-default": default}.items()
+    )
+
+
+def language_links(langs, routes, current):
+    links = []
+    for lang in langs:
+        code = lang["code"]
+        if code in routes:
+            active = ' aria-current="page"' if code == current else ""
+            links.append(
+                f'<a lang="{lang["htmlLang"]}" hreflang="{code}" href="{routes[code]}"{active}>{esc_attr(lang["menuLabel"])}</a>'
+            )
+    return '<div class="editions" dir="ltr">' + " ".join(links) + "</div>"
+
+
+def hub_content(page, langs, lang, router=False):
+    code = lang["code"]
+    block = i18n_block(page, code)
+    routes = {entry["code"]: f"/{entry['code']}/" for entry in langs}
+    links = []
+    for number, path in chapter_sources(ROOT, lang).items():
+        title = chapter_title(path.read_text(encoding="utf-8"))
+        links.append(f'<li><a href="/{code}/chapters/{number}/">{esc_attr(title)}</a></li>')
+    chapters = "\n".join(links)
+    label = esc_attr(i18n_str(block, "sections"))
+    index = f"""<div id="chapter-index">
+<details open>
+<summary>{label} ({len(links)})</summary>
+{language_links(langs, routes, None if router else code)}
+<ul>
+{chapters}
+</ul>
+</details>
+</div>"""
+    intro = "\n      ".join(
+        f"<{tag}>{esc_attr(i18n_str(block, key))}</{tag}>"
+        for tag, key in [("h1", "title"), ("p", "docHead"), ("p", "docHead2")]
+    )
+    return re.sub(
+        r'<h1>.*?<div id="chapter-index">.*?</div>\s*(?=<script>)',
+        lambda _: intro + "\n      " + index + "\n      ",
+        page,
+        count=1,
+        flags=re.DOTALL,
+    )
 
 
 def by_code(langs):
@@ -222,11 +276,13 @@ def apply_lang_head(html: str, src_for_i18n: str, lang_meta: dict, path_suffix: 
     block = i18n_block(src_for_i18n, lang)
     title = i18n_str(block, "title")
     meta_desc = i18n_str(block, "metaDesc")
+    if not path_suffix:
+        title = f"HowToLiveBetter · {i18n_str(block, 'ddTitle')}"
+        meta_desc = "Choose a language to read the full guide to health, safety, money and personal freedom. Browse the chapters or search by cost, benefit and evidence."
     keywords = i18n_str(block, "keywords")
     author = i18n_str(block, "author")
     html_lang = lang_meta["htmlLang"] or i18n_str(block, "htmlLang")
     about = i18n_about(block)
-    pages = count_entries(lang_meta["contentRoot"])
     page_url = f"{HOST}/{path_suffix}"
     locale = lang_meta["ogLocale"]
     in_lang = lang_meta["inLanguage"]
@@ -291,7 +347,6 @@ def apply_lang_head(html: str, src_for_i18n: str, lang_meta: dict, path_suffix: 
                     "query-input": "required name=search_term_string",
                 },
                 "isBasedOn": ORIGIN_PAGES,
-                "sameAs": [ORIGIN_PAGES, ORIGIN_REPO],
             },
             {
                 "@type": "Book",
@@ -300,13 +355,10 @@ def apply_lang_head(html: str, src_for_i18n: str, lang_meta: dict, path_suffix: 
                 "url": page_url,
                 "inLanguage": in_lang,
                 "bookFormat": "https://schema.org/EBook",
-                "numberOfPages": pages,
-                "license": "https://unlicense.org/",
                 "abstract": meta_desc,
                 "about": about,
                 "isAccessibleForFree": True,
                 "isBasedOn": ORIGIN_PAGES,
-                "sameAs": [ORIGIN_PAGES, ORIGIN_REPO],
             },
         ],
     }
@@ -384,10 +436,18 @@ def main() -> int:
         i18n_block(src, code)
 
     src = inject_root(src, langs, primary)
+    routes = {code: f"/{code}/" for code in codes}
+    src = re.sub(
+        r'^<link rel="alternate" hreflang="[^"\n]+" href="[^"\n]+">\n', "", src, flags=re.MULTILINE
+    )
+    src = CANON_RE.sub(lambda m: m[0] + "\n" + alternates(routes, "/"), src, count=1)
+    src = apply_lang_head(src, src, meta[primary], "")
+    src = hub_content(src, langs, meta[primary], router=True)
     write(INDEX_PATH, src)
 
     for lang in codes:
         page = build_locale_page(src, bootstrap_tpl, v2css, meta[lang])
+        page = hub_content(page, langs, meta[lang])
         write(os.path.join(SITE, lang, "index.html"), page)
 
     return 0

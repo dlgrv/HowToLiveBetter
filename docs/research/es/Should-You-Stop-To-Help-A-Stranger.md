@@ -41,7 +41,7 @@ Esta es la versión en formato largo del punto 2 de la sección 13. Según el ba
 ## Si decide detenerse, la manera de hacerlo con menos complicaciones
 
 1. **No lo mueva con sus manos.** Esta es la única acción sin segunda respuesta, y el motivo es médico, no jurídico — levantar a la fuerza a una persona puede agravar una hemorragia cerebral o una lesión de columna. En el terreno jurídico, el daño causado en el curso del socorro queda exonerado por el Código Civil, art. 184 (la exención de socorro de emergencia voluntario).
-2. Grite a distancia y compruebe si respira; si no respira, inicie las compresiones torácicas (sección 13, punto 1); si respira, llame al 120 desde donde está e informe de la ubicación.
+2. Llame a la persona en voz alta desde cierta distancia y compruebe si respira con normalidad. Si no responde y no respira con normalidad, pida a alguien que llame a emergencias (120 en China) y traiga un desfibrilador externo automático (DEA). Empiece de inmediato a comprimir el pecho con fuerza. Si está solo, llame usted mismo con el altavoz activado mientras hace las compresiones. Véase la sección 13, punto 1. Si la persona respira con normalidad, quédese donde está, llame a emergencias (120 en China) e indique su ubicación exacta.
 3. Incorpore a otro transeúnte y ponga a grabar el móvil. El testimonio y la prueba física valen más que discutir después.
 4. No lo suba usted solo a un coche, y no adelante dinero para llevarlo al hospital. Ese es el tramo de todo el camino más costoso y de menor retribución.
 5. Si usted resultó herido socorriéndolo o gastó su propio dinero, cómo recuperar el dinero se trata en la sección 13, punto 40.

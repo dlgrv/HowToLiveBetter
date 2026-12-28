@@ -1,7 +1,4 @@
-/**
- * Contract tests for interactive.js — no DOM/browser required.
- * Catches the window.CARDS / host-gate wiring bugs that string-guards also cover.
- */
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -35,14 +32,28 @@ test('off-host stub hides account and rejects api', () => {
   assert.match(JS, /interactive disabled/);
 });
 
-test('useful toggle posts via usefulApi (Bearer, not guest sync)', () => {
+test('vote posts via usefulApi with guest sync fallback', () => {
   assert.match(JS, /usefulApi\('\/useful',\s*\{/);
   assert.match(JS, /function usefulHeaders\(\)/);
+  assert.match(JS, /body:\s*\{\s*entryId:\s*entryId,\s*vote:\s*vote,?\s*\}/);
+
+  assert.match(JS, /if \(!a && s\) h\['X-HTLB-Sync'\] = s;/);
 });
 
-test('Useful button is placed after Sources, not under title', () => {
+test('guest votes mint a session with PoW on first click', () => {
+  assert.match(JS, /function solvePow\(/);
+  assert.match(JS, /ensureGuest\(\)/);
+  assert.match(JS, /guest\/challenge/);
+
+  assert.equal(/if \(!authToken\(\)\) \{\s*showRateLimitToast/.test(JS), false);
+  assert.equal(/if \(!authToken\(\)\) \{\s*return/.test(JS), false);
+});
+
+test('like/dislike pill is placed after Sources, not under title', () => {
   assert.match(JS, /details\.src/);
-  assert.match(JS, /htlb-useful/);
+  assert.match(JS, /htlb-vote/);
+  assert.match(JS, /htlb-vote-dislike/);
+  assert.equal(/htlb-useful/.test(JS), false);
   assert.equal(/insertBefore\(bar,\s*title\.nextSibling\)/.test(JS), false);
 });
 
@@ -51,10 +62,10 @@ test('card UI has no Bookmark button yet', () => {
   assert.equal(/toggleBookmark/.test(JS), false);
 });
 
-test('guest Useful click shows auto-dismiss sign-in toast', () => {
-  assert.match(JS, /function showUsefulSignInToast\(/);
-  assert.match(JS, /showUsefulSignInToast\(\)/);
+test('rate-limit hint uses auto-dismiss toast', () => {
+  assert.match(JS, /function showRateLimitToast\(/);
   assert.match(JS, /htlb-signin-toast/);
-  assert.match(INDEX, /usefulNeedSignIn:'Sign in to mark this as useful\.'/);
+  assert.match(INDEX, /voteRateLimited:'Too many votes — try again later\.'/);
+  assert.equal(/usefulNeedSignIn/.test(INDEX), false);
+  assert.equal(/usefulNeedSignIn/.test(JS), false);
 });
-

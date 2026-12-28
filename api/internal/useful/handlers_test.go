@@ -7,6 +7,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
+
+	"github.com/dlgrv/HowToLiveBetter/api/internal/ratelimit"
 
 	"github.com/dlgrv/HowToLiveBetter/api/internal/authz"
 	"github.com/dlgrv/HowToLiveBetter/api/internal/testutil"
@@ -54,13 +57,63 @@ func asAPIError(err error, out **router.ApiError) bool {
 	return true
 }
 
-func TestPostGuestUnauthorized(t *testing.T) {
+func TestPostGuestVoteAllowed(t *testing.T) {
+	app := testutil.NewApp(t)
+	token, gOwner := testutil.MakeGuest(t, app)
+	h := usefulHandlers(app)
+	body, _ := json.Marshal(map[string]any{"entryId": "e1", "vote": useful.VoteLike})
+	e, rec := newUsefulEvent(app, http.MethodPost, "/useful", body)
+	e.Request.Header.Set(authz.HeaderSync, token)
+	if err := h.Post(e); err != nil {
+		t.Fatal(err)
+	}
+	var res useful.VoteResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+		t.Fatal(err)
+	}
+	if res.Vote != useful.VoteLike || res.Likes != 1 {
+		t.Fatalf("%+v", res)
+	}
+
+	e2, rec2 := newUsefulEvent(app, http.MethodGet, "/useful?entryIds=e1", nil)
+	e2.Request.Header.Set(authz.HeaderSync, token)
+	if err := h.Get(e2); err != nil {
+		t.Fatal(err)
+	}
+	var out struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal(rec2.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	if out.Items[0]["vote"] != useful.VoteLike {
+		t.Fatalf("guest GET must include own vote: %+v", out.Items[0])
+	}
+	_ = gOwner
+}
+
+func TestPostGuestRateLimited(t *testing.T) {
 	app := testutil.NewApp(t)
 	token, _ := testutil.MakeGuest(t, app)
 	h := usefulHandlers(app)
-	body, _ := json.Marshal(map[string]any{"entryId": "e1", "useful": true})
+	h.VoteLimiter = ratelimit.New(2, time.Minute)
+	var last int
+	for i := 0; i < 3; i++ {
+		body, _ := json.Marshal(map[string]any{"entryId": "e" + string(rune('a'+i)), "vote": useful.VoteLike})
+		e, _ := newUsefulEvent(app, http.MethodPost, "/useful", body)
+		e.Request.Header.Set(authz.HeaderSync, token)
+		last = apiStatus(h.Post(e))
+	}
+	if last != http.StatusTooManyRequests {
+		t.Fatalf("want 429 got %d", last)
+	}
+}
+
+func TestPostAnonymousUnauthorized(t *testing.T) {
+	app := testutil.NewApp(t)
+	h := usefulHandlers(app)
+	body, _ := json.Marshal(map[string]any{"entryId": "e1", "vote": useful.VoteLike})
 	e, _ := newUsefulEvent(app, http.MethodPost, "/useful", body)
-	e.Request.Header.Set(authz.HeaderSync, token)
 	err := h.Post(e)
 	if apiStatus(err) != http.StatusUnauthorized {
 		t.Fatalf("want 401 got %v (%v)", apiStatus(err), err)
@@ -71,7 +124,7 @@ func TestPostUserOK(t *testing.T) {
 	app := testutil.NewApp(t)
 	user := testutil.MakeUser(t, app, "voter@example.com")
 	h := usefulHandlers(app)
-	body, _ := json.Marshal(map[string]any{"entryId": "e1", "useful": true})
+	body, _ := json.Marshal(map[string]any{"entryId": "e1", "vote": useful.VoteLike})
 	e, rec := newUsefulEvent(app, http.MethodPost, "/useful", body)
 	e.Auth = user
 	err := h.Post(e)
@@ -85,16 +138,55 @@ func TestPostUserOK(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
 		t.Fatal(err)
 	}
-	if !res.Useful || res.Count != 1 {
+	if res.Vote != useful.VoteLike || res.Likes != 1 || res.Dislikes != 0 {
 		t.Fatalf("%+v", res)
 	}
 }
 
-func TestGetAnonymousCountOnly(t *testing.T) {
+func TestPostInvalidVoteRejected(t *testing.T) {
+	app := testutil.NewApp(t)
+	user := testutil.MakeUser(t, app, "badvote@example.com")
+	h := usefulHandlers(app)
+	body, _ := json.Marshal(map[string]any{"entryId": "e1", "vote": "meh"})
+	e, _ := newUsefulEvent(app, http.MethodPost, "/useful", body)
+	e.Auth = user
+	if apiStatus(h.Post(e)) != http.StatusBadRequest {
+		t.Fatalf("want 400 got %v", apiStatus(h.Post(e)))
+	}
+}
+
+func TestPostClearVote(t *testing.T) {
+	app := testutil.NewApp(t)
+	user := testutil.MakeUser(t, app, "clear@example.com")
+	owner := authz.Owner{Kind: authz.KindUser, ID: user.Id}
+	svc := useful.Service{App: app, Salt: "test-salt"}
+	if _, err := svc.Toggle(owner, "e1", useful.VoteLike); err != nil {
+		t.Fatal(err)
+	}
+
+	h := usefulHandlers(app)
+	body, _ := json.Marshal(map[string]any{"entryId": "e1", "vote": ""})
+	e, rec := newUsefulEvent(app, http.MethodPost, "/useful", body)
+	e.Auth = user
+	if err := h.Post(e); err != nil {
+		t.Fatal(err)
+	}
+	var res useful.VoteResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+		t.Fatal(err)
+	}
+	if res.Vote != "" || res.Likes != 0 || res.Dislikes != 0 {
+		t.Fatalf("clear must reset: %+v", res)
+	}
+}
+
+func TestGetAnonymousCountsOnly(t *testing.T) {
 	app := testutil.NewApp(t)
 	user := testutil.MakeUser(t, app, "anon-get@example.com")
 	svc := useful.Service{App: app, Salt: "test-salt"}
-	_, _ = svc.Toggle(authz.Owner{Kind: authz.KindUser, ID: user.Id}, "e1", true)
+	if _, err := svc.Toggle(authz.Owner{Kind: authz.KindUser, ID: user.Id}, "e1", useful.VoteLike); err != nil {
+		t.Fatal(err)
+	}
 
 	h := usefulHandlers(app)
 	e, rec := newUsefulEvent(app, http.MethodGet, "/useful?entryIds=e1", nil)
@@ -110,19 +202,21 @@ func TestGetAnonymousCountOnly(t *testing.T) {
 	if len(out.Items) != 1 {
 		t.Fatalf("%+v", out)
 	}
-	if out.Items[0]["count"] != float64(1) {
-		t.Fatalf("count %+v", out.Items[0])
+	if out.Items[0]["likes"] != float64(1) || out.Items[0]["dislikes"] != float64(0) {
+		t.Fatalf("tally %+v", out.Items[0])
 	}
-	if _, has := out.Items[0]["useful"]; has {
-		t.Fatalf("anonymous GET must omit useful: %+v", out.Items[0])
+	if _, has := out.Items[0]["vote"]; has {
+		t.Fatalf("anonymous GET must omit vote: %+v", out.Items[0])
 	}
 }
 
-func TestGetGuestOmitsUseful(t *testing.T) {
+func TestGetGuestIncludesVote(t *testing.T) {
 	app := testutil.NewApp(t)
 	token, gOwner := testutil.MakeGuest(t, app)
 	svc := useful.Service{App: app, Salt: "test-salt"}
-	_, _ = svc.Toggle(gOwner, "e1", true)
+	if _, err := svc.Toggle(gOwner, "e1", useful.VoteLike); err != nil {
+		t.Fatal(err)
+	}
 
 	h := usefulHandlers(app)
 	e, rec := newUsefulEvent(app, http.MethodGet, "/useful?entryIds=e1", nil)
@@ -136,32 +230,48 @@ func TestGetGuestOmitsUseful(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 		t.Fatal(err)
 	}
-	if _, has := out.Items[0]["useful"]; has {
-		t.Fatalf("guest GET must omit useful: %+v", out.Items[0])
+	if out.Items[0]["vote"] != useful.VoteLike {
+		t.Fatalf("guest GET must include own vote: %+v", out.Items[0])
 	}
 }
 
-func TestGetUserIncludesUseful(t *testing.T) {
+func TestGetUserIncludesVote(t *testing.T) {
 	app := testutil.NewApp(t)
 	user := testutil.MakeUser(t, app, "user-get@example.com")
 	svc := useful.Service{App: app, Salt: "test-salt"}
-	_, _ = svc.Toggle(authz.Owner{Kind: authz.KindUser, ID: user.Id}, "e1", true)
+	owner := authz.Owner{Kind: authz.KindUser, ID: user.Id}
+	if _, err := svc.Toggle(owner, "e1", useful.VoteLike); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Toggle(owner, "e2", useful.VoteDislike); err != nil {
+		t.Fatal(err)
+	}
 
 	h := usefulHandlers(app)
-	e, rec := newUsefulEvent(app, http.MethodGet, "/useful?entryIds=e1", nil)
+	e, rec := newUsefulEvent(app, http.MethodGet, "/useful?entryIds=e1,e2", nil)
 	e.Auth = user
 	if err := h.Get(e); err != nil {
 		t.Fatal(err)
 	}
 	var out struct {
-		Items []map[string]any `json:"items"`
+		Items []struct {
+			EntryID  string `json:"entryId"`
+			Vote     string `json:"vote"`
+			Likes    int    `json:"likes"`
+			Dislikes int    `json:"dislikes"`
+		} `json:"items"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 		t.Fatal(err)
 	}
-	u, ok := out.Items[0]["useful"].(bool)
-	if !ok || !u {
-		t.Fatalf("want useful=true got %+v", out.Items[0])
+	if len(out.Items) != 2 {
+		t.Fatalf("%+v", out.Items)
+	}
+	if out.Items[0].Vote != useful.VoteLike || out.Items[0].Likes != 1 || out.Items[0].Dislikes != 0 {
+		t.Fatalf("%+v", out.Items[0])
+	}
+	if out.Items[1].Vote != useful.VoteDislike || out.Items[1].Likes != 0 || out.Items[1].Dislikes != 1 {
+		t.Fatalf("%+v", out.Items[1])
 	}
 }
 
@@ -177,15 +287,16 @@ func TestMineGuestUnauthorized(t *testing.T) {
 	}
 }
 
-func TestMineUserListsUsefulOnly(t *testing.T) {
+func TestMineUserListsVotesSorted(t *testing.T) {
 	app := testutil.NewApp(t)
 	user := testutil.MakeUser(t, app, "mine@example.com")
 	owner := authz.Owner{Kind: authz.KindUser, ID: user.Id}
 	svc := useful.Service{App: app, Salt: "test-salt"}
-	_, _ = svc.Toggle(owner, "2-1", true)
-	_, _ = svc.Toggle(owner, "1-3", true)
-	_, _ = svc.Toggle(owner, "1-2", true)
-	_, _ = svc.Toggle(owner, "1-2", false)
+	_, _ = svc.Toggle(owner, "2-1", useful.VoteLike)
+	_, _ = svc.Toggle(owner, "1-3", useful.VoteLike)
+	_, _ = svc.Toggle(owner, "1-2", useful.VoteDislike)
+	_, _ = svc.Toggle(owner, "0-9", useful.VoteLike)
+	_, _ = svc.Toggle(owner, "0-9", "")
 
 	h := usefulHandlers(app)
 	e, rec := newUsefulEvent(app, http.MethodGet, "/useful/mine", nil)
@@ -196,15 +307,19 @@ func TestMineUserListsUsefulOnly(t *testing.T) {
 	var out struct {
 		Items []struct {
 			EntryID string `json:"entryId"`
+			Vote    string `json:"vote"`
 		} `json:"items"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 		t.Fatal(err)
 	}
-	if len(out.Items) != 2 {
-		t.Fatalf("want 2 got %+v", out.Items)
+	if len(out.Items) != 3 {
+		t.Fatalf("want 3 got %+v", out.Items)
 	}
-	if out.Items[0].EntryID != "1-3" || out.Items[1].EntryID != "2-1" {
-		t.Fatalf("want sorted [1-3, 2-1] got %+v", out.Items)
+	if out.Items[0].EntryID != "1-2" || out.Items[0].Vote != useful.VoteDislike {
+		t.Fatalf("%+v", out.Items[0])
+	}
+	if out.Items[1].EntryID != "1-3" || out.Items[2].EntryID != "2-1" {
+		t.Fatalf("want sorted [1-2, 1-3, 2-1] got %+v", out.Items)
 	}
 }

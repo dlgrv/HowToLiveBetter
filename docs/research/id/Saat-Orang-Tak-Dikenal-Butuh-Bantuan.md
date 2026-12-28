@@ -15,13 +15,13 @@ Ini adalah versi lengkap dari Bagian 13, butir 2. Berdasarkan tolok ukur penerim
 | | Pergi | Berhenti tetapi jangan menyentuh | Berhenti dan hadapi hingga tuntas |
 | --- | --- | --- | --- |
 | Legalitas | Legal. Orang biasa tidak memiliki kewajiban untuk menolong orang asing, dan hukum pidana tidak mengenal tindak pidana "mengetahui dan tidak menolong" | Legal | Legal |
-| Waktu | 0 | Beberapa menit; menelepon 119 (nomor darurat medis Tiongkok) akan meninggalkan nomor teleponmu | Minimal setengah hari, kemungkinan sampai menemani mereka ke rumah sakit |
+| Waktu | 0 | Beberapa menit; nomor teleponmu tercatat saat kamu menghubungi ambulans di Tiongkok melalui 120 | Minimal setengah hari, kemungkinan sampai menemani mereka ke rumah sakit |
 | Kemungkinan dilacak kemudian | Terendah | Kamu adalah orang yang meninggalkan nomor | Tertinggi |
 | Manfaat bagi orang lain | 0 | Ambulans tiba lebih cepat | Terbesar |
 
 ## Biaya yang dapat muncul setelah kamu berhenti, dari yang lebih ringan hingga yang lebih berat
 
-**1. Panggilan balik dan interogasi.** Menghubungi 120 atau 110 (nomor darurat kepolisian Tiongkok) akan meninggalkan nomormu. Kamu mungkin akan menerima panggilan balik untuk mengonfirmasi lokasi, dan kamu mungkin diinterogasi sekali setelahnya. Jika informan kasus pidana tidak bersedia mengungkapkan namanya, instansi yang menangani kasus harus merahasiakannya (Pasal 111 Hukum Acara Pidana — Criminal Procedure Law, Art. 111); 120 tidak memiliki ketentuan yang serupa.
+**1. Panggilan balik dan interogasi.** Di Tiongkok, nomor teleponmu tercatat saat kamu menghubungi ambulans (120) atau polisi (110). Kamu mungkin akan menerima panggilan balik untuk mengonfirmasi lokasi, dan kamu mungkin diinterogasi sekali setelahnya. Jika informan kasus pidana tidak bersedia mengungkapkan namanya, instansi yang menangani kasus harus merahasiakannya (Pasal 111 Hukum Acara Pidana — Criminal Procedure Law, Art. 111); 120 tidak memiliki ketentuan yang serupa.
 
 **2. Dilacak oleh keluarga.** Ketika rekaman pengawasan tidak menunjukkan jejak kendaraan yang menyebabkan kecelakaan, orang yang meninggalkan nomor telepon dan berada di tempat kejadian adalah orang yang paling mudah ditemukan oleh keluarga. Tekanan telepon dan kedatangan langsung ke rumahmu bisa sama-sama terjadi.
 
@@ -43,7 +43,7 @@ Ini adalah versi lengkap dari Bagian 13, butir 2. Berdasarkan tolok ukur penerim
 ## Jika kamu memutuskan untuk berhenti, cara paling mudah adalah
 
 1. **Jangan memindahkan mereka dengan tanganmu.** Ini adalah satu-satunya tindakan yang tidak boleh diubah, dan alasannya adalah medis, bukan hukum — memaksa seseorang berdiri dapat memperparah pendarahan otak atau cedera tulang belakang. Dari sisi hukum, bahaya yang ditimbulkan selama proses penyelamatan dibebaskan oleh 民法典第一百八十四条 (Kitab Undang-Undang Hukum Perdata, Ps. 184 — pengecualian pertolongan darurat sukarela).
-2. Berteriaklah dari jarak jauh dan periksa apakah mereka bernapas; jika tidak, mulailah kompresi dada (Bagian 13, butir 1); jika ya, hubungi 119 dari tempatmu berada dan laporkan lokasinya.
+2. Panggil orang itu dari jarak aman dan periksa apakah ia bernapas normal. Jika ia tidak merespons dan tidak bernapas normal, minta orang di sekitar untuk menghubungi ambulans (119 di Indonesia, 120 di Tiongkok) dan mengambil defibrilator eksternal otomatis (AED). Kamu sendiri harus segera menekan bagian tengah dadanya dengan kuat. Jika tidak ada orang lain, hubungi ambulans sendiri dan aktifkan pengeras suara ponsel. Lihat Bagian 13, butir 1. Jika ia bernapas normal, tetaplah di tempat, hubungi ambulans, dan beri tahu petugas lokasi tepatnya.
 3. Ajaklah pejalan kaki lain dan mulailah merekam dengan ponselmu. Keterangan saksi dan bukti fisik lebih ampuh daripada berdebat setelah kejadian.
 4. Jangan mengangkat mereka ke dalam mobil sendirian, dan jangan membayar sendiri untuk membawa mereka ke rumah sakit. Ini adalah bagian yang paling tinggi biayanya dan paling kecil hasilnya di sepanjang perjalanan.
 5. Jika kamu terluka saat menolong mereka atau mengeluarkan uang sendiri, cara mendapatkan uang tersebut kembali dibahas dalam Bagian 13, butir 40.

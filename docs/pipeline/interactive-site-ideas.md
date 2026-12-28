@@ -94,7 +94,7 @@ CORS: `https://book.dlgrv.com` (+ localhost только в dev).
 ## Связанные пути
 
 - `api/` — Go backend
-- `deploy/` — nginx, systemd
+- `deploy/` — systemd, deploy scripts
 - `site/`, `forge/site/build_pages.py` — UI / HOST
 - [deploy-book-api.md](deploy-book-api.md)
 

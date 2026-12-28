@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/dlgrv/HowToLiveBetter/api/internal/authz"
+	"github.com/dlgrv/HowToLiveBetter/api/internal/ratelimit"
 	"github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tools/router"
 )
@@ -12,6 +13,8 @@ import (
 type Handlers struct {
 	Svc Service
 	Az  authz.Resolver
+
+	VoteLimiter *ratelimit.Limiter
 }
 
 func Register(g *router.RouterGroup[*core.RequestEvent], h Handlers) {
@@ -28,15 +31,15 @@ func (h Handlers) Mine(e *core.RequestEvent) error {
 	if owner.Kind != authz.KindUser {
 		return e.UnauthorizedError("sign-in required", nil)
 	}
-	ids, err := h.Svc.ListMine(owner)
+	items, err := h.Svc.ListMine(owner)
 	if err != nil {
 		return e.InternalServerError("list failed", err)
 	}
-	items := make([]map[string]any, 0, len(ids))
-	for _, id := range ids {
-		items = append(items, map[string]any{"entryId": id})
+	out := make([]map[string]any, 0, len(items))
+	for _, it := range items {
+		out = append(out, map[string]any{"entryId": it.EntryID, "vote": it.Vote})
 	}
-	return e.JSON(http.StatusOK, map[string]any{"items": items})
+	return e.JSON(http.StatusOK, map[string]any{"items": out})
 }
 
 func (h Handlers) Get(e *core.RequestEvent) error {
@@ -48,19 +51,28 @@ func (h Handlers) Get(e *core.RequestEvent) error {
 	if len(parts) == 0 {
 		return e.BadRequestError("entryId or entryIds required", nil)
 	}
+	if len(parts) > 200 {
+		return e.BadRequestError("too many entryIds, max 200", nil)
+	}
 	owner, ok := h.Az.ResolveOptional(e)
-	userOK := ok && owner.Kind == authz.KindUser
-	counts, err := h.Svc.Counts(parts)
+
+	credOK := ok && (owner.Kind == authz.KindUser || owner.Kind == authz.KindGuest)
+	tallies, err := h.Svc.Tallies(parts)
 	if err != nil {
 		return e.InternalServerError("count failed", err)
 	}
 	items := make([]map[string]any, 0, len(parts))
 	for _, id := range parts {
-		item := map[string]any{"entryId": id, "count": counts[id]}
-		if userOK {
+		t := tallies[id]
+		item := map[string]any{
+			"entryId":  id,
+			"likes":    t.Likes,
+			"dislikes": t.Dislikes,
+		}
+		if credOK {
 			v, err := h.Svc.Get(owner, id)
 			if err == nil {
-				item["useful"] = v.Useful
+				item["vote"] = v.Vote
 			}
 		}
 		items = append(items, item)
@@ -73,17 +85,18 @@ func (h Handlers) Post(e *core.RequestEvent) error {
 	if err != nil {
 		return e.UnauthorizedError("credential required", nil)
 	}
-	if owner.Kind != authz.KindUser {
-		return e.UnauthorizedError("sign-in required", nil)
-	}
+
 	var body struct {
-		EntryID string `json:"entryId"`
-		Useful  *bool  `json:"useful"`
+		EntryID string  `json:"entryId"`
+		Vote    *string `json:"vote"`
 	}
-	if err := e.BindBody(&body); err != nil || body.EntryID == "" || body.Useful == nil {
-		return e.BadRequestError("entryId and useful required", nil)
+	if err := e.BindBody(&body); err != nil || body.EntryID == "" || body.Vote == nil || !ValidVote(*body.Vote) {
+		return e.BadRequestError("entryId and vote (like|dislike|\"\") required", nil)
 	}
-	res, err := h.Svc.Toggle(owner, body.EntryID, *body.Useful)
+	if h.VoteLimiter != nil && !h.VoteLimiter.Allow(string(owner.Kind)+":"+owner.ID) {
+		return router.NewTooManyRequestsError("too many votes, slow down", nil)
+	}
+	res, err := h.Svc.Toggle(owner, body.EntryID, *body.Vote)
 	if err != nil {
 		return e.InternalServerError("vote failed", err)
 	}

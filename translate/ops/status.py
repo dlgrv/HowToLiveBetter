@@ -44,7 +44,12 @@ def unit_progress(units_dir):
     units = list(glob.glob(os.path.join(units_dir, "[0-9][0-9].md")))
     if not units:
         return None
-    done = sum(1 for f in units if not CJK.search(open(f, encoding="utf-8").readline()))
+    done = 0
+    for path in units:
+        with open(path, encoding="utf-8") as stream:
+            title = next((line for line in stream if line.startswith(("# ", "### "))), None)
+        if title and not CJK.search(title):
+            done += 1
     return done, len(units)
 
 
@@ -53,8 +58,8 @@ def main():
     rows = []
     for n in nums:
         try:
-            cn_chapter_path(root, n)
-            cn = 1
+            with open(cn_chapter_path(root, n), encoding="utf-8") as stream:
+                cn = sum(line.startswith("### ") for line in stream)
         except FileNotFoundError:
             cn = 0
         row = {"n": n, "cn": cn}

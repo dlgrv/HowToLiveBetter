@@ -41,5 +41,5 @@ Esta é a versão longa do item 2 da seção 13. Pelo critério de beneficiário
 ## Se decidir parar, como complicar menos
 
 1. **Não mova com as mãos.** Única ação sem segunda resposta; motivo médico — levantar à força pode agravar hemorragia cerebral ou coluna. No jurídico, dano no socorro voluntário é isento (Código Civil, art. 184).
-2. Grite à distância e veja se respira; se não, compressões torácicas (seção 13, item 1); se respira, ligue 120 e informe o local.
+2. Chame a pessoa em voz alta a certa distância e veja se ela respira normalmente. Se não responder e não respirar normalmente, peça a alguém que ligue para o serviço de emergência (120 na China) e busque um desfibrilador externo automático (DEA). Comece imediatamente a comprimir o peito da pessoa com força. Se estiver sozinho, faça a ligação no viva-voz enquanto realiza as compressões. Veja a seção 13, item 1. Se a pessoa respirar normalmente, permaneça no local, ligue para o serviço de emergência (120 na China) e informe a localização exata.
 3. Chame outro transeunte e grave no celular. Testemunha e prova física valem mais que discussão depois.

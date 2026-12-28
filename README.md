@@ -5,13 +5,14 @@
 # HowToLiveBetter: The Best-Value Life Guide
 
 Covers longevity and disease prevention, accidents and first aid, saving money and managing it, fraud prevention and legal red lines, a safety net for unemployment, the risks of running your own business, building a platform and keeping it legal, love, marriage, and children, going abroad, and learning skills.<br>
-690 pieces of advice; each one states what it costs, what it buys back, and how hard the evidence is. Sources cite only journal papers and official documents.
+The 786 recommendations explain what each costs, what you gain, and how strong the evidence is. Sources include journal articles and official documents. A few cases without public records rely on archived, bylined reporting.
 
 ![Online search](https://img.shields.io/badge/Online%20search-Open%20here-3451b2?style=flat-square)
-![Items](https://img.shields.io/badge/Items-690-18794e?style=flat-square)
-![Evidence grades](https://img.shields.io/badge/Evidence%20grades-A%20450%20%C2%B7%20B%20193%20%C2%B7%20C%2047-915930?style=flat-square)
-![Primary sources](https://img.shields.io/badge/Primary%20sources-1841%20links-565a5f?style=flat-square)
-![License](https://img.shields.io/badge/License-Unlicense-565a5f?style=flat-square)
+![Items](https://img.shields.io/badge/Items-786-18794e?style=flat-square)
+![Evidence grades](https://img.shields.io/badge/Evidence%20grades-A%20493%20%C2%B7%20B%20238%20%C2%B7%20C%2055-915930?style=flat-square)
+![Primary sources](https://img.shields.io/badge/Primary%20sources-2715%20links-565a5f?style=flat-square)
+
+This unofficial English translation adapts [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter) by Liu Yuhang (刘宇航). The original text is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 **[Open the online search page](https://book.dlgrv.com/en/)** | [Table of contents](#table-of-contents) | [Glossary](#reading-the-numbers-glossary) | [Verification records](docs/research/核实记录/) | [Is marriage worth it (long read)](docs/research/en/Is-Marriage-Worth-It.md) | [Home emergency kit (long read)](docs/research/en/Home-Emergency-Kit.md) | [Should you stop to help a stranger (long read)](docs/research/en/Should-You-Stop-To-Help-A-Stranger.md) | [What licenses a platform needs (long read)](docs/research/en/What-Licenses-A-Platform-Needs.md) | [After a layoff (long read)](docs/research/en/After-A-Layoff-What-To-Do-First.md) | [Things around childbirth (long read)](docs/research/en/Things-To-Handle-Around-Childbirth.md) | [Right after a chronic disease diagnosis (long read)](docs/research/en/Right-After-A-Chronic-Disease-Diagnosis.md)
 
@@ -77,8 +78,8 @@ Have ideas for this project (app, checklists, site features, …)? [Share them i
 - **To filter by conditions**: open the [online search page](https://book.dlgrv.com/en/); you can filter by keyword, chapter, and evidence grade, and combine three cost dimensions: whether it costs money, whether it takes time, whether it takes willpower. The data is read directly from the book/ text; fix the text and the search page changes with it.
 - **To read in order**: items inside each section are ordered from highest to lowest value for the money; start with the first few items of each section.
 - **If you can't read that string of numbers**: every item has an "In plain terms" line that translates the risk ratios and confidence intervals in the Benefit field into everyday statements like "about 20% lower chance of dying in the same period" or "a few days of detention, a fine of so much" — using only facts already in the original, without adding new numbers. That line alone is enough to decide; the Benefit field keeps all the raw numbers and confidence intervals so you can check for yourself.
-- **Only the hardest conclusions**: on the search page check evidence grade A to keep only the 450 items with concrete numbers from meta-analyses or large trials.
-- **Only the most worthwhile**: check "very high" value-for-money to get the 117 items that cost no money, no time, no willpower, and whose benefit lands in the largest tier. Stack one more "what it buys back" filter on top and you have the priority list under that measure.
+- **Only the hardest conclusions**: on the search page check evidence grade A to keep only the 493 items with concrete numbers from meta-analyses or large trials.
+- **Only the most worthwhile**: check "very high" value-for-money to get the 123 items that cost no money, little time, and no willpower, and whose benefit lands in the largest tier. Stack one more "what it buys back" filter on top and you have the priority list under that measure.
 - **Don't be alarmed by section titles that start with "Don't"**: a section title names the outcome that section tries to prevent (don't die early, don't waste time), not a blanket ban on every item under it. Item titles are the actual actions, always starting with a verb, each carrying its own "do this" or "don't do this" — both kinds live in the same section. For example, section 4 has both "Turn 'planning to do it' into 'at such an hour, in such a place, when X happens, do it'" and "Skip TV and rolling news". Read by item title, not by the tone of the section title.
 
 Each piece of advice looks like this:
@@ -120,7 +121,7 @@ Every piece of advice carries an evidence grade:
 | B     | Research-backed but hard to quantify, or evidence from small samples / a single study                                    |
 | C     | Author experience or general consensus, no direct literature                                                             |
 
-Of the 690 items in the book, 450 are grade A, 193 grade B, and 47 grade C; 75 items are marked as contested and 3 spots are marked TODO, pending verification. Contested A/B items are marked "contested" with the opposing evidence listed. All sources cite primary literature only (journal papers with a DOI or PubMed link, or reports from official bodies such as WHO, CDC, or the national statistics bureau), never second-hand retellings. Uncertain numbers are marked "to be verified".
+Of the 786 recommendations in the original, 493 are grade A, 238 grade B, and 55 grade C. The author flags 91 as contested and lists no outstanding verification tasks. Contested A/B entries include the opposing evidence. Sources include papers with a DOI or PubMed link and reports by public bodies such as WHO or CDC. Where official case records are unavailable, a few entries use archived, bylined reports only to show that a case occurred.
 
 ## Value-for-money tiers
 
@@ -132,7 +133,7 @@ The evidence grade answers "can this number be trusted", not "is it worth doing"
 | Benefit magnitude | Large / medium / small                                                | Mechanically applied from thresholds in the item's own Benefit field where possible: for lifespan, relative reduction (≥20% large, 10–20% medium, <10% or only surrogate endpoints small); for money, the amount (tens of thousands large, hundreds to thousands medium, tens of yuan small); for personal freedom, the consequence (avoiding criminal liability large, avoiding detention or administrative punishment medium, avoiding a civil dispute small); for time-energy, the saving (hours a day large, hours a week medium, one-off small) |
 | Value for money   | Very high / high / ordinary                                           | Large benefit with all three costs zero = very high; large benefit with low costs, or medium benefit with zero costs = high; the rest = ordinary                                                                                                                                                                                                                                                                                                                                                                                                     |
 
-Of the 690 items in the book, 117 (17%) are very high, 310 (45%) high, and 263 (38%) ordinary. The middle tier is deliberately thick: the underlying benefit magnitude has only three levels, and slicing finer would be false precision.
+Of the 786 items in the book, 123 (16%) are very high, 348 (44%) high, and 315 (40%) ordinary. The middle tier is deliberately thick: the underlying benefit magnitude has only three levels, and slicing finer would be false precision.
 
 **This tier is the author's judgment, not evidence** — essentially grade C, and orthogonal to the evidence grade. An item can be grade A but ordinary value (the shingles vaccine has a phase-III RCT at 97.2% efficacy, but two doses cost three to four thousand yuan and shingles is rarely fatal), and it can be grade C but very high value (sending your itinerary to family before going abroad). "Ordinary" does not mean "shouldn't be done" — every item in the book is advice worth taking; it only means you should weigh that spend yourself.
 
@@ -222,6 +223,7 @@ Expand 41 terms (all-cause mortality, HR, RR, 95% CI, meta-analysis, BMI, LPR, d
 32. [Studying Abroad: Status, Work, Insurance, And Getting The Diploma Recognized](book/en/32-Studying-Abroad.md): check the accreditation list before paying tuition; the US fixed admission period and 30-day departure window from September 2026; work-hour caps in the US, Canada, the UK, and Australia; full-time enrollment as the root of your status; reporting a new address within 10 days; the MOE study-abroad warnings; Australia's OSHC that must not lapse; the UK healthcare surcharge; and the 10–20 working days to reserve for returning-home credential recognition. Measure: money and personal freedom.
 33. [How to live after disability](book/en/33-Living-With-Disability.md): the first decade after a disabling event is the high-risk window for suicide; voluntary hospitalization for mental disorders and its two exceptions; pressure-relief cushions for wheelchair users; assistive devices and home modifications through the Disabled Persons' Federation; disability certificate and subsistence allowance applications; discrimination in school admission and employment, and how to answer for it
 34. [Avoid serious harm from over-the-counter medicines at home](book/en/34-Avoid-Serious-Harm-From-Home-Medicines.md): don't double up on acetaminophen; no aspirin/nimesulide/analgin for kids' fever; who is at high risk of ibuprofen stomach harm; no combo cold meds under age 2 without a doctor; no self-dosing ibuprofen after week 20 of pregnancy; omeprazole self-use at most 7 days; no antibiotics for a cold; rehydrate first for diarrhea and don't give antidiarrheals to kids; overusing painkillers can cause more headaches. Measure: mortality.
+35. [Major disasters: how much preparation is enough?](book/en/35-Major-Disasters.md): flooded roads and underground spaces, flash floods, extreme heat, power outages, aircraft evacuation, tsunamis, nuclear emergencies and surviving under rubble.
 
 Items inside each section are ordered from highest to lowest value for money. Section titles like "Don't Die Early" or "Don't Waste Time" name the outcome the section tries to prevent; whether an item is a to-do or a don't is decided by the item title. Long reads: [Home emergency kit (long read)](docs/research/en/Home-Emergency-Kit.md), [What licenses a platform needs (long read)](docs/research/en/What-Licenses-A-Platform-Needs.md), [Is marriage worth it (long read)](docs/research/en/Is-Marriage-Worth-It.md), [Should you stop to help a stranger (long read)](docs/research/en/Should-You-Stop-To-Help-A-Stranger.md), and three timeline checklists: [After a layoff (long read)](docs/research/en/After-A-Layoff-What-To-Do-First.md), [Things around childbirth (long read)](docs/research/en/Things-To-Handle-Around-Childbirth.md), and [Right after a chronic disease diagnosis (long read)](docs/research/en/Right-After-A-Chronic-Disease-Diagnosis.md). The verification trail for every cited source is in [docs/核实记录](docs/research/核实记录/).
 
@@ -229,7 +231,7 @@ Items inside each section are ordered from highest to lowest value for money. Se
 
 ## The book itself
 
-The text is split into 34 section files under [book/en/](book/en/); click a section title in the table of contents above to open it. It is split because a single file would exceed GitHub's 512 KB Markdown rendering limit and later sections would not display; the [online search page](https://book.dlgrv.com/en/) reads these files combined and works the same way.
+The text is split into 35 section files under [book/en/](book/en/); click a section title in the table of contents above to open it. It is split because a single file would exceed GitHub's 512 KB Markdown rendering limit and later sections would not display; the [online search page](https://book.dlgrv.com/en/) reads these files combined and works the same way.
 
 ## Contributors
 
