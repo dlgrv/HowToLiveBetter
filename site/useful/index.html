@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liked · HowToLiveBetter</title>
+<title>My ratings · HowToLiveBetter</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="icon" data-href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpath d='M8 16.5l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpath d='M8 16.5l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/v2.css">
+<link rel="stylesheet" href="../assets/v2.css?v=7">
+<link rel="stylesheet" href="../assets/account.css">
 <script>
 window.__HTLB_V2__ = 1;
 window.__HTLB_BASE__ = '../';
@@ -22,13 +23,20 @@ window.__HTLB_BASE__ = '../';
 </script>
 </head>
 <body class="login-page useful-page">
-  <main class="login-main useful-main">
-    <h1 id="useful-title">Liked recommendations</h1>
-    <p class="login-hint" id="useful-hint">Recommendations you gave a thumbs up or thumbs down.</p>
-    <p class="useful-status" id="useful-status" role="status" aria-live="polite"></p>
-    <ul class="useful-list" id="useful-list" hidden></ul>
-    <p class="useful-empty" id="useful-empty" hidden></p>
+  <header class="account-header">
     <a class="login-back" id="useful-back" href="../en/">Back to the book</a>
+  </header>
+  <main class="login-main useful-main">
+    <h1 id="useful-title">My ratings</h1>
+    <div class="useful-filters" role="group" aria-labelledby="useful-title" hidden>
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="like" aria-pressed="false">Like</button>
+      <button type="button" data-filter="dislike" aria-pressed="false">Dislike</button>
+    </div>
+    <p id="useful-status" role="status"></p>
+    <button type="button" id="useful-retry" hidden>Try again</button>
+    <ul class="useful-list" id="useful-list" aria-busy="true"></ul>
+    <p id="useful-empty" role="status" hidden></p>
   </main>
   <p class="foot-legal"><a id="privacy-link" href="../privacy/">Privacy</a></p>
 
@@ -38,95 +46,95 @@ window.__HTLB_PB__ = 'https://api.dlgrv.com';
 
 var USEFUL_I18N = {
   en: {
-    title: 'Liked recommendations',
-    hint: 'Recommendations you gave a thumbs up or thumbs down.',
-    empty: 'Nothing here yet. Open the book and rate a recommendation.',
+    title: 'My ratings',
+    all: 'All',
+    like: 'Like',
+    dislike: 'Dislike',
+    empty: 'Rate a recommendation in the book to see it here.',
+    none: 'No matching ratings.',
     loading: 'Loading…',
-    error: 'Could not load your list. Sign in again and retry.',
+    error: 'Couldn’t load your ratings.',
+    retry: 'Try again',
     back: 'Back to the book',
     privacyLink: 'Privacy',
-    docTitle: 'Liked · HowToLiveBetter',
-    accountLikes: 'Liked',
-    likeLabel: 'Like',
-    dislikeLabel: 'Dislike',
   },
   ru: {
-    title: 'Понравившиеся рекомендации',
-    hint: 'Рекомендации, которым вы поставили 👍 или 👎.',
-    empty: 'Пока пусто. Откройте книгу и оцените рекомендацию.',
+    title: 'Мои оценки',
+    all: 'Все',
+    like: 'Нравится',
+    dislike: 'Не нравится',
+    empty: 'Оцените совет в книге, и он появится здесь.',
+    none: 'Таких оценок пока нет.',
     loading: 'Загрузка…',
-    error: 'Не удалось загрузить список. Войдите снова и попробуйте ещё раз.',
-    back: 'Обратно к книге',
+    error: 'Не удалось загрузить оценки.',
+    retry: 'Повторить',
+    back: 'К книге',
     privacyLink: 'Конфиденциальность',
-    docTitle: 'Понравившиеся · HowToLiveBetter',
-    accountLikes: 'Понравившиеся',
-    likeLabel: 'Нравится',
-    dislikeLabel: 'Не нравится',
   },
   zh: {
-    title: '赞过的建议',
-    hint: '你点过赞或踩的建议。',
-    empty: '还没有评价。打开正文，给建议点👍或👎。',
+    title: '我的评价',
+    all: '全部',
+    like: '赞',
+    dislike: '踩',
+    empty: '在书中评价一条建议，它就会显示在这里。',
+    none: '暂无此类评价。',
     loading: '加载中…',
-    error: '无法加载列表。请重新登录后再试。',
+    error: '无法加载评价。',
+    retry: '重试',
     back: '返回书籍',
     privacyLink: '隐私',
-    docTitle: '赞过的 · HowToLiveBetter',
-    accountLikes: '赞过的',
-    likeLabel: '赞',
-    dislikeLabel: '踩',
   },
   es: {
-    title: 'Recomendaciones que te gustan',
-    hint: 'Recomendaciones que valoraste con Me gusta o No me gusta.',
-    empty: 'Aún no hay valoraciones. Abre el libro y valora una recomendación.',
+    title: 'Mis valoraciones',
+    all: 'Todas',
+    like: 'Me gusta',
+    dislike: 'No me gusta',
+    empty: 'Valora una recomendación en el libro para verla aquí.',
+    none: 'No hay valoraciones de este tipo.',
     loading: 'Cargando…',
-    error: 'No se pudo cargar la lista. Vuelve a iniciar sesión e inténtalo de nuevo.',
+    error: 'No se pudieron cargar tus valoraciones.',
+    retry: 'Reintentar',
     back: 'De vuelta al libro',
     privacyLink: 'Privacidad',
-    docTitle: 'Me gusta · HowToLiveBetter',
-    accountLikes: 'Me gusta',
-    likeLabel: 'Me gusta',
-    dislikeLabel: 'No me gusta',
   },
   pt: {
-    title: 'Recomendações curtidas',
-    hint: 'Recomendações que você avaliou com Curtir ou Não curtir.',
-    empty: 'Ainda não há avaliações. Abra o livro e avalie uma recomendação.',
+    title: 'Minhas avaliações',
+    all: 'Todas',
+    like: 'Curtir',
+    dislike: 'Não curtir',
+    empty: 'Avalie uma recomendação no livro para vê-la aqui.',
+    none: 'Nenhuma avaliação desse tipo.',
     loading: 'Carregando…',
-    error: 'Não foi possível carregar a lista. Entre de novo e tente outra vez.',
+    error: 'Não foi possível carregar suas avaliações.',
+    retry: 'Tentar novamente',
     back: 'De volta ao livro',
     privacyLink: 'Privacidade',
-    docTitle: 'Curtidas · HowToLiveBetter',
-    accountLikes: 'Curtidas',
-    likeLabel: 'Curtir',
-    dislikeLabel: 'Não curtir',
   },
   ar: {
-    title: 'الإعجابات',
-    hint: 'التوصيات التي شاركت رأيك فيها بإعجاب أو عدم إعجاب.',
-    empty: 'لا تقييمات بعد. افتح الكتاب وقدّم تقييمًا لتوصية.',
+    title: 'تقييماتي',
+    all: 'الكل',
+    like: 'أعجبني',
+    dislike: 'لم يعجبني',
+    empty: 'قيّم توصية في الكتاب لتظهر هنا.',
+    none: 'لا توجد تقييمات من هذا النوع.',
     loading: 'جارٍ التحميل…',
-    error: 'تعذّر تحميل القائمة. سجّل الدخول مجددًا وحاول مرة أخرى.',
+    error: 'تعذّر تحميل تقييماتك.',
+    retry: 'إعادة المحاولة',
     back: 'العودة إلى الكتاب',
     privacyLink: 'الخصوصية',
-    docTitle: 'الإعجابات · HowToLiveBetter',
-    accountLikes: 'الإعجابات',
-    likeLabel: 'أعجبني',
-    dislikeLabel: 'لم يعجبني',
   },
   id: {
-    title: 'Yang saya suka',
-    hint: 'Rekomendasi yang Anda beri suka atau tidak suka.',
-    empty: 'Belum ada penilaian. Buka buku dan nilai sebuah rekomendasi.',
+    title: 'Penilaian saya',
+    all: 'Semua',
+    like: 'Suka',
+    dislike: 'Tidak suka',
+    empty: 'Beri nilai pada saran di buku untuk melihatnya di sini.',
+    none: 'Belum ada penilaian seperti ini.',
     loading: 'Memuat…',
-    error: 'Gagal memuat daftar. Masuk lagi lalu coba lagi.',
+    error: 'Penilaian tidak dapat dimuat.',
+    retry: 'Coba lagi',
     back: 'Kembali ke buku',
     privacyLink: 'Privasi',
-    docTitle: 'Yang saya suka · HowToLiveBetter',
-    accountLikes: 'Yang saya suka',
-    likeLabel: 'Suka',
-    dislikeLabel: 'Tidak suka',
   }
 };
 
@@ -135,59 +143,8 @@ var USEFUL_READMES = {
   es: 'README.es.md', pt: 'README.pt.md', ar: 'README.ar.md', id: 'README.id.md'
 };
 
-function resolveUsefulLang() {
-  var p = new URLSearchParams(location.search);
-  var lang = (p.get('lang') || '').toLowerCase();
-  if (USEFUL_I18N[lang]) return lang;
-  try { lang = (localStorage.getItem('htlb-lang') || '').toLowerCase(); } catch (e) {}
-  if (USEFUL_I18N[lang]) return lang;
-  if (navigator.language) lang = navigator.language.slice(0, 2).toLowerCase();
-  return USEFUL_I18N[lang] ? lang : 'en';
-}
-
-function applyUsefulLang() {
-  var lang = resolveUsefulLang();
-  window.__HTLB_LANG__ = lang;
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-
-  var t = USEFUL_I18N[lang];
-  document.title = t.docTitle;
-  document.getElementById('useful-title').textContent = t.title;
-  document.getElementById('useful-hint').textContent = t.hint;
-  document.getElementById('useful-empty').textContent = t.empty;
-  var back = document.getElementById('useful-back');
-  back.textContent = t.back;
-  back.href = '../' + lang + '/';
-  var pl = document.getElementById('privacy-link');
-  if (pl) pl.textContent = t.privacyLink || 'Privacy';
-
-  window.T = function () {
-    return {
-      accountLikes: t.accountLikes,
-      likeLabel: t.likeLabel,
-      dislikeLabel: t.dislikeLabel,
-      usefulNeedSignIn: t.usefulNeedSignIn,
-      accountSignIn: lang === 'ru' ? 'Войти' : lang === 'zh' ? '登录' : 'Sign in',
-      accountLogout: lang === 'ru' ? 'Выйти' : lang === 'zh' ? '退出' : 'Log out',
-      accountSignedIn: lang === 'ru' ? 'Вы вошли' : lang === 'zh' ? '已登录' : 'Signed in',
-      accountAria: lang === 'ru' ? 'Аккаунт' : lang === 'zh' ? '账户' : 'Account'
-    };
-  };
-}
-
-applyUsefulLang();
 </script>
-<script src="../assets/interactive.js?v=5"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  if (window.HTLBInteractive && HTLBInteractive.initUsefulPage) {
-    HTLBInteractive.initUsefulPage({
-      readmes: USEFUL_READMES,
-      i18n: USEFUL_I18N[resolveUsefulLang()]
-    });
-  }
-});
-</script>
+<script src="../assets/interactive.js?v=7"></script>
+<script>HTLBInteractive.initUsefulPage(USEFUL_I18N, USEFUL_READMES);</script>
 </body>
 </html>

@@ -114,12 +114,19 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
 }
 </script>
 <script>(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){};try{if(localStorage.getItem('htlb-side')==='collapsed')document.documentElement.classList.add('side-collapsed')}catch(e){};try{if(localStorage.getItem('htlb-compact')==='1')document.documentElement.classList.add('compact')}catch(e){}})();</script>
+<script>
+if (window.__HTLB_V2__){
+  let resume = /^#(?:e|sec)-/.test(location.hash);
+  try { resume ||= !!sessionStorage.getItem('htlb-pos:' + window.__HTLB_LANG__); } catch(e){}
+  if (resume) document.documentElement.classList.add('resuming');
+}
+</script>
 <style>
 /* ============================================================
    HTLB v2 — editorial minimal skin (dlgrv.com style)
    Same DOM & JS as v1; this file replaces the <style> block
    for pages generated under /v2/ (forge/site/build_pages.py).
-   Light: white / ink. Dark: #111 / #d0d0d0. One accent: link hover blue.
+   Light: white / ink. Dark: #111 / #d0d0d0.
 
    All sizes flow from :root tokens — no ad-hoc px in rules.
    Breakpoints stay literal (custom props do not work in @media).
@@ -127,7 +134,7 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
 :root{
   /* color */
   --bg:#ffffff; --ink:#111111; --text:#333333; --mut:#666666; --faint:#767676;
-  --line:#e3e3e3; --line-soft:#d5d5d5; --hover:#1a6aa8; --hover-2:#135a8c; --pop-bg:#ffffff;
+  --line:#e3e3e3; --line-soft:#d5d5d5; --hover:#1a6aa8; --pop-bg:#ffffff;
 
   /* type — 4 reading steps: ui · body · h3 · h2/h1 */
   --serif:Georgia,"Songti SC","STSong",SimSun,"PingFang SC","Microsoft YaHei","Noto Serif SC","Source Han Serif SC","Times New Roman",serif;
@@ -197,7 +204,7 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
   --idx-gap:var(--sp-2);               /* было 12+28 мёртвого */
   --sec-h-gap:var(--sp-4);
   --ui-row-pad:var(--sp-2) 0;          /* сайдбар/чипы: было 10 */
-  --group-gap:var(--sp-6);
+  --group-gap:var(--sp-4);
 
   /* marginalia (wide) */
   --marg-w:11.25rem;                   /* 180px */
@@ -206,7 +213,7 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
 }
 html.dark{
   --bg:#111111; --ink:#f5f5f5; --text:#d0d0d0; --mut:#a0a0a0; --faint:#7d7d7d;
-  --line:#2e2e2e; --line-soft:#3a3a3a; --hover:#5cb1e8; --hover-2:#8cc6ef; --pop-bg:#1b1b1b;
+  --line:#2e2e2e; --line-soft:#3a3a3a; --hover:#5cb1e8; --pop-bg:#1b1b1b;
 }
 html.side-collapsed{--side-w:0px;--column-shift:0px}
 :lang(zh){--measure:var(--measure-zh)}
@@ -217,12 +224,12 @@ html{scroll-padding-top:calc(var(--nav-h) + var(--sp-3))}
 body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-2)/var(--lh-body) var(--serif);-webkit-font-smoothing:antialiased}
 :lang(en),:lang(ru),:lang(zh){hyphens:none;-webkit-hyphens:none}
 a{color:inherit;text-decoration:none}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,abbr:focus-visible{outline:var(--line-w) solid var(--hover);outline-offset:var(--focus-off)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,abbr:focus-visible{outline:var(--line-w) solid var(--ink);outline-offset:var(--focus-off)}
 ::selection{background:var(--ink);color:var(--bg)}
 
 /* ---------- top bar ---------- */
 .nav{position:fixed;inset:0 0 auto;height:var(--nav-h);z-index:30;pointer-events:none}
-.nav,.sidebar{
+.nav,.sidebar,.login-page{
   --sans:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --fs-ui:14px;--icon:20px;--icon-btn:44px;
   --hover:var(--ink);--faint:var(--mut);
@@ -233,7 +240,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,a
   --rim:inset 0 1px 1px #fff9,0 0 0 1px #00000012,0 2px 5px #00000008,0 6px 18px #0000000a;
   font:400 var(--fs-ui)/1.4 var(--sans);color:var(--ink);
 }
-html.dark :is(.nav,.sidebar){
+html.dark :is(.nav,.sidebar,.login-page){
   color-scheme:dark;--glass:rgb(44 44 44/.9);--rail:rgb(31 31 31/.96);
   --rim:inset 0 1px 1px #ffffff12,0 0 0 1px #ffffff14,0 3px 12px #0003;
 }
@@ -253,7 +260,7 @@ html.dark :is(.nav,.sidebar){
 .search input::placeholder{color:var(--mut);opacity:1}
 .search:focus-within{color:var(--hover)}
 .search input:focus,:is(.sidebar,.nav) :focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.nav .search input:focus{outline-offset:-2px}
+.nav .search input:focus{outline:var(--line-w) solid var(--faint);outline-offset:-1px}
 /* clear: same --icon as loupe; inset --sp-2 mirrors loupe left */
 .search input:placeholder-shown::-webkit-search-cancel-button{display:none}
 .search input::-webkit-search-cancel-button{
@@ -286,27 +293,42 @@ button,input,kbd,summary{font-family:var(--sans);font-size:var(--fs-ui)}
 .nav .menu-btn{width:44px;height:44px}
 .nav .menu-btn[aria-expanded=true] svg rect{fill:var(--selected)}
 .nav-r :is(.icon-btn,summary){height:44px;border:var(--sp-1) solid transparent;background-clip:padding-box;outline-offset:-3px}
-.nav-r [aria-pressed=true],.nav details[open]>summary{background-color:var(--selected)}
+.nav details[open]>summary{background-color:var(--selected)}
 .theme-btn svg,.compact-btn svg{grid-area:1/1}
-html:not(.dark) .theme-btn .sun,html.dark .theme-btn .moon,html:not(.compact) .ico-full,html.compact .ico-compact{opacity:0;transform:scale(.6) rotate(-30deg)}
+html:not(.dark) .theme-btn .sun,html.dark .theme-btn .moon{opacity:0;transform:scale(.6) rotate(-30deg)}
+html:not(.compact) .ico-full{opacity:0;transform:scale(.9,1.5)}
+html.compact .ico-compact{opacity:0;transform:scale(.8,.35)}
 .lang-dd>summary{width:auto;grid-auto-flow:column;gap:var(--sp-1);padding-inline:var(--sp-2) var(--sp-1);font-weight:600}
 .lang-dd>summary svg{width:14px;height:14px;color:var(--mut);stroke-width:2.5}
 .lang-dd[open]>summary svg{transform:rotate(180deg)}
 .lang-menu{position:absolute;top:calc(100% + var(--sp-2));inset-inline-start:0;width:10rem;max-height:calc(100dvh - 72px);overflow:auto;overscroll-behavior:contain;border-radius:20px;padding:6px;box-shadow:var(--rim),0 14px 36px #0002;transform-origin:top center}
-.lang-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:start;min-height:44px;padding:var(--sp-2) var(--sp-3);border:0;border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer}
-.lang-menu button[aria-current=true]{color:var(--hover);font-weight:600}
-.lang-menu button[aria-current=true]::after{content:'✓'}
-.account-menu{inset-inline:auto 0;width:min(17rem,100vw - 32px);overflow-wrap:anywhere}
-.account-menu .account-sep{height:1px;background:var(--line);margin:var(--sp-1) 0}
-.account-menu .account-note{
-  display:block;padding:var(--sp-1) var(--sp-3);
-  font:var(--fw-ui) var(--fs-caption,11px)/1.35 var(--sans);color:var(--faint);
-  overflow-wrap:anywhere;max-width:16rem;
+.lang-menu :is(a,button){display:flex;align-items:center;justify-content:space-between;width:100%;text-align:start;min-height:44px;padding:var(--sp-2) var(--sp-3);border:0;border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer}
+.lang-menu a[aria-current=page]{color:var(--hover);font-weight:600}
+.lang-menu a[aria-current=page]::after{content:'✓'}
+.account-menu{
+  inset-inline:auto 0;width:min(18rem,100vw - var(--sp-7));overflow-wrap:anywhere;
+  background:color-mix(in srgb,var(--glass) 42%,var(--pop-bg));
 }
+.account-menu .account-note{
+  display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-2);
+  margin:0 var(--sp-1) var(--sp-1);border-bottom:var(--hair) solid var(--selected);
+  color:var(--mut);line-height:var(--lh-ui);text-wrap:pretty;
+}
+#htlb-account-who{font-weight:600;color:var(--ink)}
+#htlb-account-who[data-initial]::before{
+  content:attr(data-initial);flex:none;display:grid;place-items:center;
+  width:var(--control-h);height:var(--control-h);border-radius:50%;background:var(--wash);
+  font-size:var(--sp-4);text-transform:uppercase;
+}
+.account-menu button{justify-content:start;gap:var(--sp-3)}
+.account-menu button svg{width:var(--icon);height:var(--icon);flex:none}
+[dir=rtl] .account-menu button svg{scale:-1 1}
 /* No ink/brand glow when signed in — same muted icon as the rest of the topbar. */
 
-.htlb-actions{
-  display:block;margin:0;
+html:not(.votes-disabled) .card:not(:has(>.htlb-actions))::after{content:""}
+.card::after,.htlb-actions{
+  --vote-pad:3px;
+  display:flex;min-block-size:calc(1lh + 2 * var(--vote-pad));
   font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint);
 }
 .src summary,
@@ -315,7 +337,7 @@ html:not(.dark) .theme-btn .sun,html.dark .theme-btn .moon,html:not(.compact) .i
   display:block;cursor:pointer;
   font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint);
   padding:0;margin:0;
-  transition:color .15s;
+  transition:color var(--control-fade,.15s);
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
 .src summary{list-style:none;display:flex;align-items:baseline;gap:var(--sp-2);padding-block:3px;margin-block:-3px}
@@ -332,9 +354,9 @@ html:not(.dark) .theme-btn .sun,html.dark .theme-btn .moon,html:not(.compact) .i
   appearance:none;border:0;background:none;cursor:pointer;
   display:inline-flex;align-items:center;gap:var(--sp-2);
   font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;color:inherit;
-  padding:3px 0;margin-block:-1px;
+  padding:var(--vote-pad) 0;margin-block:calc(-1 * var(--hair));
 }
-.htlb-vote::before{
+.htlb-vote::before,.useful-mark::before{
   content:"";flex:none;width:var(--sp-4);height:var(--sp-4);
   background-color:currentColor;
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v12'/%3E%3Cpath d='M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'/%3E%3C/svg%3E");
@@ -343,7 +365,7 @@ html:not(.dark) .theme-btn .sun,html.dark .theme-btn .moon,html:not(.compact) .i
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-position:center;mask-position:center;
 }
-.htlb-vote-dislike::before{transform:rotate(180deg)}
+.htlb-vote-dislike::before,.useful-mark[data-vote=dislike]::before{transform:rotate(180deg)}
 .htlb-vote[aria-pressed="true"]::before{
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v12'/%3E%3Cpath d='M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'/%3E%3C/svg%3E");
   mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v12'/%3E%3Cpath d='M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'/%3E%3C/svg%3E");
@@ -384,150 +406,6 @@ html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
   to{opacity:0;transform:translateY(6px)}
 }
 
-/* ---------- login page (/login/) ---------- */
-body.login-page{
-  position:relative;
-  isolation:isolate;
-  min-height:100vh;
-  display:flex;flex-direction:column;
-  overflow-x:clip;
-  background:var(--bg);
-}
-body.login-page::before,
-body.login-page::after{
-  content:"";
-  position:fixed;
-  left:0;right:0;top:0;
-  height:28vh;
-  pointer-events:none;
-  z-index:0;
-  transform-origin:50% 0%;
-  will-change:transform,opacity;
-}
-/* Soft wash — ellipse center sits above the viewport edge */
-body.login-page::before{
-  background:radial-gradient(ellipse 58% 140% at 50% -45%, var(--line-soft) 0%, transparent 62%);
-  opacity:.78;
-  animation:login-glow-a 16s ease-in-out infinite;
-}
-/* Narrower highlight along the rim, also centered above the edge */
-body.login-page::after{
-  height:14vh;
-  background:radial-gradient(ellipse 32% 160% at 50% -70%, color-mix(in srgb, var(--hover) 32%, transparent) 0%, transparent 58%);
-  opacity:.5;
-  animation:login-glow-b 20s ease-in-out infinite;
-}
-html.dark body.login-page::before{opacity:.7}
-html.dark body.login-page::after{opacity:.42}
-body.login-page > *{position:relative;z-index:1}
-@keyframes login-glow-a{
-  0%,100%{transform:scaleX(1) scaleY(1);opacity:.62}
-  50%{transform:scaleX(1.08) scaleY(1.12);opacity:.88}
-}
-@keyframes login-glow-b{
-  0%,100%{transform:translateX(0) scaleX(1);opacity:.36}
-  40%{transform:translateX(8%) scaleX(1.15);opacity:.58}
-  70%{transform:translateX(-7%) scaleX(.95);opacity:.44}
-}
-@media (prefers-reduced-motion:reduce){
-  body.login-page::before,
-  body.login-page::after{animation:none}
-}
-.login-main{
-  width:min(22.5rem,100%);
-  margin:auto;
-  padding:var(--sp-9) var(--sp-5) var(--sp-11);
-  display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-4);
-}
-.login-main h1{
-  margin:0;
-  font:var(--fw-strong) var(--fs-4)/var(--lh-tight) var(--serif);
-  color:var(--ink);
-  text-align:center;
-}
-.login-hint{
-  margin:calc(var(--sp-2) * -1) 0 var(--sp-2);
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-body) var(--sans);
-  color:var(--mut);
-  text-align:center;
-  text-wrap:pretty;
-}
-.login-actions{display:flex;flex-direction:column;gap:var(--sp-3)}
-.login-provider{
-  display:flex;align-items:center;justify-content:center;gap:var(--sp-3);
-  width:100%;min-height:calc(var(--control-h) + var(--sp-2));
-  padding:var(--sp-2) var(--sp-4);
-  border:var(--line-w) solid var(--line);
-  border-radius:var(--radius);
-  background:var(--pop-bg);
-  color:var(--ink);
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
-  cursor:pointer;
-  box-shadow:var(--shadow);
-  transition:border-color .15s,background .15s,color .15s;
-}
-.login-provider:hover{border-color:var(--line-soft);background:var(--line)}
-.login-provider:focus-visible{outline:var(--focus-off) solid var(--hover);outline-offset:var(--focus-off)}
-.login-provider-icon{
-  display:grid;place-items:center;
-  width:var(--sp-5);height:var(--sp-5);flex:0 0 var(--sp-5);
-}
-.login-provider-icon svg{display:block;width:var(--sp-5);height:var(--sp-5)}
-.login-provider-label{flex:0 1 auto}
-.login-status{
-  margin:0;
-  min-height:1.4em;
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
-  color:var(--mut);
-  text-align:center;
-  text-wrap:pretty;
-}
-.login-status[data-tone="error"]{color:var(--ink)}
-.login-status[hidden]{display:none}
-.login-provider[disabled]{opacity:.55;cursor:wait}
-.login-back{
-  display:block;
-  align-self:center;
-  margin-top:var(--sp-2);
-  text-align:center;
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
-  color:var(--faint);
-}
-.login-back:hover{color:var(--hover)}
-
-/* ---------- my useful page (/useful/) ---------- */
-body.useful-page .useful-main{max-width:28rem}
-.useful-status{
-  margin:0 0 var(--sp-3);
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
-  color:var(--faint);text-align:center;
-}
-.useful-status:empty{display:none}
-.useful-empty{
-  margin:0 0 var(--sp-5);
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
-  color:var(--mut);text-align:center;text-wrap:pretty;
-}
-.useful-empty[hidden]{display:none}
-.useful-list{
-  list-style:none;margin:0 0 var(--sp-5);padding:0;
-  width:100%;text-align:start;
-}
-.useful-list[hidden]{display:none}
-.useful-list li{
-  display:flex;align-items:baseline;gap:var(--sp-3);
-  margin:0;border-bottom:var(--line-w) solid var(--line);
-}
-.useful-list li:first-child{border-top:var(--line-w) solid var(--line)}
-.useful-list a{
-  flex:1;min-width:0;
-  display:block;padding:var(--sp-3) 0;
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
-  color:var(--ink);text-decoration:none;
-}
-.useful-list a:hover{color:var(--hover)}
-.useful-list .useful-mark{flex:none;font-size:15px;line-height:1}
-
 /* ---------- tooltip popup ---------- */
 .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:15}
 .backdrop.on{opacity:1;pointer-events:auto}
@@ -553,10 +431,16 @@ body.useful-page .useful-main{max-width:28rem}
 .side-title:lang(ar){letter-spacing:normal}
 .side-title svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .group{margin-bottom:var(--group-gap)}
+.group+.group{--ui-row-pad:var(--sp-1) 0}
 .sidebar .group+.group,.sidebar .hint{padding-inline:var(--sp-3)}
-.gt{font:600 var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink);margin-bottom:var(--sp-2)}
+.gt{font:600 var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink);margin-bottom:var(--sp-1)}
 .gt small{display:block;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);letter-spacing:0;text-transform:none;color:var(--mut);margin-top:var(--hair)}
-.sec-links{display:flex;flex-direction:column;gap:2px}
+.sec-links{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:2px}
+.sec-links::before{
+  content:"";position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none;
+  height:40px;border-radius:12px;background:var(--selected);transform-origin:top;
+  transform:translateY(var(--chapter-y,0px)) scaleY(var(--chapter-scale,1));
+}
 .sec-link{display:flex;align-items:baseline;gap:var(--sp-2);width:100%;text-align:start;padding:var(--sp-2) var(--sp-3);min-height:38px;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;overflow-wrap:anywhere;cursor:pointer}
 .sec-link.all{align-items:center;font-weight:600;min-height:40px;margin-bottom:var(--sp-1)}
 .sec-link.all::before{content:'';width:20px;height:14px;flex:none;background:radial-gradient(circle at 2px 2px,currentColor 1.25px,transparent 1.5px) 0 0/5px 5px repeat-y,linear-gradient(currentColor 0 0) 6px 1px/12px 1.5px no-repeat,linear-gradient(currentColor 0 0) 6px 6px/12px 1.5px no-repeat,linear-gradient(currentColor 0 0) 6px 11px/12px 1.5px no-repeat}
@@ -565,26 +449,28 @@ body.useful-page .useful-main{max-width:28rem}
 .sec-link i{margin-inline-start:auto}
 .sec-link.all i{padding:4px 8px;border-radius:20px;background:var(--wash)}
 .sec-link:is(.spy-on,[aria-pressed=true]),.sec-link:is(.spy-on,[aria-pressed=true]) :is(i,.sec-no){color:var(--ink)}
-.sec-link:is(.spy-on,[aria-pressed=true]){background:var(--selected)}
 .sec-links:has(.spy-on) .all{color:var(--ink);background:none}
 .sec-links:has(.spy-on) .all i{color:var(--mut)}
-.chips{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.chips{display:flex;flex-direction:column}
 /* Чип = мини-чекбокс: пустой квадрат в покое, чернильный с галочкой при выборе
    (та же графика, что у .toggle input:checked). Состояние ведёт aria-pressed. */
-.chip{display:inline-flex;align-items:baseline;gap:var(--sp-2);border:0;background:none;color:var(--mut);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);font-synthesis:none;padding:var(--ui-row-pad);cursor:pointer;transition:color .15s;text-align:left}
-.chip::before{content:"";flex:none;width:var(--sp-4);height:var(--sp-4);align-self:center;box-sizing:border-box;border:var(--line-w) solid var(--line-soft);border-radius:var(--radius-sm);background:transparent;transition:border-color .15s,background-color .15s}
+.chip{display:inline-flex;align-items:center;gap:var(--sp-2);border:0;background:none;color:var(--mut);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);font-synthesis:none;padding:var(--ui-row-pad);cursor:pointer;transition:color .15s;text-align:left}
+.chip::before{content:"";flex:none;width:var(--sp-4);height:var(--sp-4);box-sizing:border-box;border:var(--line-w) solid var(--line-soft);border-radius:var(--radius-sm);background:transparent;transition:border-color .15s,background-color .15s}
 .chip:hover{color:var(--ink)}
 .chip:hover::before{border-color:var(--mut)}
 .chip[aria-pressed="true"]{color:var(--ink)}
-.chip[aria-pressed="true"]::before{
-  border-color:var(--ink);background-color:var(--ink);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
-  background-size:12px 12px;background-position:center;background-repeat:no-repeat;
+.chip,.toggle{position:relative}
+.chip::after,.toggle::after{
+  content:"";position:absolute;pointer-events:none;inset-inline-start:0;top:calc(50% - var(--sp-2));
+  width:var(--sp-4);height:var(--sp-4);background:var(--bg);clip-path:inset(0 100% 0 0);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
 }
-html.dark .chip[aria-pressed="true"]::before{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+.chip[aria-pressed="true"]::before,.toggle input:checked{border-color:var(--ink);background-color:var(--ink)}
+.chip[aria-pressed="true"]::after,.toggle:has(input:checked)::after{clip-path:inset(0)}
+.toggle{display:flex;align-items:center;gap:var(--sp-2);padding:var(--ui-row-pad);color:var(--mut);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer}
+@media (any-pointer:coarse){
+  .sidebar :is(.chip,.toggle,.reset){min-height:44px}
 }
-.toggle{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) 0;color:var(--mut);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer}
 .toggle:hover{color:var(--ink)}
 .toggle input{
   -webkit-appearance:none;appearance:none;
@@ -594,31 +480,36 @@ html.dark .chip[aria-pressed="true"]::before{
   transition:border-color .15s,background-color .15s;
 }
 .toggle:hover input{border-color:var(--mut)}
-.toggle input:checked{
-  border-color:var(--ink);background-color:var(--ink);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
-  background-size:12px 12px;background-position:center;background-repeat:no-repeat;
-}
-html.dark .toggle input:checked{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
-}
 .reset{display:inline-block;margin-top:0;padding:var(--ui-row-pad);border:0;background:none;color:var(--mut);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer;transition:color .15s}
 .reset:hover{color:var(--ink)}
 .hint{margin-top:var(--group-gap)}
 .hint p{margin:0 0 var(--sp-2);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
-.hint a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- content ---------- */
 .content{padding:calc(var(--nav-h) + var(--content-pad-top)) var(--content-pad-x) var(--content-pad-bottom)}
 @media (min-width:1100px){
   .content>.doc{width:min(var(--measure),100% - 2 * var(--column-shift));translate:var(--column-shift)}
 }
+#list.filtering{overflow-anchor:none}
+.card.filter-row{overflow:clip;content-visibility:visible}
+.card.filter-row>*{flex-shrink:0}
+.card.filter-row[hidden][inert]{display:flex!important}
 .sec-block{max-width:var(--measure);margin:0 auto var(--sec-gap)}
 .sec-h{display:flex;align-items:baseline;gap:var(--sec-h-gap);padding-top:var(--sp-4);margin-bottom:var(--sp-2)}
 .sec-h h2{margin:0;flex:1;min-width:0;font:var(--fw-strong) var(--fs-4)/var(--lh-tight) var(--serif);letter-spacing:-.01em;color:var(--ink);overflow-wrap:break-word}
 .intro{margin:var(--sp-3) 0 var(--sp-6);font:var(--fs-2)/var(--lh-body) var(--serif);color:var(--text)}
 
 /* ---------- loading skeletons ---------- */
+.resuming .doc-head{visibility:hidden}
+.doc>.skel{
+  position:sticky;inset:calc(var(--nav-h) + var(--content-pad-top)) auto auto;
+  height:100vh;margin-bottom:-100vh;overflow:clip;pointer-events:none;
+}
+.load-slot{position:relative}
+.load-slot:has(>[aria-busy=true]){min-block-size:100vh}
+.sec-links[aria-busy=true]{display:none}
+.sec-links:not(:has(.all))::before{content:none}
+.skel-exit{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .skel{max-width:var(--measure);margin:0 auto}
 .skel-sec{margin:0 0 var(--sec-gap)}
 .skel-h{display:flex;align-items:center;gap:var(--sec-h-gap);padding-top:var(--sp-4);margin-bottom:var(--sp-2)}
@@ -628,14 +519,14 @@ html.dark .toggle input:checked{
 .skel-card{padding:var(--card-pad-y);display:flex;flex-direction:column;gap:var(--sp-2)}
 .skel-bar{
   display:block;height:1.05em;max-width:100%;border-radius:2px;
-  background:color-mix(in srgb, var(--faint) 22%, var(--bg));
-  animation:skel-pulse 1.2s ease-in-out infinite;
+  background:color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .skel-bar-body{height:.85em}
 .skel-bar-sm{height:.7em}
 .skel-card > .skel-bar:first-child{height:1.15em;margin-bottom:var(--sp-1)}
-.skel-stat{display:inline-block;width:2.4em;height:.75em;vertical-align:-0.05em;margin:0 .12em}
-.stat-fallback{display:none}
+.stat>span{display:inline-block;min-inline-size:3ch;font-variant-numeric:tabular-nums;text-align:center}
+.stat:has(.skel-stat){visibility:hidden}
+.skel-stat{display:none}
 .skel-nav{display:flex;flex-direction:column;align-items:stretch}
 .skel-nav-row{
   display:flex;align-items:center;gap:var(--sp-2);
@@ -645,24 +536,34 @@ html.dark .toggle input:checked{
 .skel-nav-row .skel-bar:first-child{flex:1}
 .skel-nav-row .skel-bar-sm{margin-left:auto;flex:none}
 @keyframes skel-pulse{0%,100%{opacity:1}50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){.skel-bar{animation:none}}
+@keyframes ink-in{from{opacity:0}to{opacity:1}}
+@keyframes ink-out{from{opacity:1}to{opacity:0}}
+@keyframes advice-link{0%,100%{opacity:0}15%,42%{opacity:1}}
+@keyframes mark-in{from{background-color:transparent}}
+.card mark{color:inherit;background-color:rgb(255 204 0/.32);border-radius:calc(var(--sp-1) / 2)}
+html.dark .card mark{background-color:rgb(255 214 10/.25)}
 
+.card:not(:lang(zh),:lang(ar)) :is(h3,.human,.row,.src .body,.marg,.mt){
+  --fs-2:19px;--lh-body:1.48;
+  font-family:"Iowan Old Style",var(--serif);
+}
 .card{
   display:flex;flex-direction:column;align-items:flex-start;
   gap:var(--card-stack);
   padding:var(--card-pad-y);
   content-visibility:auto;contain-intrinsic-size:auto var(--card-intrinsic);
 }
-/* Compact collapsed: hide body. Expanded uses the same .card gap as collapsed. */
-html.compact .card:not(.expanded) .human,
-html.compact .card:not(.expanded) .rows,
+.reveal{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start}
+.card>.reveal{align-self:stretch;margin-top:calc(0px - var(--card-stack))}
+.card-body{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--card-stack);padding-top:var(--card-stack)}
+html.compact .card:not(.expanded)>.reveal:not([inert]),
 html.compact .card:not(.expanded) .marg{display:none}
 .card-h{display:flex;align-items:baseline;gap:var(--idx-gap);align-self:stretch}
 .idx{flex:none;min-width:var(--idx-min);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--serif);font-variant-numeric:tabular-nums;color:var(--faint)}
 .card-h h3{margin:0;flex:1;min-width:0;font:var(--fw-strong) var(--fs-3)/var(--lh-tight) var(--serif);color:var(--ink);overflow-wrap:break-word}
-.anchor{flex:none;color:var(--faint);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--serif);opacity:0;transition:opacity .15s,color .15s}
+.anchor{flex:none;color:var(--faint);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--serif);opacity:0;transition:opacity .15s,color var(--control-fade,.15s)}
 .card:hover .anchor,.anchor:focus-visible{opacity:1}
-.anchor:hover{color:var(--hover)}
+.anchor:hover{color:var(--ink)}
 .badges{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--card-stack);margin:0;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);font-synthesis:none}
 .badge{color:var(--faint)}
 .badge.r3{color:var(--ink)}
@@ -677,15 +578,13 @@ html.compact .card:not(.expanded) .marg{display:none}
 .rows .k{font-weight:var(--fw-strong)}
 .rows .k::after{content:". "}
 .rows .v{min-width:0;overflow-wrap:break-word}
-.src{margin:0;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
+.src{margin:0;max-width:100%;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
 .src .body{margin-top:var(--card-stack);font:var(--fs-2)/var(--lh-body) var(--serif);color:var(--text);overflow-wrap:break-word}
-.src .body ul{margin:var(--sp-2) 0 0;padding-left:var(--sp-5);list-style:disc}
+.src .body ul{margin:0;padding-left:var(--sp-5);list-style:disc}
 .src .body li{margin:0 0 var(--sp-2);padding-left:var(--sp-1)}
 .src .body li:last-child{margin-bottom:0}
 .src .body p{margin:0 0 var(--card-stack)}
 .src .body p:last-child{margin-bottom:0}
-.src .body a{color:var(--hover)}
-.src .body a:hover{color:var(--hover)}
 
 /* ---------- scroll-spy, marginalia ---------- */
 /* заголовки заполняют ширину; balance давал ранний перенос */
@@ -694,7 +593,7 @@ h1,h2,h3{text-wrap:wrap}
 @media (min-width:1530px){
   .card{position:relative}
   .card .marg{position:absolute;top:var(--hair);left:calc(100% + var(--marg-gap));width:var(--marg-w)}
-  .card > .rows .row:has([data-k="note"]){display:none}
+  .card .rows .row:has([data-k="note"]){display:none}
 }
 @media (max-width:1529px){
   .card .marg{display:none}
@@ -713,34 +612,8 @@ h1,h2,h3{text-wrap:wrap}
 .empty button{margin-top:var(--sp-3);padding:var(--sp-2) var(--sp-4);border:var(--line-w) solid var(--line);border-radius:var(--radius-sm);background:none;color:var(--text);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer;transition:border-color .15s,color .15s}
 .empty button:hover{border-color:var(--ink);color:var(--ink)}
 .foot{max-width:var(--measure);margin:var(--sp-10) auto 0;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
-.foot a{color:var(--hover)}
-.foot a:hover{color:var(--hover)}
 .foot-legal{text-align:center;margin:var(--sp-4) auto var(--sp-8);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
-.foot-legal a{color:var(--faint);text-decoration:none}
-.foot-legal a:hover{color:var(--hover)}
-body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var(--sp-5)}
-.privacy-main{width:min(36rem,100%);gap:var(--sp-5)}
-.privacy-main .login-hint{margin-bottom:var(--sp-1)}
-.privacy-section{margin:0;text-align:start}
-.privacy-section h2{
-  margin:0 0 var(--sp-2);
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
-  color:var(--ink);
-  letter-spacing:.02em;
-  text-transform:uppercase;
-}
-.privacy-section p{
-  margin:0 0 var(--sp-2);
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-body) var(--sans);
-  color:var(--mut);
-  text-wrap:pretty;
-}
-.privacy-section p:last-child{margin-bottom:0}
-.privacy-section a{color:var(--hover)}
-.privacy-section a:hover{color:var(--hover-2)}
-.privacy-section code{font-family:var(--mono);font-size:var(--fs-ui)}
-.meta-line a{color:var(--hover)}
-.meta-line a:hover{color:var(--hover)}
+.foot-legal a:hover{color:var(--ink)}
 
 /* noscript / doc */
 .doc{max-width:var(--measure);margin:0 auto;padding:0 var(--sp-6) var(--sp-10)}
@@ -749,8 +622,8 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
 .doc-head .stat,.meta-line{margin:var(--sp-3) 0;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
 .meta-line{margin:0 0 var(--sp-3)}
 .doc-head .fork-note{margin:var(--sp-3) 0 0}
-.doc a{color:var(--hover)}
-.src .body a:hover,.hint a:hover,.foot a:hover,.meta-line a:hover,.doc a:hover{color:var(--hover-2)}
+.doc a:not(.anchor),.hint a{color:var(--ink);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:from-font}
+:is(.doc,.hint) a:is(:hover,:active){text-decoration-thickness:.11em}
 
 /* ---------- mobile (bp 1100 / 560 — literals required) ---------- */
 @media (max-width:1099px){
@@ -758,8 +631,8 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
   .sidebar{inset:calc(var(--nav-h) + var(--sp-1)) auto var(--sp-2) var(--sp-2);width:min(var(--side-w-open),86vw);transform:translateX(-110%);opacity:0}
   [dir=rtl] .sidebar{left:auto;right:var(--sp-2);transform:translateX(110%)}
   .sidebar.open,[dir=rtl] .sidebar.open{transform:none;opacity:1}
-  .sidebar :is(.sec-link,.chip,.toggle,.reset){min-height:44px}
-  .content{padding:calc(var(--nav-h) + var(--content-pad-top-sm)) var(--content-pad-x-sm) var(--sp-11);transition:none}
+  .sidebar .sec-link{min-height:44px}
+  .content{--content-pad-top:var(--content-pad-top-sm);padding:calc(var(--nav-h) + var(--content-pad-top)) var(--content-pad-x-sm) var(--sp-11);transition:none}
   .badges,.human,.rows,.src{margin-left:0}
 }
 @media (max-width:560px){
@@ -767,11 +640,15 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
   .content{padding-left:var(--sp-4);padding-right:var(--sp-4)}
   .doc{padding-left:0;padding-right:0}
   .lang-dd>summary{padding-inline:6px 2px}
-  .search input{padding-inline:32px 8px}
+  .nav .search{z-index:1;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .search input{
+    flex:none;padding-inline:32px 8px;background:var(--glass);box-shadow:var(--rim);
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+  }
+  .search input:focus{width:calc(100vw - 68px);background:var(--pop-bg)}
   .search input::placeholder{font-size:14px}
-  .search svg{inset-inline-start:9px;width:17px}
-  .search:focus-within:has(input:not(:placeholder-shown)){position:absolute;inset-inline:60px var(--sp-2);z-index:1;background:var(--pop-bg)}
-  .nav-in:has(input:focus:not(:placeholder-shown)) .nav-r{visibility:hidden}
+  .search svg{z-index:1;inset-inline-start:9px;width:17px}
+  .search:focus-within + .nav-r{visibility:hidden;opacity:0;pointer-events:none}
   .doc-head h1{font-size:var(--fs-4)}
   .sec-h h2{font-size:var(--fs-3)}
 }
@@ -782,20 +659,34 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
   .lang-dd>summary{width:var(--icon-btn);padding:0}
 }
 @container (width < 102px){
-  .search input::placeholder{color:transparent}
-  .search svg{inset-inline-start:calc(50% - 8.5px)}
-  .search input{padding-inline:0;text-align:center;color:transparent;caret-color:transparent}
-  .search input::-webkit-search-cancel-button{display:none}
+  .search input:not(:focus)::placeholder{color:transparent}
+  .search:not(:focus-within) svg{inset-inline-start:calc(50% - 8.5px)}
+  .search input:not(:focus){padding-inline-start:calc(50% + 12px);color:transparent;caret-color:transparent}
+  .search input:not(:focus)::-webkit-search-cancel-button{display:none}
   .search:has(input:not(:placeholder-shown)) svg{color:var(--ink)}
-  .search:has(input:not(:placeholder-shown))::after{content:"";position:absolute;top:10px;inset-inline-start:calc(50% + 8px);width:6px;height:6px;border-radius:50%;background:var(--ink);pointer-events:none}
+  .search input:not(:focus,:placeholder-shown){background-image:radial-gradient(circle at calc(50% + 11px) 13px,var(--ink) 2.5px,transparent 3px);background-size:100cqi 100%;background-repeat:no-repeat}
+  [dir=rtl] .search input:not(:focus,:placeholder-shown){background-position:right}
 }
 @media (hover:hover){
-  .nav :is(.icon-btn,summary,.lang-menu button):hover,.sidebar .sec-link:not(.spy-on,[aria-pressed=true]):hover{background-color:var(--wash);color:var(--ink)}
+  .nav :is(.icon-btn,summary,.lang-menu :is(a,button)):hover,.sidebar .sec-link:not(.spy-on,[aria-pressed=true]):hover{background-color:var(--wash);color:var(--ink)}
   .nav .menu-btn:hover{background-color:var(--rail)}
-  .nav-r [aria-pressed=true]:hover,.nav details[open]>summary:hover{background-color:var(--selected)}
+  .nav details[open]>summary:hover{background-color:var(--selected)}
 }
 @media (prefers-reduced-motion:no-preference){
   :root{--theme:.22s cubic-bezier(.4,0,.2,1);--surface:background-color var(--theme),box-shadow var(--theme)}
+  .card:not(.in-range){--theme:0s;--control-fade:0s}
+  .book-enter,.doc-head,.stat:not(:has(.skel-stat)),.empty:not([hidden]){animation:ink-in .18s ease-out}
+  .card mark{animation:mark-in .14s ease-out}
+  #cnt>span{animation:ink-in .14s ease-out}
+  .htlb-actions{animation:ink-in .16s ease-out}
+  .skel-exit{animation:ink-out .18s ease-out both}
+  .card-h.linked{position:relative;isolation:isolate}
+  .card-h.linked::before{
+    content:"";position:absolute;inset:calc(0px - var(--sp-1)) 0;z-index:-1;
+    border-radius:var(--radius);background:color-mix(in srgb,var(--ink) 7%,transparent);
+    pointer-events:none;animation:advice-link 1.2s ease-out both;
+  }
+  .skel-sec,.skel-nav-row{animation:skel-pulse 1.2s ease-in-out infinite}
   body{transition:background-color var(--theme)}
   .doc :where(h1,h2,h3,p,a:not(.anchor),.intro,.row,.idx,.badge,.src,.marg,.mt,.meta-line,.stat),
   .sidebar :where(.side-title,.gt,small,.sec-no,i,.hint),.search input,.search input::placeholder,.foot,.foot-legal{transition:color var(--theme)}
@@ -806,11 +697,54 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
     .search{transition:translate var(--slide),width var(--slide),var(--surface),color var(--theme)}
     .content>.doc{transition:translate var(--slide),width var(--slide)}
   }
+  .reveal{overflow:clip;overflow-clip-margin:var(--sp-1);transition:grid-template-rows .3s var(--ease),opacity .18s ease-out}
+  .src:not([open])>.reveal,.reveal[inert]{grid-template-rows:minmax(0,0fr);opacity:0;transition-duration:.24s,.18s}
+  .src:not([open])>.reveal{transition:none}
+  @starting-style{
+    html.compact .expanded>.reveal,.src[open]>.reveal{grid-template-rows:minmax(0,0fr);opacity:0}
+  }
+  .card-expand{height:1lh}
+  .switching-view>.card-expand{
+    display:flex;align-items:baseline;gap:var(--sp-2);overflow:clip;
+    transition:height .24s var(--ease),margin-bottom .24s var(--ease),opacity .18s ease-out;
+  }
+  .switching-view>.card-expand[inert]{height:0;margin-bottom:calc(0px - var(--card-stack));opacity:0}
+  @starting-style{
+    html.compact .switching-view>.card-expand{height:0;margin-bottom:calc(0px - var(--card-stack));opacity:0}
+    html:not(.compact) .switching-view:not(.expanded)>.reveal{grid-template-rows:minmax(0,0fr);opacity:0}
+  }
+  .compact-btn,.src summary,.card-expand,.htlb-vote{-webkit-tap-highlight-color:transparent}
+  .src summary::before,.card-expand::before{transition:transform .24s var(--ease)}
+  .src summary[aria-expanded=false]::before{transform:rotate(-45deg)}
+  .htlb-vote{transition:scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),color var(--control-fade,.15s),opacity .15s}
+  .htlb-vote:enabled:active{scale:.96;--press:80ms ease-out}
+  .htlb-vote.tapped::before{animation:vote-tap .26s ease-out}
+  @keyframes vote-tap{
+    from{scale:.88}
+    42%{scale:1.16}
+    to{scale:1}
+  }
   .nav .menu-btn{--button-bg:var(--surface)}
-  .nav :is(.icon-btn,summary,.lang-menu button),.sidebar :is(.sec-link,.chip,.reset){transition:scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),var(--button-bg,background-color .16s),color .16s,translate var(--slide)}
+  .nav :is(.icon-btn,summary,.lang-menu :is(a,button)),.sidebar :is(.sec-link,.chip,.reset){transition:scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),var(--button-bg,background-color .16s),color .16s,translate var(--slide)}
   .nav svg{transition:transform .25s var(--ease),opacity .16s,color .16s}
+  .compact-btn svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.22),opacity .18s ease-out,color .16s}
   .nav :is(.icon-btn,summary):active{scale:.96;--press:80ms ease-out}
-  .sidebar :is(.sec-link,.chip,.reset):active,.lang-menu button:active{scale:.97;--press:80ms ease-out}
+  .sidebar :is(.sec-link,.reset):active,.lang-menu :is(a,button):active{scale:.97;--press:80ms ease-out}
+  .sec-links::before{transition:transform .26s var(--ease),background-color var(--theme)}
+  .chip,.toggle{-webkit-tap-highlight-color:transparent}
+  .chip::before,.toggle input,.chip::after,.toggle::after{
+    transition:scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),border-color .16s,background-color .16s;
+  }
+  .chip::after,.toggle::after{transition:clip-path .14s ease-out,scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),background-color var(--theme)}
+  .chip[aria-pressed=true]::after,.toggle:has(input:checked)::after{transition-duration:.18s,.26s,.22s}
+  .chip:active::before,.toggle:active input,.chip:active::after,.toggle:active::after{scale:.9;--press:80ms ease-out}
+  @media (max-width:560px){
+    .nav .search input{transition:width .24s var(--ease),padding-inline-start .26s var(--ease),var(--surface),color .1s ease-out}
+    .nav .search input:focus{transition-duration:.3s,.26s,.22s,.22s,.18s}
+    .nav .search svg{transition:inset-inline-start .26s var(--ease),color .16s}
+    .nav-r{transition:opacity .18s ease-out .08s,visibility 0s}
+    .search:focus-within + .nav-r{transition:opacity .14s ease-out,visibility 0s .14s}
+  }
   .nav details[open] .lang-menu{transition:opacity .18s var(--ease),transform .18s var(--ease)}
   @starting-style{
     .nav details[open] .lang-menu{opacity:0;transform:translateY(-6px) scale(.96)}
@@ -828,7 +762,7 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
    ============================================================ */
 #upd-days{appearance:none;-webkit-appearance:none;border:var(--line-w) solid var(--line);border-radius:var(--radius);padding:var(--sp-1) var(--sp-4) var(--sp-1) var(--sp-2);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23767676' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right var(--sp-1) center/var(--sp-2);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);font-variant-numeric:tabular-nums;color:var(--mut);cursor:pointer;transition:border-color .15s,color .15s}
 #upd-days:hover{border-color:var(--mut);color:var(--ink)}
-#upd-days:focus-visible{outline:var(--line-w) solid var(--hover);outline-offset:var(--focus-off)}
+#upd-days:focus-visible{outline:var(--line-w) solid var(--ink);outline-offset:var(--focus-off)}
 
 /* ============================================================
    Самопроверка (режим ?mode=selfcheck): вопрос по одному пункту,
@@ -861,11 +795,7 @@ body.login-page .foot-legal{margin-top:0;margin-bottom:var(--sp-8);padding:0 var
 .sc-top small{display:block;color:var(--faint);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);margin-top:var(--hair)}
 
 </style>
-<link rel="stylesheet" href="/assets/reading.css">
-<noscript><style>
-.nav,.sidebar,.doc-head .meta-line,.doc-head .stat,#list,.foot{display:none}
-html body main.content{padding:1.25rem}
-</style></noscript>
+<noscript><link rel="stylesheet" href="/assets/reading.css"></noscript>
 </head>
 <body>
 
@@ -880,16 +810,8 @@ html body main.content{padding:1.25rem}
     </label>
     <div class="nav-r">
       <details class="lang-dd" id="lang">
-        <summary title="Language / Язык / 语言" aria-label="Выбрать язык"><span id="lang-label">РУ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <div class="lang-menu" role="menu">
-          <button type="button" role="menuitem" data-lang="en">English</button>
-          <button type="button" role="menuitem" data-lang="ru">Русский</button>
-          <button type="button" role="menuitem" data-lang="zh">中文</button>
-          <button type="button" role="menuitem" data-lang="es">Español</button>
-          <button type="button" role="menuitem" data-lang="pt">Português</button>
-          <button type="button" role="menuitem" data-lang="ar">العربية</button>
-          <button type="button" role="menuitem" data-lang="id">Bahasa Indonesia</button>
-        </div>
+        <summary title="Elegir idioma" aria-label="Elegir idioma"><span id="lang-label">ES</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="lang-menu"><div class="editions" dir="ltr"><a lang="en" hreflang="en" href="/en/">English</a> <a lang="ru" hreflang="ru" href="/ru/">Русский</a> <a lang="zh-CN" hreflang="zh" href="/zh/">中文</a> <a lang="es" hreflang="es" href="/es/" aria-current="page">Español</a> <a lang="pt-BR" hreflang="pt" href="/pt/">Português</a> <a lang="ar" hreflang="ar" href="/ar/">العربية</a> <a lang="id" hreflang="id" href="/id/">Bahasa Indonesia</a></div></div>
       </details>
       <button type="button" class="icon-btn compact-btn" id="compact" aria-pressed="false" aria-label="Краткий вид" title="Краткий вид"><svg class="ico-compact" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg><svg class="ico-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></button>
       <button type="button" class="icon-btn theme-btn" id="theme" aria-label="Переключить тёмную тему" title="Переключить тёмную тему"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="m6.34 17.66-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
@@ -909,21 +831,45 @@ html body main.content{padding:1.25rem}
 <aside class="sidebar" id="sidebar" data-nosnippet>
 <div class="side-scroll">
   <a class="title side-title" href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6c-3-2-6.5-2.5-10-1v14c3.5-1.5 7-1 10 1 3-2 6.5-2.5 10-1V5c-3.5-1.5-7-1-10 1v14"/></svg></span><span>Пособие по выгодной жизни</span></a>
-  <div class="group">
-    <div class="sec-links" id="f-sec" data-dim="sec" aria-busy="true">
-      <div class="skel-nav" id="skel-nav" aria-hidden="true"></div>
-      <script>
-      (function(){
-        var sk=document.getElementById('skel-nav'); if(!sk) return;
-        var W=[42,88,62,74,55,70,48,81,66,58,76,44,69,83,51,72,60,77,53,64,79,47,71,56,85,50,68,73,59,80,46,65,78,54];
-        var html='', i;
-        for(i=0;i<W.length;i++){
-          html+='<div class="skel-nav-row"><i class="skel-bar" style="width:'+W[i]+'%"></i><i class="skel-bar skel-bar-sm" style="width:1.4rem"></i></div>';
-        }
-        sk.innerHTML=html;
-      })();
-      </script>
-    </div>
+  <div class="group load-slot">
+    <div class="skel-nav" id="skel-nav" aria-hidden="true"></div>
+    <nav class="sec-links" id="f-sec" data-dim="sec" aria-label="Secciones">
+      <a class="sec-link" data-v="1" href="/es/chapters/01/"><span class="sec-no">1.</span> <span>Cómo evitar una muerte prematura</span></a>
+      <a class="sec-link" data-v="2" href="/es/chapters/02/"><span class="sec-no">2.</span> <span>Cómo evitar una muerte lenta</span></a>
+      <a class="sec-link" data-v="3" href="/es/chapters/03/"><span class="sec-no">3.</span> <span>No desperdicies energía ni tiempo</span></a>
+      <a class="sec-link" data-v="4" href="/es/chapters/04/"><span class="sec-no">4.</span> <span>No malgastes el tiempo</span></a>
+      <a class="sec-link" data-v="5" href="/es/chapters/05/"><span class="sec-no">5.</span> <span>No desperdicie el dinero</span></a>
+      <a class="sec-link" data-v="6" href="/es/chapters/06/"><span class="sec-no">6.</span> <span>Lista de prácticas que no sirven para nada</span></a>
+      <a class="sec-link" data-v="7" href="/es/chapters/07/"><span class="sec-no">7.</span> <span>Cómo vivir cuando no tienes dinero</span></a>
+      <a class="sec-link" data-v="8" href="/es/chapters/08/"><span class="sec-no">8.</span> <span>No arriesgue su seguridad ni sus bienes: leyes y protección patrimonial</span></a>
+      <a class="sec-link" data-v="9" href="/es/chapters/09/"><span class="sec-no">9.</span> <span>Errores legales que la gente común suele cometer</span></a>
+      <a class="sec-link" data-v="10" href="/es/chapters/10/"><span class="sec-no">10.</span> <span>¿Vale la pena enamorarse y casarse?</span></a>
+      <a class="sec-link" data-v="11" href="/es/chapters/11/"><span class="sec-no">11.</span> <span>Las líneas rojas que los programadores y los técnicos suelen pisar</span></a>
+      <a class="sec-link" data-v="12" href="/es/chapters/12/"><span class="sec-no">12.</span> <span>Emprender y hacer negocios: no te juegues el patrimonio familiar</span></a>
+      <a class="sec-link" data-v="13" href="/es/chapters/13/"><span class="sec-no">13.</span> <span>Emergencias: qué hacer primero</span></a>
+      <a class="sec-link" data-v="14" href="/es/chapters/14/"><span class="sec-no">14.</span> <span>Cuentas y seguridad de la información</span></a>
+      <a class="sec-link" data-v="15" href="/es/chapters/15/"><span class="sec-no">15.</span> <span>Alquilar o comprar una vivienda</span></a>
+      <a class="sec-link" data-v="16" href="/es/chapters/16/"><span class="sec-no">16.</span> <span>Cómo vivir después de un diagnóstico de enfermedad crónica</span></a>
+      <a class="sec-link" data-v="17" href="/es/chapters/17/"><span class="sec-no">17.</span> <span>Tener personas mayores en casa</span></a>
+      <a class="sec-link" data-v="18" href="/es/chapters/18/"><span class="sec-no">18.</span> <span>¿Vale la pena tener hijos?</span></a>
+      <a class="sec-link" data-v="19" href="/es/chapters/19/"><span class="sec-no">19.</span> <span>Empleo, salida del empleo y accidentes de trabajo</span></a>
+      <a class="sec-link" data-v="20" href="/es/chapters/20/"><span class="sec-no">20.</span> <span>Cómo cuidar a un recién nacido</span></a>
+      <a class="sec-link" data-v="21" href="/es/chapters/21/"><span class="sec-no">21.</span> <span>Salir del país, viajar y seguridad en el exterior</span></a>
+      <a class="sec-link" data-v="22" href="/es/chapters/22/"><span class="sec-no">22.</span> <span>Cómo relajarse: lugares de ocio y reducción del estrés</span></a>
+      <a class="sec-link" data-v="23" href="/es/chapters/23/"><span class="sec-no">23.</span> <span>¿Qué habilidades merece la pena aprender?</span></a>
+      <a class="sec-link" data-v="24" href="/es/chapters/24/"><span class="sec-no">24.</span> <span>Ir al médico: cómo gastar menos y evitar rodeos</span></a>
+      <a class="sec-link" data-v="25" href="/es/chapters/25/"><span class="sec-no">25.</span> <span>Qué hay que gestionar cuando alguien fallece</span></a>
+      <a class="sec-link" data-v="26" href="/es/chapters/26/"><span class="sec-no">26.</span> <span>Crear un sitio web o una plataforma: permisos, registro (备案) y servidores</span></a>
+      <a class="sec-link" data-v="27" href="/es/chapters/27/"><span class="sec-no">27.</span> <span>Embarazo y parto: desde el diagnóstico del embarazo hasta el alta y los trámites</span></a>
+      <a class="sec-link" data-v="28" href="/es/chapters/28/"><span class="sec-no">28.</span> <span>No arruines tu salud por la apariencia</span></a>
+      <a class="sec-link" data-v="29" href="/es/chapters/29/"><span class="sec-no">29.</span> <span>Después de un golpe fuerte de la vida</span></a>
+      <a class="sec-link" data-v="30" href="/es/chapters/30/"><span class="sec-no">30.</span> <span>Los niños en edad escolar</span></a>
+      <a class="sec-link" data-v="31" href="/es/chapters/31/"><span class="sec-no">31.</span> <span>Qué caminos hay después de los 18 años</span></a>
+      <a class="sec-link" data-v="32" href="/es/chapters/32/"><span class="sec-no">32.</span> <span>Estudiar en el extranjero: estatus de visa, trabajo, seguros y certificación del título al volver</span></a>
+      <a class="sec-link" data-v="33" href="/es/chapters/33/"><span class="sec-no">33.</span> <span>Cómo vivir tras quedar discapacitado</span></a>
+      <a class="sec-link" data-v="34" href="/es/chapters/34/"><span class="sec-no">34.</span> <span>No se intoxiquen con los medicamentos que tienen en casa</span></a>
+      <a class="sec-link" data-v="35" href="/es/chapters/35/"><span class="sec-no">35.</span> <span>Grandes catástrofes: ¿hasta qué punto conviene prepararse?</span></a>
+    </nav>
   </div>
   <div class="group">
     <div class="gt">Выгода/затраты <small>Оценка автора, сравнима в рамках одной категории</small></div>
@@ -1010,50 +956,6 @@ html body main.content{padding:1.25rem}
       <h1>Guía de la vida al mejor precio</h1>
       <p>Cada recomendación responde a dos preguntas: qué cuesta — y qué devuelve.</p>
       <p>A quién llega el beneficio también está por niveles: primero tú mismo, luego tu cónyuge y la familia directa, después amigos y colegas; los extraños van al final. «Final» no significa «cero»: la probabilidad de retorno es menor y hay que sopesar los riesgos junto con el beneficio.</p>
-      <div id="chapter-index">
-<details open>
-<summary>Secciones (35)</summary>
-<div class="editions" dir="ltr"><a lang="en" hreflang="en" href="/en/">English</a> <a lang="ru" hreflang="ru" href="/ru/">Русский</a> <a lang="zh-CN" hreflang="zh" href="/zh/">中文</a> <a lang="es" hreflang="es" href="/es/" aria-current="page">Español</a> <a lang="pt-BR" hreflang="pt" href="/pt/">Português</a> <a lang="ar" hreflang="ar" href="/ar/">العربية</a> <a lang="id" hreflang="id" href="/id/">Bahasa Indonesia</a></div>
-<ul>
-<li><a href="/es/chapters/01/">1. Cómo evitar una muerte prematura</a></li>
-<li><a href="/es/chapters/02/">2. Cómo evitar una muerte lenta</a></li>
-<li><a href="/es/chapters/03/">3. No desperdicies energía ni tiempo</a></li>
-<li><a href="/es/chapters/04/">4. No malgastes el tiempo</a></li>
-<li><a href="/es/chapters/05/">5. No desperdicie el dinero</a></li>
-<li><a href="/es/chapters/06/">6. Lista de prácticas que no sirven para nada</a></li>
-<li><a href="/es/chapters/07/">7. Cómo vivir cuando no tienes dinero</a></li>
-<li><a href="/es/chapters/08/">8. No arriesgue su seguridad ni sus bienes: leyes y protección patrimonial</a></li>
-<li><a href="/es/chapters/09/">9. Errores legales que la gente común suele cometer</a></li>
-<li><a href="/es/chapters/10/">10. ¿Vale la pena enamorarse y casarse?</a></li>
-<li><a href="/es/chapters/11/">11. Las líneas rojas que los programadores y los técnicos suelen pisar</a></li>
-<li><a href="/es/chapters/12/">12. Emprender y hacer negocios: no te juegues el patrimonio familiar</a></li>
-<li><a href="/es/chapters/13/">13. Emergencias: qué hacer primero</a></li>
-<li><a href="/es/chapters/14/">14. Cuentas y seguridad de la información</a></li>
-<li><a href="/es/chapters/15/">15. Alquilar o comprar una vivienda</a></li>
-<li><a href="/es/chapters/16/">16. Cómo vivir después de un diagnóstico de enfermedad crónica</a></li>
-<li><a href="/es/chapters/17/">17. Tener personas mayores en casa</a></li>
-<li><a href="/es/chapters/18/">18. ¿Vale la pena tener hijos?</a></li>
-<li><a href="/es/chapters/19/">19. Empleo, salida del empleo y accidentes de trabajo</a></li>
-<li><a href="/es/chapters/20/">20. Cómo cuidar a un recién nacido</a></li>
-<li><a href="/es/chapters/21/">21. Salir del país, viajar y seguridad en el exterior</a></li>
-<li><a href="/es/chapters/22/">22. Cómo relajarse: lugares de ocio y reducción del estrés</a></li>
-<li><a href="/es/chapters/23/">23. ¿Qué habilidades merece la pena aprender?</a></li>
-<li><a href="/es/chapters/24/">24. Ir al médico: cómo gastar menos y evitar rodeos</a></li>
-<li><a href="/es/chapters/25/">25. Qué hay que gestionar cuando alguien fallece</a></li>
-<li><a href="/es/chapters/26/">26. Crear un sitio web o una plataforma: permisos, registro (备案) y servidores</a></li>
-<li><a href="/es/chapters/27/">27. Embarazo y parto: desde el diagnóstico del embarazo hasta el alta y los trámites</a></li>
-<li><a href="/es/chapters/28/">28. No arruines tu salud por la apariencia</a></li>
-<li><a href="/es/chapters/29/">29. Después de un golpe fuerte de la vida</a></li>
-<li><a href="/es/chapters/30/">30. Los niños en edad escolar</a></li>
-<li><a href="/es/chapters/31/">31. Qué caminos hay después de los 18 años</a></li>
-<li><a href="/es/chapters/32/">32. Estudiar en el extranjero: estatus de visa, trabajo, seguros y certificación del título al volver</a></li>
-<li><a href="/es/chapters/33/">33. Cómo vivir tras quedar discapacitado</a></li>
-<li><a href="/es/chapters/34/">34. No se intoxiquen con los medicamentos que tienen en casa</a></li>
-<li><a href="/es/chapters/35/">35. Grandes catástrofes: ¿hasta qué punto conviene prepararse?</a></li>
-</ul>
-</details>
-</div>
-      <script>document.querySelector('#chapter-index details').open=false;</script>
       <p class="meta-line" data-nosnippet id="feedback-line-useful">
         <span aria-hidden="true">💡</span>
         <span id="fb-useful">Понравилась рекомендация — поставьте 👍 (не понравилась — 👎): так видно, что реально помогает</span>
@@ -1070,41 +972,14 @@ html body main.content{padding:1.25rem}
       <p class="meta-line fork-note" id="fork-note"></p>
       <div class="stat" aria-live="polite">Показано <span id="cnt"><i class="skel-bar skel-stat" aria-hidden="true"></i><span class="stat-fallback">–</span></span> из <span id="tot"><i class="skel-bar skel-stat" aria-hidden="true"></i><span class="stat-fallback">–</span></span></div>
     </div>
-    <div id="list" aria-busy="true">
+    <div class="load-slot">
       <div class="skel" id="skel" aria-hidden="true"></div>
-      <script>
-      (function(){
-        var sk=document.getElementById('skel'); if(!sk) return;
-        var H=[[42,3],[48,3],[36,3],[55,3],[40,3],[50,3]];
-        var C=[
-          [72,100,88,92,78],[64,96,70,85,60],[68,100,82,90,74],
-          [58,94,76,88,66],[75,98,84,91,71],[61,95,68,80,55],
-          [70,100,80,86,72],[66,97,73,89,63],[77,99,85,93,69]
-        ];
-        function card(a){
-          return '<div class="skel-card">'
-            +'<i class="skel-bar" style="width:'+a[0]+'%"></i>'
-            +'<i class="skel-bar skel-bar-body" style="width:'+a[1]+'%"></i>'
-            +'<i class="skel-bar skel-bar-body" style="width:'+a[2]+'%"></i>'
-            +'<i class="skel-bar skel-bar-sm" style="width:5rem;margin-top:var(--sp-3)"></i>'
-            +'<i class="skel-bar skel-bar-body" style="width:'+a[3]+'%"></i>'
-            +'<i class="skel-bar skel-bar-sm" style="width:4.5rem;margin-top:var(--sp-3)"></i>'
-            +'<i class="skel-bar skel-bar-body" style="width:'+a[4]+'%"></i>'
-            +'</div>';
-        }
-        var html='', i, j;
-        for(i=0;i<H.length;i++){
-          html+='<div class="skel-sec"><div class="skel-h"><i class="skel-bar" style="width:'+H[i][0]+'%"></i><i class="skel-bar skel-bar-sm" style="width:3.5rem"></i></div>';
-          for(j=0;j<3;j++) html+=card(C[(i*3+j)%C.length]);
-          html+='</div>';
-        }
-        sk.innerHTML=html;
-      })();
-      </script>
-      <div class="status" id="status" hidden></div>
-      <div class="empty" id="empty" hidden>
-        Ничего не найдено. Уберите один из фильтров или попробуйте более короткий запрос.
-        <div><button type="button" id="reset2">Сбросить</button></div>
+      <div id="list" aria-busy="true">
+        <div class="status" id="status" hidden></div>
+        <div class="empty" id="empty" hidden>
+          Ничего не найдено. Уберите один из фильтров или попробуйте более короткий запрос.
+          <div><button type="button" id="reset2">Сбросить</button></div>
+        </div>
       </div>
     </div>
     <section class="sc" id="sc" hidden>
@@ -1137,7 +1012,6 @@ html body main.content{padding:1.25rem}
 const HTLB = window.__HTLB_LANGS__ || {codes:['en'], primary:'en', shortLabels:{}, menuLabels:{}, readmes:{}, ogLocales:{}, inLanguages:{}};
 const HTLB_CODES = HTLB.codes || ['en'];
 const HTLB_PRIMARY = HTLB.primary || 'en';
-const HTLB_CODE_RE = new RegExp('\\/(' + HTLB_CODES.map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?=\\/|$)');
 let LANG = HTLB_PRIMARY;
 try {
   if (window.__HTLB_LANG__) { LANG = window.__HTLB_LANG__; }
@@ -1168,12 +1042,9 @@ function fileCountPhrase(n){
   return n + ' файлов';
 }
 if (window.__HTLB_BASE__) { const _f=window.fetch; window.fetch=(u,o)=> _f(typeof u==='string' && !/^([a-z]+:|\/|\.\.\/)/i.test(u) ? window.__HTLB_BASE__+u : u, o); }
-window.__setLang = function(l){ try{localStorage.setItem('htlb-lang',l);}catch(e){}
-  const suffix = location.search + location.hash;
-  let p = location.pathname.replace(HTLB_CODE_RE, '/' + l);
-  if (!p.endsWith('/')) p += '/';
-  location.href = p + suffix;
-};
+function plainClick(e){
+  return !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
 
 /* ---------- i18n static UI ---------- */
 const I18N = {
@@ -1210,7 +1081,7 @@ const I18N = {
    errLoad:(m)=>`Не удалось загрузить текст (${m}). Проверьте, что README и каталог book/ лежат рядом с index.html.`,
    cap:true,
    allSections:'Разделы',
-   menuAria:'Открыть фильтры', sideCollapse:'Свернуть оглавление', sideExpand:'Показать оглавление', themeAria:'Переключить тёмную тему', compactAria:'Краткий вид', compactAriaOn:'Полный вид', cardExpand:'Подробнее', cardCollapse:'Свернуть', accountAria:'Аккаунт', accountSignIn:'Войти', accountGoogle:'Войти через Google', accountGithub:'Войти через GitHub', accountLogout:'Выйти', accountSignedIn:'Вы вошли', accountHint:'Войдите, чтобы на любом устройстве продолжать чтение с того места, где остановились, и сохранять оценки рекомендаций.', accountLikes:'Понравившиеся', likeLabel:'Нравится', dislikeLabel:'Не нравится', voteRateLimited:'Слишком много оценок подряд — попробуйте позже.', ghTitle:'Исходный репозиторий на GitHub', ddTitle:'Выбрать язык',
+   menuAria:'Открыть фильтры', sideCollapse:'Свернуть оглавление', sideExpand:'Показать оглавление', themeAria:'Переключить тёмную тему', compactAria:'Краткий вид', compactAriaOn:'Полный вид', cardExpand:'Подробнее', cardCollapse:'Свернуть', accountAria:'Аккаунт', accountSignIn:'Войти', accountGoogle:'Войти через Google', accountGithub:'Войти через GitHub', accountLogout:'Выйти', accountSignedIn:'Вы вошли', accountHint:'Войдите, чтобы сохранять оценки и видеть их на всех своих устройствах.', accountRatings:'Мои оценки', likeLabel:'Нравится', dislikeLabel:'Не нравится', voteRateLimited:'Слишком много оценок подряд — попробуйте позже.', ghTitle:'Исходный репозиторий на GitHub', ddTitle:'Выбрать язык',
    metaDesc:'Руководство, отсортированное по соотношению «результат/затраты»: 786 рекомендаций — здоровье и долголетие, первая помощь, деньги, защита от мошенников, правовые красные линии, работа, семья. У каждой — стоимость, эффект, уровень доказательности и первоисточник; фильтры по деньгам, времени и силе воли.',
    keywords:'здоровье,долголетие,доказательная медицина,смертность,экономия,финансы,мошенники,первая помощь,право,психология',
    author:'Как жить выгодно (перевод HowToLiveBetter)',
@@ -1250,7 +1121,7 @@ const I18N = {
    errLoad:(m)=>`Failed to load the text (${m}). Make sure the README and the book/ directory sit next to index.html.`,
    cap:true,
    allSections:'Sections',
-   menuAria:'Open filters', sideCollapse:'Collapse sidebar', sideExpand:'Expand sidebar', themeAria:'Toggle dark theme', compactAria:'Compact view', compactAriaOn:'Full view', cardExpand:'More', cardCollapse:'Collapse', accountAria:'Account', accountSignIn:'Sign in', accountGoogle:'Continue with Google', accountGithub:'Continue with GitHub', accountLogout:'Log out', accountSignedIn:'Signed in', accountHint:'Sign in so that on any of your devices you can continue reading where you left off, and keep your recommendation ratings.', accountLikes:'Liked', likeLabel:'Like', dislikeLabel:'Dislike', voteRateLimited:'Too many votes — try again later.', ghTitle:'Source repository on GitHub', ddTitle:'Choose language',
+   menuAria:'Open filters', sideCollapse:'Collapse sidebar', sideExpand:'Expand sidebar', themeAria:'Toggle dark theme', compactAria:'Compact view', compactAriaOn:'Full view', cardExpand:'More', cardCollapse:'Collapse', accountAria:'Account', accountSignIn:'Sign in', accountGoogle:'Continue with Google', accountGithub:'Continue with GitHub', accountLogout:'Log out', accountSignedIn:'Signed in', accountHint:'Sign in to keep your ratings and find them on any device.', accountRatings:'My ratings', likeLabel:'Like', dislikeLabel:'Dislike', voteRateLimited:'Too many votes — try again later.', ghTitle:'Source repository on GitHub', ddTitle:'Choose language',
    metaDesc:'A guide sorted by value for money: 786 recommendations — health and longevity, first aid, money, fraud protection, legal red lines, work, family. Each states its cost, benefit, evidence grade, and primary source; filter by money, time, and willpower.',
    keywords:'health,longevity,evidence-based medicine,mortality,saving money,personal finance,fraud,first aid,law,psychology',
    author:'HowToLiveBetter (English translation)',
@@ -1290,7 +1161,7 @@ const I18N = {
    errLoad:(m)=>`No se pudo cargar el texto (${m}). Asegúrate de que el README y el directorio book/ estén junto a index.html.`,
    cap:true,
    allSections:'Secciones',
-   menuAria:'Abrir filtros', sideCollapse:'Contraer barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Cambiar tema oscuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Más', cardCollapse:'Ocultar', accountAria:'Cuenta', accountSignIn:'Iniciar sesión', accountGoogle:'Continuar con Google', accountGithub:'Continuar con GitHub', accountLogout:'Salir', accountSignedIn:'Sesión iniciada', accountHint:'Inicia sesión para, en cualquier dispositivo, seguir leyendo donde lo dejaste y conservar tus valoraciones de las recomendaciones.', accountLikes:'Me gusta', likeLabel:'Me gusta', dislikeLabel:'No me gusta', voteRateLimited:'Demasiadas valoraciones — inténtalo más tarde.', ghTitle:'Repositorio fuente en GitHub', ddTitle:'Elegir idioma',
+   menuAria:'Abrir filtros', sideCollapse:'Contraer barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Cambiar tema oscuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Más', cardCollapse:'Ocultar', accountAria:'Cuenta', accountSignIn:'Iniciar sesión', accountGoogle:'Continuar con Google', accountGithub:'Continuar con GitHub', accountLogout:'Salir', accountSignedIn:'Sesión iniciada', accountHint:'Inicia sesión para guardar tus valoraciones y verlas en cualquier dispositivo.', accountRatings:'Mis valoraciones', likeLabel:'Me gusta', dislikeLabel:'No me gusta', voteRateLimited:'Demasiadas valoraciones — inténtalo más tarde.', ghTitle:'Repositorio fuente en GitHub', ddTitle:'Elegir idioma',
    metaDesc:'Guía ordenada por relación valor-precio: 786 recomendaciones — salud y longevidad, primeros auxilios, dinero, protección contra fraudes, límites legales, trabajo, familia. Cada una indica costo, beneficio, nivel de evidencia y fuente primaria; filtra por dinero, tiempo y voluntad.',
    keywords:'salud,longevidad,medicina basada en evidencia,mortalidad,ahorrar dinero,finanzas personales,fraude,primeros auxilios,ley,psicología',
    about:['salud','longevidad','finanzas personales','primeros auxilios','ley','protección del consumidor'],
@@ -1330,7 +1201,7 @@ const I18N = {
    errLoad:(m)=>`Não foi possível carregar o texto (${m}). Confira se o README e o diretório book/ estão ao lado de index.html.`,
    cap:true,
    allSections:'Seções',
-   menuAria:'Abrir filtros', sideCollapse:'Recolher barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Alternar tema escuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Mais', cardCollapse:'Recolher', accountAria:'Conta', accountSignIn:'Entrar', accountGoogle:'Continuar com Google', accountGithub:'Continuar com GitHub', accountLogout:'Sair', accountSignedIn:'Sessão iniciada', accountHint:'Entre para, em qualquer dispositivo, continuar a leitura de onde parou e guardar suas avaliações das recomendações.', accountLikes:'Curtidas', likeLabel:'Curtir', dislikeLabel:'Não curtir', voteRateLimited:'Avaliações demais — tente novamente mais tarde.', ghTitle:'Repositório fonte no GitHub', ddTitle:'Escolher idioma',
+   menuAria:'Abrir filtros', sideCollapse:'Recolher barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Alternar tema escuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Mais', cardCollapse:'Recolher', accountAria:'Conta', accountSignIn:'Entrar', accountGoogle:'Continuar com Google', accountGithub:'Continuar com GitHub', accountLogout:'Sair', accountSignedIn:'Sessão iniciada', accountHint:'Entre para salvar suas avaliações e vê-las em qualquer dispositivo.', accountRatings:'Minhas avaliações', likeLabel:'Curtir', dislikeLabel:'Não curtir', voteRateLimited:'Avaliações demais — tente novamente mais tarde.', ghTitle:'Repositório fonte no GitHub', ddTitle:'Escolher idioma',
    metaDesc:'Guia ordenado por custo-benefício: 786 recomendações — saúde e longevidade, primeiros socorros, dinheiro, proteção contra fraudes, limites legais, trabalho, família. Cada uma indica custo, benefício, nível de evidência e fonte primária; filtre por dinheiro, tempo e força de vontade.',
    keywords:'saúde,longevidade,medicina baseada em evidências,mortalidade,economizar dinheiro,finanças pessoais,fraude,primeiros socorros,direito,psicologia',
    about:['saúde','longevidade','finanças pessoais','primeiros socorros','direito','proteção do consumidor'],
@@ -1370,7 +1241,7 @@ const I18N = {
    errLoad:(m)=>`Gagal memuat isi (${m}). Pastikan README dan folder book/ ada di samping index.html.`,
    cap:true, allSections:'Semua bab',
    readmeHref:'README.id.md', readmeTitle:'Buka README bahasa Indonesia',
-   menuAria:'Buka filter', sideCollapse:'Tutup daftar bab', sideExpand:'Tampilkan daftar bab', themeAria:'Ganti tema gelap', compactAria:'Tampilan ringkas', compactAriaOn:'Tampilan penuh', cardExpand:'Selengkapnya', cardCollapse:'Sembunyikan', accountAria:'Akun', accountSignIn:'Masuk', accountGoogle:'Lanjut dengan Google', accountGithub:'Lanjut dengan GitHub', accountLogout:'Keluar', accountSignedIn:'Sudah masuk', accountHint:'Masuk agar di perangkat mana pun Anda bisa lanjut membaca dari tempat terakhir, dan menyimpan penilaian pada rekomendasi.', accountLikes:'Yang saya suka', likeLabel:'Suka', dislikeLabel:'Tidak suka', voteRateLimited:'Terlalu banyak penilaian — coba lagi nanti.', ghTitle:'Repo sumber di GitHub', ddTitle:'Pilih bahasa',
+   menuAria:'Buka filter', sideCollapse:'Tutup daftar bab', sideExpand:'Tampilkan daftar bab', themeAria:'Ganti tema gelap', compactAria:'Tampilan ringkas', compactAriaOn:'Tampilan penuh', cardExpand:'Selengkapnya', cardCollapse:'Sembunyikan', accountAria:'Akun', accountSignIn:'Masuk', accountGoogle:'Lanjut dengan Google', accountGithub:'Lanjut dengan GitHub', accountLogout:'Keluar', accountSignedIn:'Sudah masuk', accountHint:'Masuk untuk menyimpan penilaian dan melihatnya di semua perangkat Anda.', accountRatings:'Penilaian saya', likeLabel:'Suka', dislikeLabel:'Tidak suka', voteRateLimited:'Terlalu banyak penilaian — coba lagi nanti.', ghTitle:'Repo sumber di GitHub', ddTitle:'Pilih bahasa',
    metaDesc:'Panduan hidup berisi 786 saran tentang kesehatan, pertolongan pertama, uang, hukum, kerja, dan keluarga. Cari menurut biaya, waktu, usaha, dan kekuatan bukti.',
    keywords:'kesehatan,umur panjang,pertolongan pertama,keuangan,penipuan,hukum,keluarga',
    author:'HowToLiveBetter (terjemahan bahasa Indonesia)',
@@ -1410,7 +1281,7 @@ const I18N = {
    errLoad:(m)=>`تعذّر تحميل النص (${m}). تأكد من وجود README ومجلد book/ بجانب index.html.`,
    cap:false,
    allSections:'الأقسام',
-   menuAria:'افتح الفلاتر', sideCollapse:'اطوِ الشريط الجانبي', sideExpand:'اعرض الشريط الجانبي', themeAria:'بدّل المظهر الداكن', compactAria:'عرض مختصر', compactAriaOn:'عرض كامل', cardExpand:'المزيد', cardCollapse:'طيّ', accountAria:'الحساب', accountSignIn:'تسجيل الدخول', accountGoogle:'المتابعة مع Google', accountGithub:'المتابعة مع GitHub', accountLogout:'تسجيل الخروج', accountSignedIn:'أنت مسجّل الدخول', accountHint:'سجّل الدخول لتتابع القراءة من حيث توقفت على أي جهاز، وتحتفظ بتقييماتك على التوصيات.', accountLikes:'الإعجابات', likeLabel:'أعجبني', dislikeLabel:'لم يعجبني', voteRateLimited:'تقييمات كثيرة جدًا — حاول لاحقًا.', ghTitle:'المستودع الأصلي على GitHub', ddTitle:'اختر اللغة',
+   menuAria:'افتح الفلاتر', sideCollapse:'اطوِ الشريط الجانبي', sideExpand:'اعرض الشريط الجانبي', themeAria:'بدّل المظهر الداكن', compactAria:'عرض مختصر', compactAriaOn:'عرض كامل', cardExpand:'المزيد', cardCollapse:'طيّ', accountAria:'الحساب', accountSignIn:'تسجيل الدخول', accountGoogle:'المتابعة مع Google', accountGithub:'المتابعة مع GitHub', accountLogout:'تسجيل الخروج', accountSignedIn:'أنت مسجّل الدخول', accountHint:'سجّل الدخول لحفظ تقييماتك والاطّلاع عليها على جميع أجهزتك.', accountRatings:'تقييماتي', likeLabel:'أعجبني', dislikeLabel:'لم يعجبني', voteRateLimited:'تقييمات كثيرة جدًا — حاول لاحقًا.', ghTitle:'المستودع الأصلي على GitHub', ddTitle:'اختر اللغة',
    metaDesc:'دليل مرتب حسب القيمة مقابل المال: ٧٨٦ توصية — الصحة وطول العمر، الإسعافات الأولية، المال، الحماية من الاحتيال، الخطوط القانونية الحمراء، العمل، الأسرة. كل توصية تذكر التكلفة والفائدة ومستوى الدليل والمصدر الأصلي؛ صفِّ حسب المال والوقت والإرادة.',
    keywords:'الصحة,طول العمر,الطب المبني على الدليل,الوفيات,توفير المال,المالية الشخصية,الاحتيال,الإسعافات الأولية,القانون,علم النفس',
    author:'HowToLiveBetter (الترجمة العربية)',
@@ -1451,7 +1322,7 @@ const I18N = {
    errLoad:(m)=>`正文载入失败（${m}）。请确认 README 与 book/ 目录就在 index.html 旁边。`,
    cap:false,
    allSections:'小节',
-   menuAria:'打开筛选栏', sideCollapse:'收起侧栏', sideExpand:'展开侧栏', themeAria:'切换深色模式', compactAria:'简洁视图', compactAriaOn:'完整视图', cardExpand:'展开', cardCollapse:'收起', accountAria:'账户', accountSignIn:'登录', accountGoogle:'使用 Google 登录', accountGithub:'使用 GitHub 登录', accountLogout:'退出', accountSignedIn:'已登录', accountHint:'登录后，可在任意设备从上次停下的地方继续阅读，并保留你对条目的评价。', accountLikes:'赞过的', likeLabel:'赞', dislikeLabel:'踩', voteRateLimited:'操作太频繁，请稍后再试。', ghTitle:'GitHub 仓库', ddTitle:'选择语言',
+   menuAria:'打开筛选栏', sideCollapse:'收起侧栏', sideExpand:'展开侧栏', themeAria:'切换深色模式', compactAria:'简洁视图', compactAriaOn:'完整视图', cardExpand:'展开', cardCollapse:'收起', accountAria:'账户', accountSignIn:'登录', accountGoogle:'使用 Google 登录', accountGithub:'使用 GitHub 登录', accountLogout:'退出', accountSignedIn:'已登录', accountHint:'登录后即可在所有设备上查看你评价过的建议。', accountRatings:'我的评价', likeLabel:'赞', dislikeLabel:'踩', voteRateLimited:'操作太频繁，请稍后再试。', ghTitle:'GitHub 仓库', ddTitle:'选择语言',
    metaDesc:'按性价比排序的人生指南：786 条建议——健康长寿、急救、省钱、防骗、法律红线、工作、家庭。每条写明成本、收益、证据等级与原始出处，可按花钱、花时间、要毅力筛选。',
    keywords:'健康,长寿,循证医学,死亡率,省钱,个人理财,防骗,急救,法律,心理',
    author:'高性价比人生指南',
@@ -1533,7 +1404,7 @@ function applyI18n(){
   const pl=document.getElementById('privacy-link');
   if(pl){
     pl.textContent=t.privacyLink||'Privacy';
-    pl.href=(window.__HTLB_BASE__||'')+'privacy/';
+    pl.href=(window.__HTLB_BASE__||'')+'privacy/?lang='+LANG;
   }
   const chips={ratio:[['极高',t.ratio['极高']],['高',t.ratio['高']],['一般',t.ratio['一般']]],
     lens:[['死亡率',t.lens['死亡率']],['金钱',t.lens['金钱']],['时间',t.lens['时间']],['自由',t.lens['自由']]],
@@ -1548,7 +1419,6 @@ function applyI18n(){
       const hit=arr.find(([v])=>b.dataset.v===v); if(hit) b.textContent=hit[1];
     });
   }
-  document.querySelectorAll('.lang-menu button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.lang===LANG)));
   document.getElementById('lang-label').textContent=(HTLB.shortLabels&&HTLB.shortLabels[LANG])||LANG.toUpperCase();
   document.getElementById('lang').open=false;
   // nav attributes
@@ -1637,8 +1507,11 @@ for (const panel of document.querySelectorAll('.nav details')){
   });
 }
 document.getElementById('lang').addEventListener('click', e => {
-  const item = e.target.closest('button[data-lang]');
-  if (item) __setLang(item.dataset.lang);
+  const item = e.target.closest('a[hreflang]');
+  if (!item || !plainClick(e)) return;
+  e.preventDefault();
+  try { localStorage.setItem('htlb-lang', item.hreflang); } catch(e){}
+  location.href = item.href + location.search + location.hash;
 });
 document.addEventListener('click', e => {
   if (activeNavMenu && !activeNavMenu.contains(e.target)) setNavMenu(null);
@@ -1749,32 +1622,29 @@ function parseGlossary(md){
   const alt = (list) => list.map(g => escRe(g.term)).join('|');
   const parts = [];
   const latin = rows.filter(g => g.latin), cjk = rows.filter(g => !g.latin);
-  if (latin.length) parts.push(`(?<![A-Za-z0-9])(?:${alt(latin)})(?![A-Za-z0-9])`);
+  if (latin.length) parts.push(`(?:${alt(latin)})(?![A-Za-z0-9])`);
   if (cjk.length) parts.push(`(?:${alt(cjk)})`);
   GLOSS_RE = parts.length ? new RegExp(parts.join('|'), 'g') : null;
   GLOSS_BY = Object.fromEntries(rows.map(g => [g.term, g]));
   return rows;
 }
 let GLOSS_RE = null, GLOSS_BY = {};
-function termify(root){
-  if (!GLOSS_RE) return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = []; let n; while ((n = walker.nextNode())) if (!n.parentElement.closest('a,abbr')) nodes.push(n);
-  for (const node of nodes){
-    const s = node.nodeValue;
-    GLOSS_RE.lastIndex = 0;
-    if (!GLOSS_RE.test(s)) continue;
-    GLOSS_RE.lastIndex = 0;
-    const frag = document.createDocumentFragment(); let pos = 0, m;
-    while ((m = GLOSS_RE.exec(s))){
-      const g = GLOSS_BY[m[0]]; if (!g) continue;
-      if (m.index > pos) frag.appendChild(document.createTextNode(s.slice(pos, m.index)));
-      const ab = document.createElement('abbr'); ab.className = 'term'; ab.textContent = m[0]; ab.title = g.meaning; ab.tabIndex = 0; ab.dataset.term = g.term;
-      frag.appendChild(ab); pos = m.index + m[0].length;
+function termify(el, s, before = '', after = ''){
+  if (!GLOSS_RE){ el.append(s); return; }
+  GLOSS_RE.lastIndex = 0;
+  let pos = 0, m;
+  while ((m = GLOSS_RE.exec(s))){
+    const g = GLOSS_BY[m[0]];
+    if (g.latin && (/[A-Za-z0-9]/.test(s[m.index - 1] ?? before) ||
+        (GLOSS_RE.lastIndex === s.length && /[A-Za-z0-9]/.test(after)))){
+      GLOSS_RE.lastIndex = m.index + 1;
+      continue;
     }
-    if (pos < s.length) frag.appendChild(document.createTextNode(s.slice(pos)));
-    node.parentNode.replaceChild(frag, node);
+    if (m.index > pos) el.append(s.slice(pos, m.index));
+    const ab = document.createElement('abbr'); ab.className = 'term'; ab.textContent = m[0]; ab.title = g.meaning; ab.tabIndex = 0; ab.dataset.term = g.term;
+    el.appendChild(ab); pos = GLOSS_RE.lastIndex;
   }
+  if (pos < s.length) el.append(s.slice(pos));
 }
 function placePop(el, side, cx){
   const pop = document.getElementById('pop');
@@ -1861,7 +1731,12 @@ function mkLink(href, text){
 function renderText(el, text, terms, withTerms = true){
   el.textContent = '';
   let last = 0; LINK_RE.lastIndex = 0; let m;
-  const pushText = (s) => { if (s) highlightInto(el, s, terms); };
+  const pushText = (s) => {
+    if (!s) return;
+    if (!withTerms) el.append(s);
+    else if (terms.length) highlightInto(el, s, terms);
+    else termify(el, s);
+  };
   while ((m = LINK_RE.exec(text))){
     pushText(text.slice(last, m.index));
     if (m[3]){
@@ -1873,17 +1748,16 @@ function renderText(el, text, terms, withTerms = true){
     last = m.index + m[0].length;
   }
   pushText(text.slice(last));
-  if (withTerms) termify(el);
 }
 function highlightInto(el, s, terms){
-  if (!terms.length){ el.appendChild(document.createTextNode(s)); return; }
   const lower = s.toLowerCase(); let i = 0;
+  const part = (target, start, end) => termify(target, s.slice(start, end), s[start - 1], s[end]);
   while (i < s.length){
     let best = -1, bl = 0;
     for (const t of terms){ const k = lower.indexOf(t, i); if (k !== -1 && (best === -1 || k < best)) { best = k; bl = t.length; } }
-    if (best === -1){ el.appendChild(document.createTextNode(s.slice(i))); break; }
-    if (best > i) el.appendChild(document.createTextNode(s.slice(i, best)));
-    const mk = document.createElement('mark'); mk.textContent = s.slice(best, best+bl); el.appendChild(mk);
+    if (best === -1){ part(el, i, s.length); break; }
+    if (best > i) part(el, i, best);
+    const mk = document.createElement('mark'); part(mk, best, best+bl); el.appendChild(mk);
     i = best + bl;
   }
 }
@@ -1891,32 +1765,75 @@ function highlightInto(el, s, terms){
 const COST_W = { money:{'0':0,'少':1,'多':2}, time:{'少':0,'中':1,'多':2}, will:{'否':0,'些':1,'是':2} };
 /* ---------- 构建 DOM ---------- */
 let CARDS = [], BLOCKS = [];
+const shownCards = [], shownBlocks = [];
 // 卡片文字只在「上屏 + 搜索词变了」时重渲染，离屏的先记账，滚进来再补
 let CUR_TERMS = [], CUR_KEY = '';
 const CARD_OF = new WeakMap();
 const CARD_IO = new IntersectionObserver(list => {
   const t0 = performance.now(); let n = 0;
+  const nearby = [];
   for (const it of list){
     const card = CARD_OF.get(it.target); if (!card) continue;
     card.vis = it.isIntersecting;
-    if (card.vis && card.key !== CUR_KEY) { n++; renderCard(card, CUR_TERMS, CUR_KEY); }
+    card.el.classList.toggle('in-range', card.vis);
+    if (!card.vis) continue;
+    nearby.push(card);
+    if (card.key !== CUR_KEY) { n++; renderCard(card, CUR_TERMS, CUR_KEY); }
   }
+  if (nearby.length) window.HTLBInteractive?.enhanceNearby?.(nearby);
   if (n) PERF.log('дозировка карточек', t0, n + ' шт.');
 }, {rootMargin:'600px 0px'});
 function esc(s){ return s.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+function fillNavSkeleton(sk){
+  let W=[42,88,62,74,55,70,48,81,66,58,76,44,69,83,51,72,60,77,53,64,79,47,71,56,85,50,68,73,59,80,46,65,78,54];
+  let html='', i;
+  for(i=0;i<W.length;i++){
+    html+='<div class="skel-nav-row"><i class="skel-bar" style="width:'+W[i]+'%"></i><i class="skel-bar skel-bar-sm" style="width:1.4rem"></i></div>';
+  }
+  sk.innerHTML=html;
+}
+function fillBookSkeleton(sk){
+  let H=[[42,3],[48,3],[36,3],[55,3],[40,3],[50,3]];
+  let C=[
+    [72,100,88,92,78],[64,96,70,85,60],[68,100,82,90,74],
+    [58,94,76,88,66],[75,98,84,91,71],[61,95,68,80,55],
+    [70,100,80,86,72],[66,97,73,89,63],[77,99,85,93,69]
+  ];
+  function card(a){
+    return '<div class="skel-card">'
+      +'<i class="skel-bar" style="width:'+a[0]+'%"></i>'
+      +'<i class="skel-bar skel-bar-body" style="width:'+a[1]+'%"></i>'
+      +'<i class="skel-bar skel-bar-body" style="width:'+a[2]+'%"></i>'
+      +'<i class="skel-bar skel-bar-sm" style="width:5rem;margin-top:var(--sp-3)"></i>'
+      +'<i class="skel-bar skel-bar-body" style="width:'+a[3]+'%"></i>'
+      +'<i class="skel-bar skel-bar-sm" style="width:4.5rem;margin-top:var(--sp-3)"></i>'
+      +'<i class="skel-bar skel-bar-body" style="width:'+a[4]+'%"></i>'
+      +'</div>';
+  }
+  let html='', i, j;
+  for(i=0;i<H.length;i++){
+    html+='<div class="skel-sec"><div class="skel-h"><i class="skel-bar" style="width:'+H[i][0]+'%"></i><i class="skel-bar skel-bar-sm" style="width:3.5rem"></i></div>';
+    for(j=0;j<3;j++) html+=card(C[(i*3+j)%C.length]);
+    html+='</div>';
+  }
+  sk.innerHTML=html;
+}
 function build(sections){
   SECTIONS = sections;
   const list = document.getElementById('list');
   const fsec = document.getElementById('f-sec');
-  fsec.replaceChildren();
-  fsec.removeAttribute('aria-busy');
   const allBtn = document.createElement('button');
   allBtn.className = 'sec-link all'; allBtn.dataset.v = ''; allBtn.setAttribute('aria-pressed','true');
   allBtn.innerHTML = `<span>${T().allSections}</span><i>${sections.reduce((n,s)=>n+s.entries.length,0)}</i>`;
-  fsec.appendChild(allBtn);
+  fsec.prepend(allBtn);
   for (const s of sections){
-    const b = document.createElement('button'); b.className='sec-link'; b.dataset.v = s.n; b.setAttribute('aria-pressed','false');
-    b.innerHTML = `<span class="sec-no">${s.n}.</span> <span>${esc(s.title)}</span><i>${s.entries.length}</i>`; fsec.appendChild(b);
+    let b = fsec.querySelector(`a[data-v="${s.n}"]`);
+    if (!b){
+      b = document.createElement('a');
+      b.className = 'sec-link'; b.dataset.v = s.n; b.href = '#sec-' + s.n;
+      fsec.append(b);
+    }
+    b.innerHTML = `<span class="sec-no">${s.n}.</span> <span>${esc(s.title)}</span><i>${s.entries.length}</i>`;
 
     const block = document.createElement('section'); block.className='sec-block'; block.dataset.sec = s.n; block.id = 'sec-'+s.n;
     block.innerHTML = `<div class="sec-h"><h2>${s.n}. ${esc(s.title)}</h2></div><p class="intro"></p>`;
@@ -1927,14 +1844,18 @@ function build(sections){
       c.innerHTML = `
         <div class="card-h"><span class="idx">${e.n}</span><h3 class="t"></h3><a class="anchor" href="#${id}" aria-label="Ссылка на этот пункт">#</a></div>
         <div class="badges"></div>
-        <button type="button" class="card-expand" aria-expanded="false"></button>
-        <p class="human"></p>
-        <div class="rows">
-          <p class="row"><strong class="k" data-k="cost"></strong><span class="v cost"></span></p>
-          <p class="row"><strong class="k" data-k="gain"></strong><span class="v gain"></span></p>
-          <p class="row"><strong class="k" data-k="note"></strong><span class="v note"></span></p>
+        <button type="button" class="card-expand" aria-expanded="false" aria-controls="${id}-body"></button>
+        <div class="reveal" id="${id}-body">
+          <div class="card-body">
+            <p class="human"></p>
+            <div class="rows">
+              <p class="row"><strong class="k" data-k="cost"></strong><span class="v cost"></span></p>
+              <p class="row"><strong class="k" data-k="gain"></strong><span class="v gain"></span></p>
+              <p class="row"><strong class="k" data-k="note"></strong><span class="v note"></span></p>
+            </div>
+          </div>
         </div>
-        <details class="src"><summary></summary><div class="body"></div></details>`;
+        <details class="src"><summary></summary><div class="reveal"><div class="body"></div></div></details>`;
       if (window.__HTLB_V2__){
         const mg = document.createElement('aside'); mg.className = 'marg';
         mg.innerHTML = `<strong class="k"></strong><span class="mt"></span>`;
@@ -1960,11 +1881,12 @@ function build(sections){
       if (e.upd && e.upd.changed) add('updb', T().updBadge);
       block.appendChild(c);
       const card = {e, el:c, key:null, vis:false, f:{t:c.querySelector('.t'), cost:c.querySelector('.cost'), human:c.querySelector('.human'), gain:c.querySelector('.gain'), note:c.querySelector('.note'), src:c.querySelector('.src .body'), details:c.querySelector('.src'), srcSum:c.querySelector('.src summary')}};
+      card.f.srcSum.textContent = T().src + ' (' + srcCount(e.src) + ')';
       renderCard(card, [], '');
       CARDS.push(card); CARD_OF.set(c, card); CARD_IO.observe(c);
     }
     list.appendChild(block);
-    BLOCKS.push({n:s.n, el:block});
+    BLOCKS.push({n:s.n, el:block, btn:b});
   }
   document.getElementById('tot').textContent = CARDS.length;
 }
@@ -2133,8 +2055,9 @@ function writeUrl(){
   const qs = p.toString(); history.replaceState(null, '', (qs ? '?'+qs : location.pathname) + location.hash);
 }
 function syncControls(){
-  document.getElementById('q').value = state.q;
-  document.querySelectorAll('[data-dim] [data-v]').forEach(b => b.setAttribute('aria-pressed', String(state[b.parentElement.dataset.dim].has(b.dataset.v))));
+  const search = document.getElementById('q');
+  if (search !== document.activeElement) search.value = state.q;
+  document.querySelectorAll('[data-dim] button[data-v]').forEach(b => b.setAttribute('aria-pressed', String(state[b.parentElement.dataset.dim].has(b.dataset.v))));
   const allBtn = document.querySelector('#f-sec .all');
   if (allBtn) allBtn.setAttribute('aria-pressed', String(state.sec.size === 0));
   document.getElementById('f-dispute').checked = state.dispute;
@@ -2168,9 +2091,13 @@ function splitSources(s){
   // No URLs: split only on fullwidth ； (ASCII ; is common inside citations).
   return s.split(/\s*；\s*/).map(x => x.trim()).filter(Boolean);
 }
-function renderSources(el, text, terms){
+function renderSources(card, terms){
+  const {e, f:{src:el}} = card;
+  const key = terms.filter(t => e.src.toLowerCase().includes(t)).join(' ');
+  if (card.sourceKey === key) return;
+  card.sourceKey = key;
   el.textContent = '';
-  const parts = splitSources(text);
+  const parts = splitSources(e.src);
   if (!parts.length) return;
   const ul = document.createElement('ul');
   for (const p of parts){
@@ -2196,18 +2123,84 @@ function renderCard(card, terms, key){
     mg.hidden = !hasNote;
     if (hasNote){ mg.querySelector('.k').textContent = T().kNote; renderText(mg.querySelector('.mt'), e.note, terms); }
   }
-  renderSources(f.src, e.src, terms);
-  if (f.srcSum) f.srcSum.textContent = T().src + ' (' + srcCount(e.src) + ')';
-  const inBody = (e.title+e.human+e.cost+e.gain+e.note).toLowerCase();
-  f.details.open = terms.length > 0 && terms.some(t => e.src.toLowerCase().includes(t)) && !terms.some(t => inBody.includes(t));
+  if (terms.length || card.autoSource){
+    const body = [e.title, e.human, e.cost, e.gain, e.note].join('\n').toLowerCase();
+    const sourceOnly = terms.some(t => e.src.toLowerCase().includes(t)) && !terms.some(t => body.includes(t));
+    if (card.autoSource || (sourceOnly && !f.details.open)){
+      f.src.parentElement.inert = false;
+      f.srcSum.removeAttribute('aria-expanded');
+      card.autoSource = f.details.open = sourceOnly;
+    }
+  }
+  if (f.details.open) renderSources(card, terms);
   card.key = key;
+}
+const resultMotion = new Map();
+function clearResultMotion(el, animation){
+  if (resultMotion.get(el) !== animation) return;
+  resultMotion.delete(el);
+  animation.cancel();
+  el.classList.remove('filter-row');
+  el.inert = false;
+  if (!resultMotion.size) document.getElementById('list').classList.remove('filtering');
+}
+function stopResultMotion(){
+  for (const [el, animation] of resultMotion) clearResultMotion(el, animation);
+}
+reduceMotion.addEventListener('change', stopResultMotion);
+function resultFrame(el){
+  const {top, bottom, height} = el.getBoundingClientRect();
+  if (!height || bottom <= 0 || top >= innerHeight) return null;
+  const style = getComputedStyle(el);
+  return {height:height+'px', paddingBlock:style.paddingTop, opacity:+style.opacity};
+}
+function animateResults(list, before, entering){
+  const collapsed = {height:'0px', paddingBlock:'0px', opacity:0};
+  const easing = getComputedStyle(list).getPropertyValue('--ease');
+  const frames = new Map();
+  for (const [el, from] of before){
+    if (el.hidden && !el.parentElement.hidden) frames.set(el, [from, collapsed]);
+  }
+  let lo = 0, hi = entering.length;
+  while (lo < hi){
+    const mid = (lo + hi) >> 1;
+    if (entering[mid].getBoundingClientRect().bottom <= 0) lo = mid + 1;
+    else hi = mid;
+  }
+  for (let i = lo; i < entering.length; i++){
+    const el = entering[i], to = resultFrame(el);
+    if (!to) break;
+    frames.set(el, [before.get(el) || collapsed, to]);
+  }
+  for (const [el, [from, to]] of frames){
+    el.inert = el.hidden;
+    el.classList.add('filter-row');
+    const fade = el.hidden ? {opacity:0, offset:.85} : {opacity:from.opacity, offset:.2};
+    const animation = el.animate([from, fade, to], {duration:300, easing, fill:'both'});
+    resultMotion.set(el, animation);
+    animation.onfinish = animation.oncancel = () => clearResultMotion(el, animation);
+  }
+  if (!frames.size) list.classList.remove('filtering');
 }
 function apply(){
   const t0 = performance.now();
+  const list = document.getElementById('list');
+  const motion = window.__HTLB_V2__ && spyCurrent && !reduceMotion.matches && !list.hidden;
+  const before = new Map(), entering = [];
+  if (motion){
+    for (const {el, vis} of CARDS){
+      if (!vis && !resultMotion.has(el)) continue;
+      const frame = resultFrame(el);
+      if (frame) before.set(el, frame);
+    }
+  }
+  stopResultMotion();
+  if (motion) list.classList.add('filtering');
   const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const key = terms.join(' ');
   CUR_TERMS = terms; CUR_KEY = key;
-  let shown = 0, rerender = 0; const perSec = {};
+  shownCards.length = 0;
+  let rerender = 0; const perSec = {};
   for (const card of CARDS){
     const {e, el} = card;
     let ok = true;
@@ -2223,35 +2216,59 @@ function apply(){
     if (ok && state.upd.size && !updMatch(e, state.upd, state.days)) ok = false;
     if (ok && state.sit.size && !sitMatch(e, state.sit)) ok = false;
     if (ok && terms.length && !terms.every(t => e.hay.includes(t))) ok = false;
+    if (motion && ok && (el.hidden || before.get(el)?.opacity < 1)) entering.push(el);
     if (el.hidden === ok) el.hidden = !ok;
     if (ok){
-      shown++; perSec[e.sec] = (perSec[e.sec]||0)+1;
+      shownCards.push(card);
+      perSec[e.sec] = (perSec[e.sec]||0)+1;
       if (card.vis && card.key !== key) { rerender++; renderCard(card, terms, key); }
     }
   }
-  for (const b of BLOCKS){ const n = perSec[b.n]||0; if (b.el.hidden !== (n === 0)) b.el.hidden = n === 0; }
-  document.getElementById('cnt').textContent = shown;
+  shownBlocks.length = 0;
+  for (const b of BLOCKS){
+    const shown = !!perSec[b.n];
+    if (b.el.hidden === shown) b.el.hidden = !shown;
+    if (shown) shownBlocks.push(b);
+  }
+  const shown = shownCards.length;
+  const count = document.getElementById('cnt');
+  if (count.textContent !== String(shown)){
+    if (motion){
+      const value = document.createElement('span');
+      value.textContent = shown;
+      count.replaceChildren(value);
+    } else count.textContent = shown;
+  }
   document.getElementById('empty').hidden = shown !== 0;
   syncControls(); writeUrl();
+  if (motion) animateResults(list, before, entering);
+  if (spyCurrent) spyTick();
   PERF.log('apply', t0, `найдено ${shown}, перерисовано ${rerender}`);
 }
 
 /* ---------- scroll-spy: подсветка текущего раздела в сайдбаре ---------- */
-let SPY_LINKS = null;
+let spyCurrent = null;
+function highlightChapter(btn){
+  const rail = btn.parentElement;
+  const y = btn.offsetTop, scale = btn.offsetHeight / 40;
+  rail.style.setProperty('--chapter-y', y+'px');
+  rail.style.setProperty('--chapter-scale', scale);
+}
 function spyTick(){
-  if (!SPY_LINKS) return;
+  if (!spyCurrent) return;
   const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
   const probe = navH + 120;
-  let cur = '';
-  for (const b of BLOCKS){
-    if (b.el.hidden) continue;
-    const r = b.el.getBoundingClientRect();
-    if (r.top <= probe) cur = b.n; else break;
+  const rail = spyCurrent.parentElement;
+  const current = lastAtTop(shownBlocks, probe)?.btn || rail.firstElementChild;
+  if (current === spyCurrent) return;
+  spyCurrent.classList.remove('spy-on');
+  spyCurrent.removeAttribute('aria-current');
+  spyCurrent = current;
+  if (current.dataset.v){
+    current.classList.add('spy-on');
+    current.setAttribute('aria-current','location');
   }
-  for (const {n, btn} of SPY_LINKS){
-    const on = n === cur;
-    if (btn.dataset.spy !== String(on)){ btn.dataset.spy = String(on); btn.classList.toggle('spy-on', on); }
-  }
+  highlightChapter(current);
 }
 
 /* ---------- resume reading position (sessionStorage) ---------- */
@@ -2263,16 +2280,17 @@ function posNavOffset(){
   return (Number.isFinite(n) ? n : 56) + 24;
 }
 function clearPos(){ try { sessionStorage.removeItem(posKey()); } catch(e){} }
-function currentPosId(){
-  const limit = posNavOffset();
-  let best = null, bestTop = -Infinity;
-  for (const card of CARDS){
-    const el = card.el;
-    if (el.hidden) continue;
-    const top = el.getBoundingClientRect().top;
-    if (top <= limit && top >= bestTop){ bestTop = top; best = el.id; }
+function lastAtTop(items, limit){
+  let lo = 0, hi = items.length;
+  while (lo < hi){
+    const mid = (lo + hi) >> 1;
+    if (items[mid].el.getBoundingClientRect().top <= limit) lo = mid + 1;
+    else hi = mid;
   }
-  return best;
+  return items[lo - 1];
+}
+function currentPosId(){
+  return lastAtTop(shownCards, posNavOffset())?.el.id;
 }
 function savePos(){
   try {
@@ -2283,10 +2301,24 @@ function savePos(){
     if (sessionStorage.getItem(key) !== id) sessionStorage.setItem(key, id);
   } catch(e){}
 }
+let viewAnchor = null;
 function scrollToEl(el){
   if (!el) return;
   el.scrollIntoView();
-  requestAnimationFrame(() => el.scrollIntoView());
+  let y = scrollY;
+  const align = () => {
+    if (viewAnchor !== align || scrollY !== y || !posTargetVisible(el)) return;
+    el.scrollIntoView();
+    y = scrollY;
+  };
+  viewAnchor = align;
+  const observer = new ResizeObserver(align);
+  observer.observe(document.getElementById('list'));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    observer.disconnect();
+    align();
+    requestAnimationFrame(() => { if (viewAnchor === align) viewAnchor = null; });
+  }));
 }
 function posTargetVisible(el){
   if (!el || el.hidden) return false;
@@ -2294,16 +2326,22 @@ function posTargetVisible(el){
   if (block && block.hidden) return false;
   return true;
 }
+function followHash(){
+  const el = location.hash && document.getElementById(location.hash.slice(1));
+  if (!posTargetVisible(el)) return false;
+  scrollToEl(el);
+  if (window.__HTLB_V2__ && el.matches('.card') && !reduceMotion.matches){
+    const heading = el.querySelector('.card-h');
+    heading.classList.add('linked');
+    const effects = heading.getAnimations({subtree:true});
+    Promise.allSettled(effects.map(a => a.finished)).then(() => heading.classList.remove('linked'));
+  }
+  return true;
+}
 function restorePos(){
   // Hash wins when visible; missing/hidden hash falls through to sessionStorage
   // (see resolve_restore_id in forge/site/reading_pos.py).
-  if (location.hash){
-    const hid = location.hash.slice(1);
-    if (hid){
-      const hashEl = document.getElementById(hid);
-      if (posTargetVisible(hashEl)){ scrollToEl(hashEl); return; }
-    }
-  }
+  if (followHash()) return;
   try {
     const id = sessionStorage.getItem(posKey());
     if (!id) return;
@@ -2354,7 +2392,7 @@ function wire(){
       ticking = true;
       requestAnimationFrame(() => {
         const y = scrollY, dy = y - lastY;
-        if (y < 12 || sb.classList.contains('open')) showNav();
+        if (viewAnchor || y < 12 || sb.classList.contains('open')) showNav();
         else if (dy > 6) document.documentElement.classList.add('nav-hidden');
         else if (dy < -6) showNav();
         lastY = y; ticking = false;
@@ -2373,10 +2411,13 @@ function wire(){
         setMenu(false);
         return;
       }
+      if (!plainClick(ev)) return;
+      const el = document.getElementById('sec-' + v);
+      if (!el) return;
+      ev.preventDefault();
       if (set.size){ set.clear(); apply(); }
       setMenu(false);
-      const el = document.getElementById('sec-' + v);
-      if (el) scrollToEl(el);
+      scrollToEl(el);
       return;
     }
     set.has(v) ? set.delete(v) : set.add(v);
@@ -2385,8 +2426,16 @@ function wire(){
   document.getElementById('f-dispute').addEventListener('change', e => { state.dispute = e.target.checked; apply(); toTop(); });
   document.getElementById('f-todo').addEventListener('change', e => { state.todo = e.target.checked; apply(); toTop(); });
   document.getElementById('upd-days').addEventListener('change', e => { state.days = parseInt(e.target.value,10) || 30; if (state.upd.size) apply(); });
-  let tm; document.getElementById('q').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => { state.q = e.target.value.trim(); apply(); }, 120); });
-  const reset = () => { state.q=''; for (const d of DIMS) state[d].clear(); state.dispute=false; state.todo=false; apply(); toTop(); };
+  const search = document.getElementById('q');
+  document.addEventListener('pointerdown', e => {
+    if (document.activeElement === search && !search.parentElement.contains(e.target) && matchMedia('(max-width:560px)').matches) search.blur();
+  });
+  let tm;
+  search.addEventListener('input', () => {
+    clearTimeout(tm);
+    tm = setTimeout(() => { state.q = search.value.trim(); apply(); }, 120);
+  });
+  const reset = () => { clearTimeout(tm); search.value = state.q = ''; for (const d of DIMS) state[d].clear(); state.dispute=false; state.todo=false; apply(); toTop(); };
   document.getElementById('reset').addEventListener('click', reset);
   document.getElementById('reset2').addEventListener('click', reset);
   document.getElementById('selfcheck-btn').addEventListener('click', scEnter);
@@ -2454,9 +2503,45 @@ function wire(){
   const compactBtn = document.getElementById('compact');
   if (compactBtn) {
     compactBtn.setAttribute('aria-pressed', document.documentElement.classList.contains('compact') ? 'true' : 'false');
+    const animateView = (cards, compact) => {
+      const controls = cards.map(el => {
+        const more = el.querySelector('.card-expand');
+        el.classList.add('switching-view');
+        more.inert = !compact;
+        more.nextElementSibling.inert = compact && !el.classList.contains('expanded');
+        return more;
+      });
+      for (const more of controls) {
+        const panel = more.nextElementSibling;
+        const transitions = [...more.getAnimations(), ...panel.getAnimations()];
+        Promise.allSettled(transitions.map(a => a.finished)).then(() => {
+          if (more.inert === compact) return;
+          more.parentElement.classList.remove('switching-view');
+          more.inert = panel.inert = false;
+        });
+      }
+    };
     compactBtn.addEventListener('click', () => {
-      const on = !document.documentElement.classList.contains('compact');
-      document.documentElement.classList.toggle('compact', on);
+      const offset = posNavOffset();
+      const cards = CARDS.filter(c => c.vis && !c.el.hidden).map(c => c.el).filter(el => {
+        const {top, bottom} = el.getBoundingClientRect();
+        return bottom > offset + 48 && top < innerHeight;
+      });
+      const anchor = cards[0];
+      const top = anchor?.getBoundingClientRect().top;
+      const on = document.documentElement.classList.toggle('compact');
+      if (window.__HTLB_V2__ && !reduceMotion.matches) animateView(cards, on);
+      if (anchor) {
+        const target = on && top < 0 && !anchor.classList.contains('expanded') ? offset : top;
+        const align = () => scrollBy(0, anchor.getBoundingClientRect().top - target);
+        viewAnchor = align;
+        align();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (viewAnchor !== align) return;
+          align();
+          viewAnchor = null;
+        }));
+      }
       compactBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       try { localStorage.setItem('htlb-compact', on ? '1' : '0'); } catch (e) {}
       const t = T();
@@ -2467,16 +2552,53 @@ function wire(){
   const listEl = document.getElementById('list');
   if (listEl && !listEl.dataset.expandBound) {
     listEl.dataset.expandBound = '1';
-    listEl.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('.card-expand');
+    listEl.addEventListener('click', async ev => {
+      const btn = ev.target.closest('.card-expand,.src summary,.htlb-vote');
       if (!btn || !listEl.contains(btn)) return;
-      const card = btn.closest('.card');
-      if (!card) return;
-      const open = !card.classList.contains('expanded');
-      card.classList.toggle('expanded', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      const t = T();
-      btn.textContent = open ? (t.cardCollapse || 'Collapse') : (t.cardExpand || 'More');
+      const motion = window.__HTLB_V2__ && !reduceMotion.matches;
+      if (btn.matches('.htlb-vote')) {
+        if (!motion) return;
+        btn.classList.add('tapped');
+        const tap = btn.getAnimations({subtree:true}).find(a => a.animationName === 'vote-tap');
+        if (tap) {
+          tap.currentTime = 0;
+          await tap.finished.catch(() => {});
+        }
+        btn.classList.remove('tapped');
+        return;
+      }
+      const panel = btn.nextElementSibling;
+      const source = btn.closest('details');
+      if (source) {
+        const card = CARD_OF.get(source.closest('.card'));
+        card.autoSource = false;
+        if (!source.open) renderSources(card, CUR_TERMS);
+        if (!motion || !source.open) return;
+        ev.preventDefault();
+        if (panel.inert) {
+          panel.inert = false;
+          btn.removeAttribute('aria-expanded');
+          return;
+        }
+      } else {
+        const open = btn.closest('.card').classList.toggle('expanded');
+        btn.setAttribute('aria-expanded', String(open));
+        const t = T();
+        btn.textContent = open ? (t.cardCollapse || 'Collapse') : (t.cardExpand || 'More');
+        if (open || !motion) {
+          panel.inert = false;
+          return;
+        }
+      }
+      btn.setAttribute('aria-expanded', 'false');
+      panel.inert = true;
+      await Promise.allSettled(panel.getAnimations().map(a => a.finished));
+      if (!panel.inert) return;
+      if (source) {
+        source.open = false;
+        btn.removeAttribute('aria-expanded');
+      }
+      panel.inert = false;
     });
   }
 }
@@ -2486,10 +2608,37 @@ function wire(){
   applyI18n();
   const list = document.getElementById('list');
   const status = document.getElementById('status');
+  const rail = document.getElementById('f-sec');
+  rail.setAttribute('aria-busy', 'true');
   const skel = document.getElementById('skel');
-  const clearSkel = () => {
-    skel?.remove();
-    list.removeAttribute('aria-busy');
+  const navSkel = document.getElementById('skel-nav');
+  const delay = setTimeout(() => {
+    if (!window.__HTLB_V2__) return;
+    if (document.documentElement.classList.contains('resuming')) skel.closest('.doc').prepend(skel);
+    fillNavSkeleton(navSkel);
+    fillBookSkeleton(skel);
+  }, 180);
+  const finishLoading = success => {
+    clearTimeout(delay);
+    document.documentElement.classList.remove('resuming');
+    const fade = success && window.__HTLB_V2__ && !reduceMotion.matches;
+    for (const el of [list, rail]){
+      el.removeAttribute('aria-busy');
+      if (fade && !el.hidden) el.classList.add('book-enter');
+    }
+    for (const el of [skel, navSkel]){
+      if (!fade || !el.childElementCount) el.remove();
+      else el.classList.add('skel-exit');
+    }
+    if (fade){
+      const effects = [list, rail, skel, navSkel].flatMap(el => el.getAnimations());
+      Promise.allSettled(effects.map(a => a.finished)).then(() => {
+        list.classList.remove('book-enter');
+        rail.classList.remove('book-enter');
+        skel.remove();
+        navSkel.remove();
+      });
+    }
   };
   try {
     if (location.protocol === 'file:') throw new Error('file');
@@ -2500,6 +2649,9 @@ function wire(){
     const files = [...new Set(Array.from(md.matchAll(/\]\((book\/[^)]+\.md)\)/g), m => m[1]))].sort();
     if (!files.length) throw new Error('empty');
     BOOK_FILES = files.length;
+    const updates = fetch('updates.json', {cache:'no-cache'})
+      .then(res => res.ok ? res.json() : null)
+      .catch(() => null);
     const parts = await Promise.all(files.map(async f => {
       const res = await fetch(f, {cache:'no-cache'});
       if (!res.ok) throw new Error('http '+res.status+': '+f);
@@ -2508,24 +2660,22 @@ function wire(){
     const t1 = performance.now();
     const sections = parseReadme(parts.join('\n\n'));
     if (!sections.length) throw new Error('empty');
-    // свежесть пунктов: updates.json (git-история оригинала); фид опционален
-    try {
-      const ur = await fetch('updates.json', {cache:'no-cache'});
-      if (ur.ok){
-        const uj = await ur.json();
-        if (uj && uj.items) for (const s of sections) for (const e of s.entries) e.upd = uj.items[e.id] || null;
-      }
-    } catch (errUpd) { /* no feed → no fresh chips data */ }
+    const items = (await updates)?.items;
+    if (items) for (const s of sections) for (const e of s.entries) e.upd = items[e.id] || null;
     GLOSS = parseGlossary(md);
     PERF.log('парсинг текста', t1, files.length + ' файлов');
-    clearSkel();
-    status.remove();
+    clearTimeout(delay);
     const t2 = performance.now(); build(sections); PERF.log('построение DOM', t2, CARDS.length + ' карточек');
     buildGlossary(); readUrl(); wire(); applyI18n(); apply();
     if (state.mode === 'selfcheck') scEnter();
+    finishLoading(true);
+    status.remove();
     // scroll-spy: только в v2-скине, после первой раскладки
     if (window.__HTLB_V2__ && BLOCKS.length){
-      SPY_LINKS = [...document.querySelectorAll('#f-sec .sec-link:not(.all)')].map(btn => ({ n: btn.dataset.v, btn }));
+      spyCurrent = rail.firstElementChild;
+      rail.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) highlightChapter(e.target); });
+      rail.addEventListener('focusout', e => { if (!rail.contains(e.relatedTarget)) highlightChapter(spyCurrent); });
+      new ResizeObserver(() => highlightChapter(rail.querySelector(':focus-visible') || spyCurrent)).observe(rail);
       let spyPending = false;
       const onScroll = () => { if (spyPending) return; spyPending = true; requestAnimationFrame(() => { spyPending = false; spyTick(); }); };
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -2534,11 +2684,12 @@ function wire(){
     }
     PERF.mark(`DOM-узлов ${document.getElementsByTagName('*').length}, терминов ${GLOSS.length}`);
     restorePos();
+    addEventListener('hashchange', followHash);
     // expose for interactive.js (let/const are not window properties)
     window.CARDS = CARDS;
     try { dispatchEvent(new Event('htlb:ready')); } catch (e) {}
   } catch (err) {
-    clearSkel();
+    finishLoading(false);
     const c = document.getElementById('cnt'), t = document.getElementById('tot');
     if (c) c.textContent = '–';
     if (t) t.textContent = '–';
@@ -2550,6 +2701,6 @@ function wire(){
 })();
 </script>
 <script>window.__HTLB_API__=window.__HTLB_API__||'https://api.dlgrv.com/api/htlb/v1';window.__HTLB_PB__=window.__HTLB_PB__||'https://api.dlgrv.com';</script>
-<script src="../assets/interactive.js?v=5"></script>
+<script src="../assets/interactive.js?v=7"></script>
 </body>
 </html>

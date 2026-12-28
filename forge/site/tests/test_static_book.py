@@ -42,10 +42,19 @@ def test_hubs_offer_real_localized_navigation_without_script():
         assert 'href="../book/ru/"' not in html
         assert 'href="/privacy/"' in html
         body = re.sub(r"<(script|noscript)\b.*?</\1>", "", html.split("<body>")[1], flags=re.DOTALL)
+        sidebar = body.split('<aside class="sidebar"')[1].split("</aside>")[0]
+        languages = body.split('id="lang"')[1].split("</details>")[0]
+        assert 'id="chapter-index"' not in body
         for path in (ROOT / lang["contentRoot"]).glob("[0-9][0-9]-*.md"):
-            assert f'href="/{code}/chapters/{path.name[:2]}/"' in body
-        for href in versions.values():
-            assert f'href="{href}"' in body
+            href = f'href="/{code}/chapters/{path.name[:2]}/"'
+            assert href in sidebar
+            assert body.count(href) == 1
+        for other, route in versions.items():
+            href = f'href="{route}"'
+            assert f'hreflang="{other}"' in languages
+            assert href in languages
+            assert body.count(href) == 1
+        assert f'href="/{code}/" aria-current="page"' in languages
 
 
 def test_staged_chapters_match_sources_and_sitemap(tmp_path, monkeypatch):

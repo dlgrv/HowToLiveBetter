@@ -10,7 +10,8 @@
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://book.dlgrv.com/privacy/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpath d='M8 16.5l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/v2.css">
+<link rel="stylesheet" href="../assets/v2.css?v=7">
+<link rel="stylesheet" href="../assets/account.css">
 <script>
 window.__HTLB_V2__ = 1;
 window.__HTLB_BASE__ = '../';
@@ -24,9 +25,12 @@ window.__HTLB_BASE__ = '../';
 </script>
 </head>
 <body class="login-page privacy-page">
+  <header class="account-header">
+    <a class="login-back" id="privacy-back" href="../en/">Back to the book</a>
+  </header>
   <main class="login-main privacy-main">
     <h1>Privacy</h1>
-    <p class="login-hint">Short description of how optional sign-in works on this site. This is not a formal legal document.</p>
+    <p class="login-hint">How optional sign-in works and what the book stores. This is a summary, not a formal legal document.</p>
 
     <section class="privacy-section">
       <h2>Who</h2>
@@ -36,7 +40,7 @@ window.__HTLB_BASE__ = '../';
     <section class="privacy-section">
       <h2>What we collect</h2>
       <p>Sign-in is optional. If you continue with Google or GitHub, we store the profile PocketBase receives from that provider (typically name, email, username, and avatar URL).</p>
-      <p>When signed in, we store which recommendations you mark as Useful. The API can also store bookmarks and reading position; those may be used as features expand.</p>
+      <p>When you sign in, we store which recommendations you like or dislike. The API can also store bookmarks and reading position; those may be used as features expand.</p>
       <p>Without signing in, the book itself is readable; the browser may keep UI preferences and a temporary reading position locally.</p>
     </section>
 
@@ -66,8 +70,6 @@ window.__HTLB_BASE__ = '../';
       <h2>Contact and deletion</h2>
       <p>To ask about your account or request deletion, open an issue on <a href="https://github.com/dlgrv/HowToLiveBetter/issues">github.com/dlgrv/HowToLiveBetter/issues</a>.</p>
     </section>
-
-    <a class="login-back" id="privacy-back" href="../en/">Back to the book</a>
   </main>
 
 <script>

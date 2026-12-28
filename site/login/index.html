@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpath d='M8 16.5l5 5 11-12' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/v2.css">
+<link rel="stylesheet" href="../assets/v2.css?v=7">
+<link rel="stylesheet" href="../assets/account.css">
 <script>
 window.__HTLB_V2__ = 1;
 window.__HTLB_BASE__ = '../';
@@ -22,9 +23,32 @@ window.__HTLB_BASE__ = '../';
 </script>
 </head>
 <body class="login-page">
-  <main class="login-main">
+  <header class="account-header">
+    <a class="login-back" id="login-back" href="../en/">Back to the book</a>
+  </header>
+  <main class="login-main login-panel">
+    <svg class="login-book" width="144" height="108" viewBox="0 0 144 108" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="binding" x2="0" y2="1">
+          <stop stop-color="#ffac43"/><stop offset="1" stop-color="#e95509"/>
+        </linearGradient>
+        <linearGradient id="sheet">
+          <stop stop-color="#ddc9ad"/><stop offset=".2" stop-color="#fff5e3"/><stop offset=".68" stop-color="#fffdf7"/><stop offset="1" stop-color="#fff6e4"/>
+        </linearGradient>
+        <g id="leaf">
+          <path d="M72 24Q94 12 131 19V87Q98 80 72 92Z" fill="url(#binding)" stroke="#d8540a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M72 22Q99 8 127 15V82Q101 76 72 90Z" fill="#e6cdab" stroke="#fff7e6" stroke-width="2"/>
+          <path id="page" d="M72 22Q95 5 123 11V78Q96 72 72 89Z" fill="url(#sheet)" stroke="#dbc9ad" stroke-width=".7"/>
+          <path d="M82 31Q97 23 114 24M82 39Q97 31 114 32M82 47Q97 39 114 40M82 55Q97 47 114 48M82 63Q92 58 101 57" stroke="#dcc5a6" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </defs>
+      <use href="#leaf" transform="translate(144 0) scale(-1 1)"/>
+      <use href="#leaf"/>
+      <path d="M103 10Q108 9.5 113 10V42L108 38L103 43Z" fill="url(#binding)"/>
+      <use class="login-leaf" href="#page"/>
+    </svg>
     <h1 id="login-title">Sign in</h1>
-    <p class="login-hint" id="login-hint">Sign in so that on any of your devices you can continue reading where you left off, and keep your recommendation ratings.</p>
+    <p class="login-hint" id="login-hint">Sign in to keep your ratings and find them on any device.</p>
 
     <div class="login-actions" role="group" aria-labelledby="login-title">
       <button type="button" class="login-provider" id="login-google">
@@ -49,9 +73,10 @@ window.__HTLB_BASE__ = '../';
       </button>
     </div>
 
-    <p class="login-status" id="login-status" role="status" aria-live="polite" hidden></p>
-
-    <a class="login-back" id="login-back" href="../en/">Back to the book</a>
+    <div class="login-feedback">
+      <p class="login-status" id="login-status" role="status"></p>
+      <button type="button" id="login-cancel" hidden>Cancel</button>
+    </div>
   </main>
   <p class="foot-legal"><a id="privacy-link" href="../privacy/">Privacy</a></p>
 
@@ -62,135 +87,92 @@ window.__HTLB_PB__ = 'https://api.dlgrv.com';
 var LOGIN_I18N = {
   en: {
     title: 'Sign in',
-    hint: 'Sign in so that on any of your devices you can continue reading where you left off, and keep your recommendation ratings.',
+    hint: 'Sign in to keep your ratings and find them on any device.',
     google: 'Continue with Google',
     github: 'Continue with GitHub',
     back: 'Back to the book',
     privacyLink: 'Privacy',
+    cancel: 'Cancel',
     working: 'Waiting for sign-in…',
-    error: 'Sign-in failed. Close the popup and try again.',
-    docTitle: 'Sign in · HowToLiveBetter'
+    error: 'Couldn’t sign in. Try again.',
+    blocked: 'Allow pop-ups for this site and try again.',
   },
   ru: {
     title: 'Вход',
-    hint: 'Войдите, чтобы на любом устройстве продолжать чтение с того места, где остановились, и сохранять оценки рекомендаций.',
+    hint: 'Войдите, чтобы сохранять оценки и видеть их на всех своих устройствах.',
     google: 'Войти через Google',
     github: 'Войти через GitHub',
-    back: 'Обратно к книге',
+    back: 'К книге',
     privacyLink: 'Конфиденциальность',
-    working: 'Ждём вход…',
-    error: 'Не удалось войти. Закройте окно и попробуйте снова.',
-    docTitle: 'Вход · HowToLiveBetter'
+    cancel: 'Отменить',
+    working: 'Ожидаем входа…',
+    error: 'Не удалось войти. Попробуйте ещё раз.',
+    blocked: 'Разрешите всплывающие окна для сайта и повторите вход.',
   },
   zh: {
     title: '登录',
-    hint: '登录后，可在任意设备从上次停下的地方继续阅读，并保留你对条目的评价。',
+    hint: '登录后即可在所有设备上查看你评价过的建议。',
     google: '使用 Google 登录',
     github: '使用 GitHub 登录',
     back: '返回书籍',
     privacyLink: '隐私',
+    cancel: '取消',
     working: '正在等待登录…',
-    error: '登录失败。请关闭弹窗后重试。',
-    docTitle: '登录 · HowToLiveBetter'
+    error: '登录失败，请重试。',
+    blocked: '请允许此网站打开弹窗，然后重试。',
   },
   es: {
     title: 'Iniciar sesión',
-    hint: 'Inicia sesión para, en cualquier dispositivo, seguir leyendo donde lo dejaste y conservar tus valoraciones de las recomendaciones.',
+    hint: 'Inicia sesión para guardar tus valoraciones y verlas en cualquier dispositivo.',
     google: 'Continuar con Google',
     github: 'Continuar con GitHub',
     back: 'De vuelta al libro',
     privacyLink: 'Privacidad',
+    cancel: 'Cancelar',
     working: 'Esperando el inicio de sesión…',
-    error: 'No se pudo iniciar sesión. Cierra la ventana e inténtalo de nuevo.',
-    docTitle: 'Iniciar sesión · HowToLiveBetter'
+    error: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
+    blocked: 'Permite las ventanas emergentes y vuelve a intentarlo.',
   },
   pt: {
     title: 'Entrar',
-    hint: 'Entre para, em qualquer dispositivo, continuar a leitura de onde parou e guardar suas avaliações das recomendações.',
+    hint: 'Entre para salvar suas avaliações e vê-las em qualquer dispositivo.',
     google: 'Continuar com Google',
     github: 'Continuar com GitHub',
     back: 'De volta ao livro',
     privacyLink: 'Privacidade',
-    working: 'A aguardar o início de sessão…',
-    error: 'Falha ao entrar. Feche a janela e tente de novo.',
-    docTitle: 'Entrar · HowToLiveBetter'
+    cancel: 'Cancelar',
+    working: 'Aguardando o login…',
+    error: 'Não foi possível entrar. Tente novamente.',
+    blocked: 'Permita pop-ups neste site e tente novamente.',
   },
   ar: {
     title: 'تسجيل الدخول',
-    hint: 'سجّل الدخول لتتابع القراءة من حيث توقفت على أي جهاز، وتحتفظ بتقييماتك على التوصيات.',
+    hint: 'سجّل الدخول لحفظ تقييماتك والاطّلاع عليها على جميع أجهزتك.',
     google: 'المتابعة مع Google',
     github: 'المتابعة مع GitHub',
     back: 'العودة إلى الكتاب',
     privacyLink: 'الخصوصية',
+    cancel: 'إلغاء',
     working: 'بانتظار تسجيل الدخول…',
-    error: 'فشل تسجيل الدخول. أغلق النافذة وحاول مرة أخرى.',
-    docTitle: 'تسجيل الدخول · HowToLiveBetter'
+    error: 'تعذّر تسجيل الدخول. حاول مجددًا.',
+    blocked: 'اسمح بالنوافذ المنبثقة لهذا الموقع وحاول مجددًا.',
   },
   id: {
     title: 'Masuk',
-    hint: 'Masuk agar di perangkat mana pun Anda bisa lanjut membaca dari tempat terakhir, dan menyimpan penilaian pada rekomendasi.',
+    hint: 'Masuk untuk menyimpan penilaian dan melihatnya di semua perangkat Anda.',
     google: 'Lanjut dengan Google',
     github: 'Lanjut dengan GitHub',
     back: 'Kembali ke buku',
     privacyLink: 'Privasi',
-    working: 'Menunggu masuk…',
-    error: 'Gagal masuk. Tutup jendela dan coba lagi.',
-    docTitle: 'Masuk · HowToLiveBetter'
+    cancel: 'Batal',
+    working: 'Menunggu proses masuk…',
+    error: 'Gagal masuk. Coba lagi.',
+    blocked: 'Izinkan pop-up untuk situs ini dan coba lagi.',
   }
 };
 
-function resolveLoginLang() {
-  var p = new URLSearchParams(location.search);
-  var lang = (p.get('lang') || '').toLowerCase();
-  if (LOGIN_I18N[lang]) return lang;
-  try { lang = (localStorage.getItem('htlb-lang') || '').toLowerCase(); } catch (e) {}
-  if (LOGIN_I18N[lang]) return lang;
-  if (navigator.language) lang = navigator.language.slice(0, 2).toLowerCase();
-  return LOGIN_I18N[lang] ? lang : 'en';
-}
-
-function applyLoginLang() {
-  var lang = resolveLoginLang();
-  window.__HTLB_LANG__ = lang;
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-
-  var t = LOGIN_I18N[lang];
-  document.title = t.docTitle;
-  document.getElementById('login-title').textContent = t.title;
-  document.getElementById('login-hint').textContent = t.hint;
-  document.getElementById('login-google-label').textContent = t.google;
-  document.getElementById('login-github-label').textContent = t.github;
-  var back = document.getElementById('login-back');
-  back.textContent = t.back;
-  back.href = '../' + lang + '/';
-  var pl = document.getElementById('privacy-link');
-  if (pl) pl.textContent = t.privacyLink || 'Privacy';
-
-  window.T = function () {
-    return {
-      accountGoogle: t.google,
-      accountGithub: t.github,
-      accountHint: t.hint,
-      accountSignIn: t.title,
-      accountLogout: lang === 'ru' ? 'Выйти' : lang === 'zh' ? '退出' : 'Log out',
-      accountSignedIn: lang === 'ru' ? 'Вы вошли' : lang === 'zh' ? '已登录' : 'Signed in',
-      accountAria: t.title,
-      loginWorking: t.working,
-      loginError: t.error
-    };
-  };
-}
-
-applyLoginLang();
 </script>
-<script src="../assets/interactive.js?v=5"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  if (window.HTLBInteractive && HTLBInteractive.initLoginPage) {
-    HTLBInteractive.initLoginPage();
-  }
-});
-</script>
+<script src="../assets/interactive.js?v=7"></script>
+<script>HTLBInteractive.initLoginPage(LOGIN_I18N);</script>
 </body>
 </html>

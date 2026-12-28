@@ -114,6 +114,13 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
 }
 </script>
 <script>(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){};try{if(localStorage.getItem('htlb-side')==='collapsed')document.documentElement.classList.add('side-collapsed')}catch(e){};try{if(localStorage.getItem('htlb-compact')==='1')document.documentElement.classList.add('compact')}catch(e){}})();</script>
+<script>
+if (window.__HTLB_V2__){
+  let resume = /^#(?:e|sec)-/.test(location.hash);
+  try { resume ||= !!sessionStorage.getItem('htlb-pos:' + window.__HTLB_LANG__); } catch(e){}
+  if (resume) document.documentElement.classList.add('resuming');
+}
+</script>
 <style>
 :root{
   --bg:#ffffff; --bg-alt:#f6f6f7; --bg-soft:#f6f6f7; --bg-mute:#f1f1f2; --bg-elv:#ffffff;
@@ -356,9 +363,9 @@ abbr.term:hover{border-bottom-color:var(--brand-1);color:var(--brand-1)}
 #lang-label{font:600 12px/1 var(--sans);letter-spacing:.08em}
 .lang-dd[open]>summary{background:var(--bg-soft);color:var(--t1)}
 .lang-menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--bg-elv);border:1px solid var(--divider);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:120px;z-index:50}
-.lang-menu button{display:block;width:100%;text-align:left;padding:7px 12px;border:0;border-radius:7px;background:none;color:var(--t1);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
-.lang-menu button:hover{background:var(--brand-soft);color:var(--brand-1)}
-.lang-menu button[aria-current="true"]{color:var(--brand-1);font-weight:600}
+.lang-menu :is(a,button){display:block;width:100%;text-align:left;padding:7px 12px;border:0;border-radius:7px;background:none;color:var(--t1);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.lang-menu :is(a,button):hover{background:var(--brand-soft);color:var(--brand-1)}
+.lang-menu a[aria-current="page"]{color:var(--brand-1);font-weight:600}
 .account-dd{position:relative}
 .account-dd>summary{list-style:none;cursor:pointer}
 .account-dd>summary::-webkit-details-marker{display:none}
@@ -367,11 +374,7 @@ abbr.term:hover{border-bottom-color:var(--brand-1);color:var(--brand-1)}
 .account-menu .account-note{display:block;padding:6px 12px 4px;font-size:11px;color:var(--t3);line-height:1.35}
 
 </style>
-<link rel="stylesheet" href="/assets/reading.css">
-<noscript><style>
-.nav,.sidebar,.doc-head .meta-line,.doc-head .stat,#list,.foot{display:none}
-html body main.content{padding:1.25rem}
-</style></noscript>
+<noscript><link rel="stylesheet" href="/assets/reading.css"></noscript>
 </head>
 <body>
 
@@ -386,16 +389,8 @@ html body main.content{padding:1.25rem}
     </label>
     <div class="nav-r">
       <details class="lang-dd" id="lang">
-        <summary title="Language / Язык / 语言" aria-label="Выбрать язык"><span id="lang-label">РУ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <div class="lang-menu" role="menu">
-          <button type="button" role="menuitem" data-lang="en">English</button>
-          <button type="button" role="menuitem" data-lang="ru">Русский</button>
-          <button type="button" role="menuitem" data-lang="zh">中文</button>
-          <button type="button" role="menuitem" data-lang="es">Español</button>
-          <button type="button" role="menuitem" data-lang="pt">Português</button>
-          <button type="button" role="menuitem" data-lang="ar">العربية</button>
-          <button type="button" role="menuitem" data-lang="id">Bahasa Indonesia</button>
-        </div>
+        <summary title="Choose language" aria-label="Choose language"><span id="lang-label">EN</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="lang-menu"><div class="editions" dir="ltr"><a lang="en" hreflang="en" href="/en/">English</a> <a lang="ru" hreflang="ru" href="/ru/">Русский</a> <a lang="zh-CN" hreflang="zh" href="/zh/">中文</a> <a lang="es" hreflang="es" href="/es/">Español</a> <a lang="pt-BR" hreflang="pt" href="/pt/">Português</a> <a lang="ar" hreflang="ar" href="/ar/">العربية</a> <a lang="id" hreflang="id" href="/id/">Bahasa Indonesia</a></div></div>
       </details>
       <button type="button" class="icon-btn compact-btn" id="compact" aria-pressed="false" aria-label="Краткий вид" title="Краткий вид"><svg class="ico-compact" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg><svg class="ico-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></button>
       <button type="button" class="icon-btn theme-btn" id="theme" aria-label="Переключить тёмную тему" title="Переключить тёмную тему"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="m6.34 17.66-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
@@ -415,21 +410,45 @@ html body main.content{padding:1.25rem}
 <aside class="sidebar" id="sidebar" data-nosnippet>
 <div class="side-scroll">
   <a class="title side-title" href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6c-3-2-6.5-2.5-10-1v14c3.5-1.5 7-1 10 1 3-2 6.5-2.5 10-1V5c-3.5-1.5-7-1-10 1v14"/></svg></span><span>Пособие по выгодной жизни</span></a>
-  <div class="group">
-    <div class="sec-links" id="f-sec" data-dim="sec" aria-busy="true">
-      <div class="skel-nav" id="skel-nav" aria-hidden="true"></div>
-      <script>
-      (function(){
-        var sk=document.getElementById('skel-nav'); if(!sk) return;
-        var W=[42,88,62,74,55,70,48,81,66,58,76,44,69,83,51,72,60,77,53,64,79,47,71,56,85,50,68,73,59,80,46,65,78,54];
-        var html='', i;
-        for(i=0;i<W.length;i++){
-          html+='<div class="skel-nav-row"><i class="skel-bar" style="width:'+W[i]+'%"></i><i class="skel-bar skel-bar-sm" style="width:1.4rem"></i></div>';
-        }
-        sk.innerHTML=html;
-      })();
-      </script>
-    </div>
+  <div class="group load-slot">
+    <div class="skel-nav" id="skel-nav" aria-hidden="true"></div>
+    <nav class="sec-links" id="f-sec" data-dim="sec" aria-label="Sections">
+      <a class="sec-link" data-v="1" href="/en/chapters/01/"><span class="sec-no">1.</span> <span>Do Not Die Early</span></a>
+      <a class="sec-link" data-v="2" href="/en/chapters/02/"><span class="sec-no">2.</span> <span>Don't Die Slowly</span></a>
+      <a class="sec-link" data-v="3" href="/en/chapters/03/"><span class="sec-no">3.</span> <span>Don’t waste energy</span></a>
+      <a class="sec-link" data-v="4" href="/en/chapters/04/"><span class="sec-no">4.</span> <span>Don’t waste time</span></a>
+      <a class="sec-link" data-v="5" href="/en/chapters/05/"><span class="sec-no">5.</span> <span>Don't Waste Money</span></a>
+      <a class="sec-link" data-v="6" href="/en/chapters/06/"><span class="sec-no">6.</span> <span>The anti-list</span></a>
+      <a class="sec-link" data-v="7" href="/en/chapters/07/"><span class="sec-no">7.</span> <span>How to get by when you have no money</span></a>
+      <a class="sec-link" data-v="8" href="/en/chapters/08/"><span class="sec-no">8.</span> <span>Don't Ruin Yourself: Legal and Property Safety</span></a>
+      <a class="sec-link" data-v="9" href="/en/chapters/09/"><span class="sec-no">9.</span> <span>Legal red lines ordinary people often cross</span></a>
+      <a class="sec-link" data-v="10" href="/en/chapters/10/"><span class="sec-no">10.</span> <span>Is dating and marriage worth it</span></a>
+      <a class="sec-link" data-v="11" href="/en/chapters/11/"><span class="sec-no">11.</span> <span>Common legal pitfalls for programmers and tech professionals</span></a>
+      <a class="sec-link" data-v="12" href="/en/chapters/12/"><span class="sec-no">12.</span> <span>Starting a business: don't bet the family savings</span></a>
+      <a class="sec-link" data-v="13" href="/en/chapters/13/"><span class="sec-no">13.</span> <span>Emergencies: What to do first</span></a>
+      <a class="sec-link" data-v="14" href="/en/chapters/14/"><span class="sec-no">14.</span> <span>Account and Information Security</span></a>
+      <a class="sec-link" data-v="15" href="/en/chapters/15/"><span class="sec-no">15.</span> <span>Renting and buying a home</span></a>
+      <a class="sec-link" data-v="16" href="/en/chapters/16/"><span class="sec-no">16.</span> <span>How to live after a chronic disease diagnosis</span></a>
+      <a class="sec-link" data-v="17" href="/en/chapters/17/"><span class="sec-no">17.</span> <span>Elderly at home</span></a>
+      <a class="sec-link" data-v="18" href="/en/chapters/18/"><span class="sec-no">18.</span> <span>Is raising a child worth it?</span></a>
+      <a class="sec-link" data-v="19" href="/en/chapters/19/"><span class="sec-no">19.</span> <span>Employment, resignation, and work injury</span></a>
+      <a class="sec-link" data-v="20" href="/en/chapters/20/"><span class="sec-no">20.</span> <span>How to care for a newborn</span></a>
+      <a class="sec-link" data-v="21" href="/en/chapters/21/"><span class="sec-no">21.</span> <span>Traveling abroad, trips, and safety overseas</span></a>
+      <a class="sec-link" data-v="22" href="/en/chapters/22/"><span class="sec-no">22.</span> <span>How to relax: entertainment venues and stress relief</span></a>
+      <a class="sec-link" data-v="23" href="/en/chapters/23/"><span class="sec-no">23.</span> <span>Which skills are worth learning</span></a>
+      <a class="sec-link" data-v="24" href="/en/chapters/24/"><span class="sec-no">24.</span> <span>Seeking medical care: How to save money and avoid unnecessary hassle</span></a>
+      <a class="sec-link" data-v="25" href="/en/chapters/25/"><span class="sec-no">25.</span> <span>What to do after someone dies</span></a>
+      <a class="sec-link" data-v="26" href="/en/chapters/26/"><span class="sec-no">26.</span> <span>Building a website or platform: licenses, filing, and servers</span></a>
+      <a class="sec-link" data-v="27" href="/en/chapters/27/"><span class="sec-no">27.</span> <span>Pregnancy and childbirth: From confirming pregnancy to discharge and paperwork</span></a>
+      <a class="sec-link" data-v="28" href="/en/chapters/28/"><span class="sec-no">28.</span> <span>Don't harm your body just to change its appearance</span></a>
+      <a class="sec-link" data-v="29" href="/en/chapters/29/"><span class="sec-no">29.</span> <span>After a major blow</span></a>
+      <a class="sec-link" data-v="30" href="/en/chapters/30/"><span class="sec-no">30.</span> <span>Children after starting school</span></a>
+      <a class="sec-link" data-v="31" href="/en/chapters/31/"><span class="sec-no">31.</span> <span>What options are available after turning 18?</span></a>
+      <a class="sec-link" data-v="32" href="/en/chapters/32/"><span class="sec-no">32.</span> <span>Studying abroad: status, work, insurance, and recognition back home</span></a>
+      <a class="sec-link" data-v="33" href="/en/chapters/33/"><span class="sec-no">33.</span> <span>Living after disability</span></a>
+      <a class="sec-link" data-v="34" href="/en/chapters/34/"><span class="sec-no">34.</span> <span>Do not let medicines kept at home cause serious harm</span></a>
+      <a class="sec-link" data-v="35" href="/en/chapters/35/"><span class="sec-no">35.</span> <span>Major disasters: how much preparation is enough?</span></a>
+    </nav>
   </div>
   <div class="group">
     <div class="gt">Выгода/затраты <small>Оценка автора, сравнима в рамках одной категории</small></div>
@@ -516,50 +535,6 @@ html body main.content{padding:1.25rem}
       <h1>The Best-Value Life Guide</h1>
       <p>Every recommendation answers two questions: what it costs — and what it buys back.</p>
       <p>Whose account the benefit lands on is tiered too: you yourself come first, then spouse and immediate family, then friends and colleagues; strangers come lowest. &quot;Lowest&quot; does not mean &quot;zero&quot;: the chance of return is smaller, and the risks must be weighed together with the benefit.</p>
-      <div id="chapter-index">
-<details open>
-<summary>Sections (35)</summary>
-<div class="editions" dir="ltr"><a lang="en" hreflang="en" href="/en/">English</a> <a lang="ru" hreflang="ru" href="/ru/">Русский</a> <a lang="zh-CN" hreflang="zh" href="/zh/">中文</a> <a lang="es" hreflang="es" href="/es/">Español</a> <a lang="pt-BR" hreflang="pt" href="/pt/">Português</a> <a lang="ar" hreflang="ar" href="/ar/">العربية</a> <a lang="id" hreflang="id" href="/id/">Bahasa Indonesia</a></div>
-<ul>
-<li><a href="/en/chapters/01/">1. Do Not Die Early</a></li>
-<li><a href="/en/chapters/02/">2. Don't Die Slowly</a></li>
-<li><a href="/en/chapters/03/">3. Don’t waste energy</a></li>
-<li><a href="/en/chapters/04/">4. Don’t waste time</a></li>
-<li><a href="/en/chapters/05/">5. Don't Waste Money</a></li>
-<li><a href="/en/chapters/06/">6. The anti-list</a></li>
-<li><a href="/en/chapters/07/">7. How to get by when you have no money</a></li>
-<li><a href="/en/chapters/08/">8. Don't Ruin Yourself: Legal and Property Safety</a></li>
-<li><a href="/en/chapters/09/">9. Legal red lines ordinary people often cross</a></li>
-<li><a href="/en/chapters/10/">10. Is dating and marriage worth it</a></li>
-<li><a href="/en/chapters/11/">11. Common legal pitfalls for programmers and tech professionals</a></li>
-<li><a href="/en/chapters/12/">12. Starting a business: don't bet the family savings</a></li>
-<li><a href="/en/chapters/13/">13. Emergencies: What to do first</a></li>
-<li><a href="/en/chapters/14/">14. Account and Information Security</a></li>
-<li><a href="/en/chapters/15/">15. Renting and buying a home</a></li>
-<li><a href="/en/chapters/16/">16. How to live after a chronic disease diagnosis</a></li>
-<li><a href="/en/chapters/17/">17. Elderly at home</a></li>
-<li><a href="/en/chapters/18/">18. Is raising a child worth it?</a></li>
-<li><a href="/en/chapters/19/">19. Employment, resignation, and work injury</a></li>
-<li><a href="/en/chapters/20/">20. How to care for a newborn</a></li>
-<li><a href="/en/chapters/21/">21. Traveling abroad, trips, and safety overseas</a></li>
-<li><a href="/en/chapters/22/">22. How to relax: entertainment venues and stress relief</a></li>
-<li><a href="/en/chapters/23/">23. Which skills are worth learning</a></li>
-<li><a href="/en/chapters/24/">24. Seeking medical care: How to save money and avoid unnecessary hassle</a></li>
-<li><a href="/en/chapters/25/">25. What to do after someone dies</a></li>
-<li><a href="/en/chapters/26/">26. Building a website or platform: licenses, filing, and servers</a></li>
-<li><a href="/en/chapters/27/">27. Pregnancy and childbirth: From confirming pregnancy to discharge and paperwork</a></li>
-<li><a href="/en/chapters/28/">28. Don't harm your body just to change its appearance</a></li>
-<li><a href="/en/chapters/29/">29. After a major blow</a></li>
-<li><a href="/en/chapters/30/">30. Children after starting school</a></li>
-<li><a href="/en/chapters/31/">31. What options are available after turning 18?</a></li>
-<li><a href="/en/chapters/32/">32. Studying abroad: status, work, insurance, and recognition back home</a></li>
-<li><a href="/en/chapters/33/">33. Living after disability</a></li>
-<li><a href="/en/chapters/34/">34. Do not let medicines kept at home cause serious harm</a></li>
-<li><a href="/en/chapters/35/">35. Major disasters: how much preparation is enough?</a></li>
-</ul>
-</details>
-</div>
-      <script>document.querySelector('#chapter-index details').open=false;</script>
       <p class="meta-line" data-nosnippet id="feedback-line-useful">
         <span aria-hidden="true">💡</span>
         <span id="fb-useful">Понравилась рекомендация — поставьте 👍 (не понравилась — 👎): так видно, что реально помогает</span>
@@ -576,41 +551,14 @@ html body main.content{padding:1.25rem}
       <p class="meta-line fork-note" id="fork-note"></p>
       <div class="stat" aria-live="polite">Показано <span id="cnt"><i class="skel-bar skel-stat" aria-hidden="true"></i><span class="stat-fallback">–</span></span> из <span id="tot"><i class="skel-bar skel-stat" aria-hidden="true"></i><span class="stat-fallback">–</span></span></div>
     </div>
-    <div id="list" aria-busy="true">
+    <div class="load-slot">
       <div class="skel" id="skel" aria-hidden="true"></div>
-      <script>
-      (function(){
-        var sk=document.getElementById('skel'); if(!sk) return;
-        var H=[[42,3],[48,3],[36,3],[55,3],[40,3],[50,3]];
-        var C=[
-          [72,100,88,92,78],[64,96,70,85,60],[68,100,82,90,74],
-          [58,94,76,88,66],[75,98,84,91,71],[61,95,68,80,55],
-          [70,100,80,86,72],[66,97,73,89,63],[77,99,85,93,69]
-        ];
-        function card(a){
-          return '<div class="skel-card">'
-            +'<i class="skel-bar" style="width:'+a[0]+'%"></i>'
-            +'<i class="skel-bar skel-bar-body" style="width:'+a[1]+'%"></i>'
-            +'<i class="skel-bar skel-bar-body" style="width:'+a[2]+'%"></i>'
-            +'<i class="skel-bar skel-bar-sm" style="width:5rem;margin-top:var(--sp-3)"></i>'
-            +'<i class="skel-bar skel-bar-body" style="width:'+a[3]+'%"></i>'
-            +'<i class="skel-bar skel-bar-sm" style="width:4.5rem;margin-top:var(--sp-3)"></i>'
-            +'<i class="skel-bar skel-bar-body" style="width:'+a[4]+'%"></i>'
-            +'</div>';
-        }
-        var html='', i, j;
-        for(i=0;i<H.length;i++){
-          html+='<div class="skel-sec"><div class="skel-h"><i class="skel-bar" style="width:'+H[i][0]+'%"></i><i class="skel-bar skel-bar-sm" style="width:3.5rem"></i></div>';
-          for(j=0;j<3;j++) html+=card(C[(i*3+j)%C.length]);
-          html+='</div>';
-        }
-        sk.innerHTML=html;
-      })();
-      </script>
-      <div class="status" id="status" hidden></div>
-      <div class="empty" id="empty" hidden>
-        Ничего не найдено. Уберите один из фильтров или попробуйте более короткий запрос.
-        <div><button type="button" id="reset2">Сбросить</button></div>
+      <div id="list" aria-busy="true">
+        <div class="status" id="status" hidden></div>
+        <div class="empty" id="empty" hidden>
+          Ничего не найдено. Уберите один из фильтров или попробуйте более короткий запрос.
+          <div><button type="button" id="reset2">Сбросить</button></div>
+        </div>
       </div>
     </div>
     <section class="sc" id="sc" hidden>
@@ -643,7 +591,6 @@ html body main.content{padding:1.25rem}
 const HTLB = window.__HTLB_LANGS__ || {codes:['en'], primary:'en', shortLabels:{}, menuLabels:{}, readmes:{}, ogLocales:{}, inLanguages:{}};
 const HTLB_CODES = HTLB.codes || ['en'];
 const HTLB_PRIMARY = HTLB.primary || 'en';
-const HTLB_CODE_RE = new RegExp('\\/(' + HTLB_CODES.map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?=\\/|$)');
 let LANG = HTLB_PRIMARY;
 try {
   if (window.__HTLB_LANG__) { LANG = window.__HTLB_LANG__; }
@@ -674,12 +621,9 @@ function fileCountPhrase(n){
   return n + ' файлов';
 }
 if (window.__HTLB_BASE__) { const _f=window.fetch; window.fetch=(u,o)=> _f(typeof u==='string' && !/^([a-z]+:|\/|\.\.\/)/i.test(u) ? window.__HTLB_BASE__+u : u, o); }
-window.__setLang = function(l){ try{localStorage.setItem('htlb-lang',l);}catch(e){}
-  const suffix = location.search + location.hash;
-  let p = location.pathname.replace(HTLB_CODE_RE, '/' + l);
-  if (!p.endsWith('/')) p += '/';
-  location.href = p + suffix;
-};
+function plainClick(e){
+  return !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
 
 /* ---------- i18n static UI ---------- */
 const I18N = {
@@ -716,7 +660,7 @@ const I18N = {
    errLoad:(m)=>`Не удалось загрузить текст (${m}). Проверьте, что README и каталог book/ лежат рядом с index.html.`,
    cap:true,
    allSections:'Разделы',
-   menuAria:'Открыть фильтры', sideCollapse:'Свернуть оглавление', sideExpand:'Показать оглавление', themeAria:'Переключить тёмную тему', compactAria:'Краткий вид', compactAriaOn:'Полный вид', cardExpand:'Подробнее', cardCollapse:'Свернуть', accountAria:'Аккаунт', accountSignIn:'Войти', accountGoogle:'Войти через Google', accountGithub:'Войти через GitHub', accountLogout:'Выйти', accountSignedIn:'Вы вошли', accountHint:'Войдите, чтобы на любом устройстве продолжать чтение с того места, где остановились, и сохранять оценки рекомендаций.', accountLikes:'Понравившиеся', likeLabel:'Нравится', dislikeLabel:'Не нравится', voteRateLimited:'Слишком много оценок подряд — попробуйте позже.', ghTitle:'Исходный репозиторий на GitHub', ddTitle:'Выбрать язык',
+   menuAria:'Открыть фильтры', sideCollapse:'Свернуть оглавление', sideExpand:'Показать оглавление', themeAria:'Переключить тёмную тему', compactAria:'Краткий вид', compactAriaOn:'Полный вид', cardExpand:'Подробнее', cardCollapse:'Свернуть', accountAria:'Аккаунт', accountSignIn:'Войти', accountGoogle:'Войти через Google', accountGithub:'Войти через GitHub', accountLogout:'Выйти', accountSignedIn:'Вы вошли', accountHint:'Войдите, чтобы сохранять оценки и видеть их на всех своих устройствах.', accountRatings:'Мои оценки', likeLabel:'Нравится', dislikeLabel:'Не нравится', voteRateLimited:'Слишком много оценок подряд — попробуйте позже.', ghTitle:'Исходный репозиторий на GitHub', ddTitle:'Выбрать язык',
    metaDesc:'Руководство, отсортированное по соотношению «результат/затраты»: 786 рекомендаций — здоровье и долголетие, первая помощь, деньги, защита от мошенников, правовые красные линии, работа, семья. У каждой — стоимость, эффект, уровень доказательности и первоисточник; фильтры по деньгам, времени и силе воли.',
    keywords:'здоровье,долголетие,доказательная медицина,смертность,экономия,финансы,мошенники,первая помощь,право,психология',
    author:'Как жить выгодно (перевод HowToLiveBetter)',
@@ -756,7 +700,7 @@ const I18N = {
    errLoad:(m)=>`Failed to load the text (${m}). Make sure the README and the book/ directory sit next to index.html.`,
    cap:true,
    allSections:'Sections',
-   menuAria:'Open filters', sideCollapse:'Collapse sidebar', sideExpand:'Expand sidebar', themeAria:'Toggle dark theme', compactAria:'Compact view', compactAriaOn:'Full view', cardExpand:'More', cardCollapse:'Collapse', accountAria:'Account', accountSignIn:'Sign in', accountGoogle:'Continue with Google', accountGithub:'Continue with GitHub', accountLogout:'Log out', accountSignedIn:'Signed in', accountHint:'Sign in so that on any of your devices you can continue reading where you left off, and keep your recommendation ratings.', accountLikes:'Liked', likeLabel:'Like', dislikeLabel:'Dislike', voteRateLimited:'Too many votes — try again later.', ghTitle:'Source repository on GitHub', ddTitle:'Choose language',
+   menuAria:'Open filters', sideCollapse:'Collapse sidebar', sideExpand:'Expand sidebar', themeAria:'Toggle dark theme', compactAria:'Compact view', compactAriaOn:'Full view', cardExpand:'More', cardCollapse:'Collapse', accountAria:'Account', accountSignIn:'Sign in', accountGoogle:'Continue with Google', accountGithub:'Continue with GitHub', accountLogout:'Log out', accountSignedIn:'Signed in', accountHint:'Sign in to keep your ratings and find them on any device.', accountRatings:'My ratings', likeLabel:'Like', dislikeLabel:'Dislike', voteRateLimited:'Too many votes — try again later.', ghTitle:'Source repository on GitHub', ddTitle:'Choose language',
    metaDesc:'A guide sorted by value for money: 786 recommendations — health and longevity, first aid, money, fraud protection, legal red lines, work, family. Each states its cost, benefit, evidence grade, and primary source; filter by money, time, and willpower.',
    keywords:'health,longevity,evidence-based medicine,mortality,saving money,personal finance,fraud,first aid,law,psychology',
    author:'HowToLiveBetter (English translation)',
@@ -796,7 +740,7 @@ const I18N = {
    errLoad:(m)=>`No se pudo cargar el texto (${m}). Asegúrate de que el README y el directorio book/ estén junto a index.html.`,
    cap:true,
    allSections:'Secciones',
-   menuAria:'Abrir filtros', sideCollapse:'Contraer barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Cambiar tema oscuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Más', cardCollapse:'Ocultar', accountAria:'Cuenta', accountSignIn:'Iniciar sesión', accountGoogle:'Continuar con Google', accountGithub:'Continuar con GitHub', accountLogout:'Salir', accountSignedIn:'Sesión iniciada', accountHint:'Inicia sesión para, en cualquier dispositivo, seguir leyendo donde lo dejaste y conservar tus valoraciones de las recomendaciones.', accountLikes:'Me gusta', likeLabel:'Me gusta', dislikeLabel:'No me gusta', voteRateLimited:'Demasiadas valoraciones — inténtalo más tarde.', ghTitle:'Repositorio fuente en GitHub', ddTitle:'Elegir idioma',
+   menuAria:'Abrir filtros', sideCollapse:'Contraer barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Cambiar tema oscuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Más', cardCollapse:'Ocultar', accountAria:'Cuenta', accountSignIn:'Iniciar sesión', accountGoogle:'Continuar con Google', accountGithub:'Continuar con GitHub', accountLogout:'Salir', accountSignedIn:'Sesión iniciada', accountHint:'Inicia sesión para guardar tus valoraciones y verlas en cualquier dispositivo.', accountRatings:'Mis valoraciones', likeLabel:'Me gusta', dislikeLabel:'No me gusta', voteRateLimited:'Demasiadas valoraciones — inténtalo más tarde.', ghTitle:'Repositorio fuente en GitHub', ddTitle:'Elegir idioma',
    metaDesc:'Guía ordenada por relación valor-precio: 786 recomendaciones — salud y longevidad, primeros auxilios, dinero, protección contra fraudes, límites legales, trabajo, familia. Cada una indica costo, beneficio, nivel de evidencia y fuente primaria; filtra por dinero, tiempo y voluntad.',
    keywords:'salud,longevidad,medicina basada en evidencia,mortalidad,ahorrar dinero,finanzas personales,fraude,primeros auxilios,ley,psicología',
    about:['salud','longevidad','finanzas personales','primeros auxilios','ley','protección del consumidor'],
@@ -836,7 +780,7 @@ const I18N = {
    errLoad:(m)=>`Não foi possível carregar o texto (${m}). Confira se o README e o diretório book/ estão ao lado de index.html.`,
    cap:true,
    allSections:'Seções',
-   menuAria:'Abrir filtros', sideCollapse:'Recolher barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Alternar tema escuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Mais', cardCollapse:'Recolher', accountAria:'Conta', accountSignIn:'Entrar', accountGoogle:'Continuar com Google', accountGithub:'Continuar com GitHub', accountLogout:'Sair', accountSignedIn:'Sessão iniciada', accountHint:'Entre para, em qualquer dispositivo, continuar a leitura de onde parou e guardar suas avaliações das recomendações.', accountLikes:'Curtidas', likeLabel:'Curtir', dislikeLabel:'Não curtir', voteRateLimited:'Avaliações demais — tente novamente mais tarde.', ghTitle:'Repositório fonte no GitHub', ddTitle:'Escolher idioma',
+   menuAria:'Abrir filtros', sideCollapse:'Recolher barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Alternar tema escuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Mais', cardCollapse:'Recolher', accountAria:'Conta', accountSignIn:'Entrar', accountGoogle:'Continuar com Google', accountGithub:'Continuar com GitHub', accountLogout:'Sair', accountSignedIn:'Sessão iniciada', accountHint:'Entre para salvar suas avaliações e vê-las em qualquer dispositivo.', accountRatings:'Minhas avaliações', likeLabel:'Curtir', dislikeLabel:'Não curtir', voteRateLimited:'Avaliações demais — tente novamente mais tarde.', ghTitle:'Repositório fonte no GitHub', ddTitle:'Escolher idioma',
    metaDesc:'Guia ordenado por custo-benefício: 786 recomendações — saúde e longevidade, primeiros socorros, dinheiro, proteção contra fraudes, limites legais, trabalho, família. Cada uma indica custo, benefício, nível de evidência e fonte primária; filtre por dinheiro, tempo e força de vontade.',
    keywords:'saúde,longevidade,medicina baseada em evidências,mortalidade,economizar dinheiro,finanças pessoais,fraude,primeiros socorros,direito,psicologia',
    about:['saúde','longevidade','finanças pessoais','primeiros socorros','direito','proteção do consumidor'],
@@ -876,7 +820,7 @@ const I18N = {
    errLoad:(m)=>`Gagal memuat isi (${m}). Pastikan README dan folder book/ ada di samping index.html.`,
    cap:true, allSections:'Semua bab',
    readmeHref:'README.id.md', readmeTitle:'Buka README bahasa Indonesia',
-   menuAria:'Buka filter', sideCollapse:'Tutup daftar bab', sideExpand:'Tampilkan daftar bab', themeAria:'Ganti tema gelap', compactAria:'Tampilan ringkas', compactAriaOn:'Tampilan penuh', cardExpand:'Selengkapnya', cardCollapse:'Sembunyikan', accountAria:'Akun', accountSignIn:'Masuk', accountGoogle:'Lanjut dengan Google', accountGithub:'Lanjut dengan GitHub', accountLogout:'Keluar', accountSignedIn:'Sudah masuk', accountHint:'Masuk agar di perangkat mana pun Anda bisa lanjut membaca dari tempat terakhir, dan menyimpan penilaian pada rekomendasi.', accountLikes:'Yang saya suka', likeLabel:'Suka', dislikeLabel:'Tidak suka', voteRateLimited:'Terlalu banyak penilaian — coba lagi nanti.', ghTitle:'Repo sumber di GitHub', ddTitle:'Pilih bahasa',
+   menuAria:'Buka filter', sideCollapse:'Tutup daftar bab', sideExpand:'Tampilkan daftar bab', themeAria:'Ganti tema gelap', compactAria:'Tampilan ringkas', compactAriaOn:'Tampilan penuh', cardExpand:'Selengkapnya', cardCollapse:'Sembunyikan', accountAria:'Akun', accountSignIn:'Masuk', accountGoogle:'Lanjut dengan Google', accountGithub:'Lanjut dengan GitHub', accountLogout:'Keluar', accountSignedIn:'Sudah masuk', accountHint:'Masuk untuk menyimpan penilaian dan melihatnya di semua perangkat Anda.', accountRatings:'Penilaian saya', likeLabel:'Suka', dislikeLabel:'Tidak suka', voteRateLimited:'Terlalu banyak penilaian — coba lagi nanti.', ghTitle:'Repo sumber di GitHub', ddTitle:'Pilih bahasa',
    metaDesc:'Panduan hidup berisi 786 saran tentang kesehatan, pertolongan pertama, uang, hukum, kerja, dan keluarga. Cari menurut biaya, waktu, usaha, dan kekuatan bukti.',
    keywords:'kesehatan,umur panjang,pertolongan pertama,keuangan,penipuan,hukum,keluarga',
    author:'HowToLiveBetter (terjemahan bahasa Indonesia)',
@@ -916,7 +860,7 @@ const I18N = {
    errLoad:(m)=>`تعذّر تحميل النص (${m}). تأكد من وجود README ومجلد book/ بجانب index.html.`,
    cap:false,
    allSections:'الأقسام',
-   menuAria:'افتح الفلاتر', sideCollapse:'اطوِ الشريط الجانبي', sideExpand:'اعرض الشريط الجانبي', themeAria:'بدّل المظهر الداكن', compactAria:'عرض مختصر', compactAriaOn:'عرض كامل', cardExpand:'المزيد', cardCollapse:'طيّ', accountAria:'الحساب', accountSignIn:'تسجيل الدخول', accountGoogle:'المتابعة مع Google', accountGithub:'المتابعة مع GitHub', accountLogout:'تسجيل الخروج', accountSignedIn:'أنت مسجّل الدخول', accountHint:'سجّل الدخول لتتابع القراءة من حيث توقفت على أي جهاز، وتحتفظ بتقييماتك على التوصيات.', accountLikes:'الإعجابات', likeLabel:'أعجبني', dislikeLabel:'لم يعجبني', voteRateLimited:'تقييمات كثيرة جدًا — حاول لاحقًا.', ghTitle:'المستودع الأصلي على GitHub', ddTitle:'اختر اللغة',
+   menuAria:'افتح الفلاتر', sideCollapse:'اطوِ الشريط الجانبي', sideExpand:'اعرض الشريط الجانبي', themeAria:'بدّل المظهر الداكن', compactAria:'عرض مختصر', compactAriaOn:'عرض كامل', cardExpand:'المزيد', cardCollapse:'طيّ', accountAria:'الحساب', accountSignIn:'تسجيل الدخول', accountGoogle:'المتابعة مع Google', accountGithub:'المتابعة مع GitHub', accountLogout:'تسجيل الخروج', accountSignedIn:'أنت مسجّل الدخول', accountHint:'سجّل الدخول لحفظ تقييماتك والاطّلاع عليها على جميع أجهزتك.', accountRatings:'تقييماتي', likeLabel:'أعجبني', dislikeLabel:'لم يعجبني', voteRateLimited:'تقييمات كثيرة جدًا — حاول لاحقًا.', ghTitle:'المستودع الأصلي على GitHub', ddTitle:'اختر اللغة',
    metaDesc:'دليل مرتب حسب القيمة مقابل المال: ٧٨٦ توصية — الصحة وطول العمر، الإسعافات الأولية، المال، الحماية من الاحتيال، الخطوط القانونية الحمراء، العمل، الأسرة. كل توصية تذكر التكلفة والفائدة ومستوى الدليل والمصدر الأصلي؛ صفِّ حسب المال والوقت والإرادة.',
    keywords:'الصحة,طول العمر,الطب المبني على الدليل,الوفيات,توفير المال,المالية الشخصية,الاحتيال,الإسعافات الأولية,القانون,علم النفس',
    author:'HowToLiveBetter (الترجمة العربية)',
@@ -957,7 +901,7 @@ const I18N = {
    errLoad:(m)=>`正文载入失败（${m}）。请确认 README 与 book/ 目录就在 index.html 旁边。`,
    cap:false,
    allSections:'小节',
-   menuAria:'打开筛选栏', sideCollapse:'收起侧栏', sideExpand:'展开侧栏', themeAria:'切换深色模式', compactAria:'简洁视图', compactAriaOn:'完整视图', cardExpand:'展开', cardCollapse:'收起', accountAria:'账户', accountSignIn:'登录', accountGoogle:'使用 Google 登录', accountGithub:'使用 GitHub 登录', accountLogout:'退出', accountSignedIn:'已登录', accountHint:'登录后，可在任意设备从上次停下的地方继续阅读，并保留你对条目的评价。', accountLikes:'赞过的', likeLabel:'赞', dislikeLabel:'踩', voteRateLimited:'操作太频繁，请稍后再试。', ghTitle:'GitHub 仓库', ddTitle:'选择语言',
+   menuAria:'打开筛选栏', sideCollapse:'收起侧栏', sideExpand:'展开侧栏', themeAria:'切换深色模式', compactAria:'简洁视图', compactAriaOn:'完整视图', cardExpand:'展开', cardCollapse:'收起', accountAria:'账户', accountSignIn:'登录', accountGoogle:'使用 Google 登录', accountGithub:'使用 GitHub 登录', accountLogout:'退出', accountSignedIn:'已登录', accountHint:'登录后即可在所有设备上查看你评价过的建议。', accountRatings:'我的评价', likeLabel:'赞', dislikeLabel:'踩', voteRateLimited:'操作太频繁，请稍后再试。', ghTitle:'GitHub 仓库', ddTitle:'选择语言',
    metaDesc:'按性价比排序的人生指南：786 条建议——健康长寿、急救、省钱、防骗、法律红线、工作、家庭。每条写明成本、收益、证据等级与原始出处，可按花钱、花时间、要毅力筛选。',
    keywords:'健康,长寿,循证医学,死亡率,省钱,个人理财,防骗,急救,法律,心理',
    author:'高性价比人生指南',
@@ -1039,7 +983,7 @@ function applyI18n(){
   const pl=document.getElementById('privacy-link');
   if(pl){
     pl.textContent=t.privacyLink||'Privacy';
-    pl.href=(window.__HTLB_BASE__||'')+'privacy/';
+    pl.href=(window.__HTLB_BASE__||'')+'privacy/?lang='+LANG;
   }
   const chips={ratio:[['极高',t.ratio['极高']],['高',t.ratio['高']],['一般',t.ratio['一般']]],
     lens:[['死亡率',t.lens['死亡率']],['金钱',t.lens['金钱']],['时间',t.lens['时间']],['自由',t.lens['自由']]],
@@ -1054,7 +998,6 @@ function applyI18n(){
       const hit=arr.find(([v])=>b.dataset.v===v); if(hit) b.textContent=hit[1];
     });
   }
-  document.querySelectorAll('.lang-menu button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.lang===LANG)));
   document.getElementById('lang-label').textContent=(HTLB.shortLabels&&HTLB.shortLabels[LANG])||LANG.toUpperCase();
   document.getElementById('lang').open=false;
   // nav attributes
@@ -1143,8 +1086,11 @@ for (const panel of document.querySelectorAll('.nav details')){
   });
 }
 document.getElementById('lang').addEventListener('click', e => {
-  const item = e.target.closest('button[data-lang]');
-  if (item) __setLang(item.dataset.lang);
+  const item = e.target.closest('a[hreflang]');
+  if (!item || !plainClick(e)) return;
+  e.preventDefault();
+  try { localStorage.setItem('htlb-lang', item.hreflang); } catch(e){}
+  location.href = item.href + location.search + location.hash;
 });
 document.addEventListener('click', e => {
   if (activeNavMenu && !activeNavMenu.contains(e.target)) setNavMenu(null);
@@ -1255,32 +1201,29 @@ function parseGlossary(md){
   const alt = (list) => list.map(g => escRe(g.term)).join('|');
   const parts = [];
   const latin = rows.filter(g => g.latin), cjk = rows.filter(g => !g.latin);
-  if (latin.length) parts.push(`(?<![A-Za-z0-9])(?:${alt(latin)})(?![A-Za-z0-9])`);
+  if (latin.length) parts.push(`(?:${alt(latin)})(?![A-Za-z0-9])`);
   if (cjk.length) parts.push(`(?:${alt(cjk)})`);
   GLOSS_RE = parts.length ? new RegExp(parts.join('|'), 'g') : null;
   GLOSS_BY = Object.fromEntries(rows.map(g => [g.term, g]));
   return rows;
 }
 let GLOSS_RE = null, GLOSS_BY = {};
-function termify(root){
-  if (!GLOSS_RE) return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = []; let n; while ((n = walker.nextNode())) if (!n.parentElement.closest('a,abbr')) nodes.push(n);
-  for (const node of nodes){
-    const s = node.nodeValue;
-    GLOSS_RE.lastIndex = 0;
-    if (!GLOSS_RE.test(s)) continue;
-    GLOSS_RE.lastIndex = 0;
-    const frag = document.createDocumentFragment(); let pos = 0, m;
-    while ((m = GLOSS_RE.exec(s))){
-      const g = GLOSS_BY[m[0]]; if (!g) continue;
-      if (m.index > pos) frag.appendChild(document.createTextNode(s.slice(pos, m.index)));
-      const ab = document.createElement('abbr'); ab.className = 'term'; ab.textContent = m[0]; ab.title = g.meaning; ab.tabIndex = 0; ab.dataset.term = g.term;
-      frag.appendChild(ab); pos = m.index + m[0].length;
+function termify(el, s, before = '', after = ''){
+  if (!GLOSS_RE){ el.append(s); return; }
+  GLOSS_RE.lastIndex = 0;
+  let pos = 0, m;
+  while ((m = GLOSS_RE.exec(s))){
+    const g = GLOSS_BY[m[0]];
+    if (g.latin && (/[A-Za-z0-9]/.test(s[m.index - 1] ?? before) ||
+        (GLOSS_RE.lastIndex === s.length && /[A-Za-z0-9]/.test(after)))){
+      GLOSS_RE.lastIndex = m.index + 1;
+      continue;
     }
-    if (pos < s.length) frag.appendChild(document.createTextNode(s.slice(pos)));
-    node.parentNode.replaceChild(frag, node);
+    if (m.index > pos) el.append(s.slice(pos, m.index));
+    const ab = document.createElement('abbr'); ab.className = 'term'; ab.textContent = m[0]; ab.title = g.meaning; ab.tabIndex = 0; ab.dataset.term = g.term;
+    el.appendChild(ab); pos = GLOSS_RE.lastIndex;
   }
+  if (pos < s.length) el.append(s.slice(pos));
 }
 function placePop(el, side, cx){
   const pop = document.getElementById('pop');
@@ -1367,7 +1310,12 @@ function mkLink(href, text){
 function renderText(el, text, terms, withTerms = true){
   el.textContent = '';
   let last = 0; LINK_RE.lastIndex = 0; let m;
-  const pushText = (s) => { if (s) highlightInto(el, s, terms); };
+  const pushText = (s) => {
+    if (!s) return;
+    if (!withTerms) el.append(s);
+    else if (terms.length) highlightInto(el, s, terms);
+    else termify(el, s);
+  };
   while ((m = LINK_RE.exec(text))){
     pushText(text.slice(last, m.index));
     if (m[3]){
@@ -1379,17 +1327,16 @@ function renderText(el, text, terms, withTerms = true){
     last = m.index + m[0].length;
   }
   pushText(text.slice(last));
-  if (withTerms) termify(el);
 }
 function highlightInto(el, s, terms){
-  if (!terms.length){ el.appendChild(document.createTextNode(s)); return; }
   const lower = s.toLowerCase(); let i = 0;
+  const part = (target, start, end) => termify(target, s.slice(start, end), s[start - 1], s[end]);
   while (i < s.length){
     let best = -1, bl = 0;
     for (const t of terms){ const k = lower.indexOf(t, i); if (k !== -1 && (best === -1 || k < best)) { best = k; bl = t.length; } }
-    if (best === -1){ el.appendChild(document.createTextNode(s.slice(i))); break; }
-    if (best > i) el.appendChild(document.createTextNode(s.slice(i, best)));
-    const mk = document.createElement('mark'); mk.textContent = s.slice(best, best+bl); el.appendChild(mk);
+    if (best === -1){ part(el, i, s.length); break; }
+    if (best > i) part(el, i, best);
+    const mk = document.createElement('mark'); part(mk, best, best+bl); el.appendChild(mk);
     i = best + bl;
   }
 }
@@ -1397,32 +1344,75 @@ function highlightInto(el, s, terms){
 const COST_W = { money:{'0':0,'少':1,'多':2}, time:{'少':0,'中':1,'多':2}, will:{'否':0,'些':1,'是':2} };
 /* ---------- 构建 DOM ---------- */
 let CARDS = [], BLOCKS = [];
+const shownCards = [], shownBlocks = [];
 // 卡片文字只在「上屏 + 搜索词变了」时重渲染，离屏的先记账，滚进来再补
 let CUR_TERMS = [], CUR_KEY = '';
 const CARD_OF = new WeakMap();
 const CARD_IO = new IntersectionObserver(list => {
   const t0 = performance.now(); let n = 0;
+  const nearby = [];
   for (const it of list){
     const card = CARD_OF.get(it.target); if (!card) continue;
     card.vis = it.isIntersecting;
-    if (card.vis && card.key !== CUR_KEY) { n++; renderCard(card, CUR_TERMS, CUR_KEY); }
+    card.el.classList.toggle('in-range', card.vis);
+    if (!card.vis) continue;
+    nearby.push(card);
+    if (card.key !== CUR_KEY) { n++; renderCard(card, CUR_TERMS, CUR_KEY); }
   }
+  if (nearby.length) window.HTLBInteractive?.enhanceNearby?.(nearby);
   if (n) PERF.log('дозировка карточек', t0, n + ' шт.');
 }, {rootMargin:'600px 0px'});
 function esc(s){ return s.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+function fillNavSkeleton(sk){
+  let W=[42,88,62,74,55,70,48,81,66,58,76,44,69,83,51,72,60,77,53,64,79,47,71,56,85,50,68,73,59,80,46,65,78,54];
+  let html='', i;
+  for(i=0;i<W.length;i++){
+    html+='<div class="skel-nav-row"><i class="skel-bar" style="width:'+W[i]+'%"></i><i class="skel-bar skel-bar-sm" style="width:1.4rem"></i></div>';
+  }
+  sk.innerHTML=html;
+}
+function fillBookSkeleton(sk){
+  let H=[[42,3],[48,3],[36,3],[55,3],[40,3],[50,3]];
+  let C=[
+    [72,100,88,92,78],[64,96,70,85,60],[68,100,82,90,74],
+    [58,94,76,88,66],[75,98,84,91,71],[61,95,68,80,55],
+    [70,100,80,86,72],[66,97,73,89,63],[77,99,85,93,69]
+  ];
+  function card(a){
+    return '<div class="skel-card">'
+      +'<i class="skel-bar" style="width:'+a[0]+'%"></i>'
+      +'<i class="skel-bar skel-bar-body" style="width:'+a[1]+'%"></i>'
+      +'<i class="skel-bar skel-bar-body" style="width:'+a[2]+'%"></i>'
+      +'<i class="skel-bar skel-bar-sm" style="width:5rem;margin-top:var(--sp-3)"></i>'
+      +'<i class="skel-bar skel-bar-body" style="width:'+a[3]+'%"></i>'
+      +'<i class="skel-bar skel-bar-sm" style="width:4.5rem;margin-top:var(--sp-3)"></i>'
+      +'<i class="skel-bar skel-bar-body" style="width:'+a[4]+'%"></i>'
+      +'</div>';
+  }
+  let html='', i, j;
+  for(i=0;i<H.length;i++){
+    html+='<div class="skel-sec"><div class="skel-h"><i class="skel-bar" style="width:'+H[i][0]+'%"></i><i class="skel-bar skel-bar-sm" style="width:3.5rem"></i></div>';
+    for(j=0;j<3;j++) html+=card(C[(i*3+j)%C.length]);
+    html+='</div>';
+  }
+  sk.innerHTML=html;
+}
 function build(sections){
   SECTIONS = sections;
   const list = document.getElementById('list');
   const fsec = document.getElementById('f-sec');
-  fsec.replaceChildren();
-  fsec.removeAttribute('aria-busy');
   const allBtn = document.createElement('button');
   allBtn.className = 'sec-link all'; allBtn.dataset.v = ''; allBtn.setAttribute('aria-pressed','true');
   allBtn.innerHTML = `<span>${T().allSections}</span><i>${sections.reduce((n,s)=>n+s.entries.length,0)}</i>`;
-  fsec.appendChild(allBtn);
+  fsec.prepend(allBtn);
   for (const s of sections){
-    const b = document.createElement('button'); b.className='sec-link'; b.dataset.v = s.n; b.setAttribute('aria-pressed','false');
-    b.innerHTML = `<span class="sec-no">${s.n}.</span> <span>${esc(s.title)}</span><i>${s.entries.length}</i>`; fsec.appendChild(b);
+    let b = fsec.querySelector(`a[data-v="${s.n}"]`);
+    if (!b){
+      b = document.createElement('a');
+      b.className = 'sec-link'; b.dataset.v = s.n; b.href = '#sec-' + s.n;
+      fsec.append(b);
+    }
+    b.innerHTML = `<span class="sec-no">${s.n}.</span> <span>${esc(s.title)}</span><i>${s.entries.length}</i>`;
 
     const block = document.createElement('section'); block.className='sec-block'; block.dataset.sec = s.n; block.id = 'sec-'+s.n;
     block.innerHTML = `<div class="sec-h"><h2>${s.n}. ${esc(s.title)}</h2></div><p class="intro"></p>`;
@@ -1433,14 +1423,18 @@ function build(sections){
       c.innerHTML = `
         <div class="card-h"><span class="idx">${e.n}</span><h3 class="t"></h3><a class="anchor" href="#${id}" aria-label="Ссылка на этот пункт">#</a></div>
         <div class="badges"></div>
-        <button type="button" class="card-expand" aria-expanded="false"></button>
-        <p class="human"></p>
-        <div class="rows">
-          <p class="row"><strong class="k" data-k="cost"></strong><span class="v cost"></span></p>
-          <p class="row"><strong class="k" data-k="gain"></strong><span class="v gain"></span></p>
-          <p class="row"><strong class="k" data-k="note"></strong><span class="v note"></span></p>
+        <button type="button" class="card-expand" aria-expanded="false" aria-controls="${id}-body"></button>
+        <div class="reveal" id="${id}-body">
+          <div class="card-body">
+            <p class="human"></p>
+            <div class="rows">
+              <p class="row"><strong class="k" data-k="cost"></strong><span class="v cost"></span></p>
+              <p class="row"><strong class="k" data-k="gain"></strong><span class="v gain"></span></p>
+              <p class="row"><strong class="k" data-k="note"></strong><span class="v note"></span></p>
+            </div>
+          </div>
         </div>
-        <details class="src"><summary></summary><div class="body"></div></details>`;
+        <details class="src"><summary></summary><div class="reveal"><div class="body"></div></div></details>`;
       if (window.__HTLB_V2__){
         const mg = document.createElement('aside'); mg.className = 'marg';
         mg.innerHTML = `<strong class="k"></strong><span class="mt"></span>`;
@@ -1466,11 +1460,12 @@ function build(sections){
       if (e.upd && e.upd.changed) add('updb', T().updBadge);
       block.appendChild(c);
       const card = {e, el:c, key:null, vis:false, f:{t:c.querySelector('.t'), cost:c.querySelector('.cost'), human:c.querySelector('.human'), gain:c.querySelector('.gain'), note:c.querySelector('.note'), src:c.querySelector('.src .body'), details:c.querySelector('.src'), srcSum:c.querySelector('.src summary')}};
+      card.f.srcSum.textContent = T().src + ' (' + srcCount(e.src) + ')';
       renderCard(card, [], '');
       CARDS.push(card); CARD_OF.set(c, card); CARD_IO.observe(c);
     }
     list.appendChild(block);
-    BLOCKS.push({n:s.n, el:block});
+    BLOCKS.push({n:s.n, el:block, btn:b});
   }
   document.getElementById('tot').textContent = CARDS.length;
 }
@@ -1639,8 +1634,9 @@ function writeUrl(){
   const qs = p.toString(); history.replaceState(null, '', (qs ? '?'+qs : location.pathname) + location.hash);
 }
 function syncControls(){
-  document.getElementById('q').value = state.q;
-  document.querySelectorAll('[data-dim] [data-v]').forEach(b => b.setAttribute('aria-pressed', String(state[b.parentElement.dataset.dim].has(b.dataset.v))));
+  const search = document.getElementById('q');
+  if (search !== document.activeElement) search.value = state.q;
+  document.querySelectorAll('[data-dim] button[data-v]').forEach(b => b.setAttribute('aria-pressed', String(state[b.parentElement.dataset.dim].has(b.dataset.v))));
   const allBtn = document.querySelector('#f-sec .all');
   if (allBtn) allBtn.setAttribute('aria-pressed', String(state.sec.size === 0));
   document.getElementById('f-dispute').checked = state.dispute;
@@ -1674,9 +1670,13 @@ function splitSources(s){
   // No URLs: split only on fullwidth ； (ASCII ; is common inside citations).
   return s.split(/\s*；\s*/).map(x => x.trim()).filter(Boolean);
 }
-function renderSources(el, text, terms){
+function renderSources(card, terms){
+  const {e, f:{src:el}} = card;
+  const key = terms.filter(t => e.src.toLowerCase().includes(t)).join(' ');
+  if (card.sourceKey === key) return;
+  card.sourceKey = key;
   el.textContent = '';
-  const parts = splitSources(text);
+  const parts = splitSources(e.src);
   if (!parts.length) return;
   const ul = document.createElement('ul');
   for (const p of parts){
@@ -1702,18 +1702,84 @@ function renderCard(card, terms, key){
     mg.hidden = !hasNote;
     if (hasNote){ mg.querySelector('.k').textContent = T().kNote; renderText(mg.querySelector('.mt'), e.note, terms); }
   }
-  renderSources(f.src, e.src, terms);
-  if (f.srcSum) f.srcSum.textContent = T().src + ' (' + srcCount(e.src) + ')';
-  const inBody = (e.title+e.human+e.cost+e.gain+e.note).toLowerCase();
-  f.details.open = terms.length > 0 && terms.some(t => e.src.toLowerCase().includes(t)) && !terms.some(t => inBody.includes(t));
+  if (terms.length || card.autoSource){
+    const body = [e.title, e.human, e.cost, e.gain, e.note].join('\n').toLowerCase();
+    const sourceOnly = terms.some(t => e.src.toLowerCase().includes(t)) && !terms.some(t => body.includes(t));
+    if (card.autoSource || (sourceOnly && !f.details.open)){
+      f.src.parentElement.inert = false;
+      f.srcSum.removeAttribute('aria-expanded');
+      card.autoSource = f.details.open = sourceOnly;
+    }
+  }
+  if (f.details.open) renderSources(card, terms);
   card.key = key;
+}
+const resultMotion = new Map();
+function clearResultMotion(el, animation){
+  if (resultMotion.get(el) !== animation) return;
+  resultMotion.delete(el);
+  animation.cancel();
+  el.classList.remove('filter-row');
+  el.inert = false;
+  if (!resultMotion.size) document.getElementById('list').classList.remove('filtering');
+}
+function stopResultMotion(){
+  for (const [el, animation] of resultMotion) clearResultMotion(el, animation);
+}
+reduceMotion.addEventListener('change', stopResultMotion);
+function resultFrame(el){
+  const {top, bottom, height} = el.getBoundingClientRect();
+  if (!height || bottom <= 0 || top >= innerHeight) return null;
+  const style = getComputedStyle(el);
+  return {height:height+'px', paddingBlock:style.paddingTop, opacity:+style.opacity};
+}
+function animateResults(list, before, entering){
+  const collapsed = {height:'0px', paddingBlock:'0px', opacity:0};
+  const easing = getComputedStyle(list).getPropertyValue('--ease');
+  const frames = new Map();
+  for (const [el, from] of before){
+    if (el.hidden && !el.parentElement.hidden) frames.set(el, [from, collapsed]);
+  }
+  let lo = 0, hi = entering.length;
+  while (lo < hi){
+    const mid = (lo + hi) >> 1;
+    if (entering[mid].getBoundingClientRect().bottom <= 0) lo = mid + 1;
+    else hi = mid;
+  }
+  for (let i = lo; i < entering.length; i++){
+    const el = entering[i], to = resultFrame(el);
+    if (!to) break;
+    frames.set(el, [before.get(el) || collapsed, to]);
+  }
+  for (const [el, [from, to]] of frames){
+    el.inert = el.hidden;
+    el.classList.add('filter-row');
+    const fade = el.hidden ? {opacity:0, offset:.85} : {opacity:from.opacity, offset:.2};
+    const animation = el.animate([from, fade, to], {duration:300, easing, fill:'both'});
+    resultMotion.set(el, animation);
+    animation.onfinish = animation.oncancel = () => clearResultMotion(el, animation);
+  }
+  if (!frames.size) list.classList.remove('filtering');
 }
 function apply(){
   const t0 = performance.now();
+  const list = document.getElementById('list');
+  const motion = window.__HTLB_V2__ && spyCurrent && !reduceMotion.matches && !list.hidden;
+  const before = new Map(), entering = [];
+  if (motion){
+    for (const {el, vis} of CARDS){
+      if (!vis && !resultMotion.has(el)) continue;
+      const frame = resultFrame(el);
+      if (frame) before.set(el, frame);
+    }
+  }
+  stopResultMotion();
+  if (motion) list.classList.add('filtering');
   const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const key = terms.join(' ');
   CUR_TERMS = terms; CUR_KEY = key;
-  let shown = 0, rerender = 0; const perSec = {};
+  shownCards.length = 0;
+  let rerender = 0; const perSec = {};
   for (const card of CARDS){
     const {e, el} = card;
     let ok = true;
@@ -1729,35 +1795,59 @@ function apply(){
     if (ok && state.upd.size && !updMatch(e, state.upd, state.days)) ok = false;
     if (ok && state.sit.size && !sitMatch(e, state.sit)) ok = false;
     if (ok && terms.length && !terms.every(t => e.hay.includes(t))) ok = false;
+    if (motion && ok && (el.hidden || before.get(el)?.opacity < 1)) entering.push(el);
     if (el.hidden === ok) el.hidden = !ok;
     if (ok){
-      shown++; perSec[e.sec] = (perSec[e.sec]||0)+1;
+      shownCards.push(card);
+      perSec[e.sec] = (perSec[e.sec]||0)+1;
       if (card.vis && card.key !== key) { rerender++; renderCard(card, terms, key); }
     }
   }
-  for (const b of BLOCKS){ const n = perSec[b.n]||0; if (b.el.hidden !== (n === 0)) b.el.hidden = n === 0; }
-  document.getElementById('cnt').textContent = shown;
+  shownBlocks.length = 0;
+  for (const b of BLOCKS){
+    const shown = !!perSec[b.n];
+    if (b.el.hidden === shown) b.el.hidden = !shown;
+    if (shown) shownBlocks.push(b);
+  }
+  const shown = shownCards.length;
+  const count = document.getElementById('cnt');
+  if (count.textContent !== String(shown)){
+    if (motion){
+      const value = document.createElement('span');
+      value.textContent = shown;
+      count.replaceChildren(value);
+    } else count.textContent = shown;
+  }
   document.getElementById('empty').hidden = shown !== 0;
   syncControls(); writeUrl();
+  if (motion) animateResults(list, before, entering);
+  if (spyCurrent) spyTick();
   PERF.log('apply', t0, `найдено ${shown}, перерисовано ${rerender}`);
 }
 
 /* ---------- scroll-spy: подсветка текущего раздела в сайдбаре ---------- */
-let SPY_LINKS = null;
+let spyCurrent = null;
+function highlightChapter(btn){
+  const rail = btn.parentElement;
+  const y = btn.offsetTop, scale = btn.offsetHeight / 40;
+  rail.style.setProperty('--chapter-y', y+'px');
+  rail.style.setProperty('--chapter-scale', scale);
+}
 function spyTick(){
-  if (!SPY_LINKS) return;
+  if (!spyCurrent) return;
   const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
   const probe = navH + 120;
-  let cur = '';
-  for (const b of BLOCKS){
-    if (b.el.hidden) continue;
-    const r = b.el.getBoundingClientRect();
-    if (r.top <= probe) cur = b.n; else break;
+  const rail = spyCurrent.parentElement;
+  const current = lastAtTop(shownBlocks, probe)?.btn || rail.firstElementChild;
+  if (current === spyCurrent) return;
+  spyCurrent.classList.remove('spy-on');
+  spyCurrent.removeAttribute('aria-current');
+  spyCurrent = current;
+  if (current.dataset.v){
+    current.classList.add('spy-on');
+    current.setAttribute('aria-current','location');
   }
-  for (const {n, btn} of SPY_LINKS){
-    const on = n === cur;
-    if (btn.dataset.spy !== String(on)){ btn.dataset.spy = String(on); btn.classList.toggle('spy-on', on); }
-  }
+  highlightChapter(current);
 }
 
 /* ---------- resume reading position (sessionStorage) ---------- */
@@ -1769,16 +1859,17 @@ function posNavOffset(){
   return (Number.isFinite(n) ? n : 56) + 24;
 }
 function clearPos(){ try { sessionStorage.removeItem(posKey()); } catch(e){} }
-function currentPosId(){
-  const limit = posNavOffset();
-  let best = null, bestTop = -Infinity;
-  for (const card of CARDS){
-    const el = card.el;
-    if (el.hidden) continue;
-    const top = el.getBoundingClientRect().top;
-    if (top <= limit && top >= bestTop){ bestTop = top; best = el.id; }
+function lastAtTop(items, limit){
+  let lo = 0, hi = items.length;
+  while (lo < hi){
+    const mid = (lo + hi) >> 1;
+    if (items[mid].el.getBoundingClientRect().top <= limit) lo = mid + 1;
+    else hi = mid;
   }
-  return best;
+  return items[lo - 1];
+}
+function currentPosId(){
+  return lastAtTop(shownCards, posNavOffset())?.el.id;
 }
 function savePos(){
   try {
@@ -1789,10 +1880,24 @@ function savePos(){
     if (sessionStorage.getItem(key) !== id) sessionStorage.setItem(key, id);
   } catch(e){}
 }
+let viewAnchor = null;
 function scrollToEl(el){
   if (!el) return;
   el.scrollIntoView();
-  requestAnimationFrame(() => el.scrollIntoView());
+  let y = scrollY;
+  const align = () => {
+    if (viewAnchor !== align || scrollY !== y || !posTargetVisible(el)) return;
+    el.scrollIntoView();
+    y = scrollY;
+  };
+  viewAnchor = align;
+  const observer = new ResizeObserver(align);
+  observer.observe(document.getElementById('list'));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    observer.disconnect();
+    align();
+    requestAnimationFrame(() => { if (viewAnchor === align) viewAnchor = null; });
+  }));
 }
 function posTargetVisible(el){
   if (!el || el.hidden) return false;
@@ -1800,16 +1905,22 @@ function posTargetVisible(el){
   if (block && block.hidden) return false;
   return true;
 }
+function followHash(){
+  const el = location.hash && document.getElementById(location.hash.slice(1));
+  if (!posTargetVisible(el)) return false;
+  scrollToEl(el);
+  if (window.__HTLB_V2__ && el.matches('.card') && !reduceMotion.matches){
+    const heading = el.querySelector('.card-h');
+    heading.classList.add('linked');
+    const effects = heading.getAnimations({subtree:true});
+    Promise.allSettled(effects.map(a => a.finished)).then(() => heading.classList.remove('linked'));
+  }
+  return true;
+}
 function restorePos(){
   // Hash wins when visible; missing/hidden hash falls through to sessionStorage
   // (see resolve_restore_id in forge/site/reading_pos.py).
-  if (location.hash){
-    const hid = location.hash.slice(1);
-    if (hid){
-      const hashEl = document.getElementById(hid);
-      if (posTargetVisible(hashEl)){ scrollToEl(hashEl); return; }
-    }
-  }
+  if (followHash()) return;
   try {
     const id = sessionStorage.getItem(posKey());
     if (!id) return;
@@ -1860,7 +1971,7 @@ function wire(){
       ticking = true;
       requestAnimationFrame(() => {
         const y = scrollY, dy = y - lastY;
-        if (y < 12 || sb.classList.contains('open')) showNav();
+        if (viewAnchor || y < 12 || sb.classList.contains('open')) showNav();
         else if (dy > 6) document.documentElement.classList.add('nav-hidden');
         else if (dy < -6) showNav();
         lastY = y; ticking = false;
@@ -1879,10 +1990,13 @@ function wire(){
         setMenu(false);
         return;
       }
+      if (!plainClick(ev)) return;
+      const el = document.getElementById('sec-' + v);
+      if (!el) return;
+      ev.preventDefault();
       if (set.size){ set.clear(); apply(); }
       setMenu(false);
-      const el = document.getElementById('sec-' + v);
-      if (el) scrollToEl(el);
+      scrollToEl(el);
       return;
     }
     set.has(v) ? set.delete(v) : set.add(v);
@@ -1891,8 +2005,16 @@ function wire(){
   document.getElementById('f-dispute').addEventListener('change', e => { state.dispute = e.target.checked; apply(); toTop(); });
   document.getElementById('f-todo').addEventListener('change', e => { state.todo = e.target.checked; apply(); toTop(); });
   document.getElementById('upd-days').addEventListener('change', e => { state.days = parseInt(e.target.value,10) || 30; if (state.upd.size) apply(); });
-  let tm; document.getElementById('q').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => { state.q = e.target.value.trim(); apply(); }, 120); });
-  const reset = () => { state.q=''; for (const d of DIMS) state[d].clear(); state.dispute=false; state.todo=false; apply(); toTop(); };
+  const search = document.getElementById('q');
+  document.addEventListener('pointerdown', e => {
+    if (document.activeElement === search && !search.parentElement.contains(e.target) && matchMedia('(max-width:560px)').matches) search.blur();
+  });
+  let tm;
+  search.addEventListener('input', () => {
+    clearTimeout(tm);
+    tm = setTimeout(() => { state.q = search.value.trim(); apply(); }, 120);
+  });
+  const reset = () => { clearTimeout(tm); search.value = state.q = ''; for (const d of DIMS) state[d].clear(); state.dispute=false; state.todo=false; apply(); toTop(); };
   document.getElementById('reset').addEventListener('click', reset);
   document.getElementById('reset2').addEventListener('click', reset);
   document.getElementById('selfcheck-btn').addEventListener('click', scEnter);
@@ -1960,9 +2082,45 @@ function wire(){
   const compactBtn = document.getElementById('compact');
   if (compactBtn) {
     compactBtn.setAttribute('aria-pressed', document.documentElement.classList.contains('compact') ? 'true' : 'false');
+    const animateView = (cards, compact) => {
+      const controls = cards.map(el => {
+        const more = el.querySelector('.card-expand');
+        el.classList.add('switching-view');
+        more.inert = !compact;
+        more.nextElementSibling.inert = compact && !el.classList.contains('expanded');
+        return more;
+      });
+      for (const more of controls) {
+        const panel = more.nextElementSibling;
+        const transitions = [...more.getAnimations(), ...panel.getAnimations()];
+        Promise.allSettled(transitions.map(a => a.finished)).then(() => {
+          if (more.inert === compact) return;
+          more.parentElement.classList.remove('switching-view');
+          more.inert = panel.inert = false;
+        });
+      }
+    };
     compactBtn.addEventListener('click', () => {
-      const on = !document.documentElement.classList.contains('compact');
-      document.documentElement.classList.toggle('compact', on);
+      const offset = posNavOffset();
+      const cards = CARDS.filter(c => c.vis && !c.el.hidden).map(c => c.el).filter(el => {
+        const {top, bottom} = el.getBoundingClientRect();
+        return bottom > offset + 48 && top < innerHeight;
+      });
+      const anchor = cards[0];
+      const top = anchor?.getBoundingClientRect().top;
+      const on = document.documentElement.classList.toggle('compact');
+      if (window.__HTLB_V2__ && !reduceMotion.matches) animateView(cards, on);
+      if (anchor) {
+        const target = on && top < 0 && !anchor.classList.contains('expanded') ? offset : top;
+        const align = () => scrollBy(0, anchor.getBoundingClientRect().top - target);
+        viewAnchor = align;
+        align();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (viewAnchor !== align) return;
+          align();
+          viewAnchor = null;
+        }));
+      }
       compactBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       try { localStorage.setItem('htlb-compact', on ? '1' : '0'); } catch (e) {}
       const t = T();
@@ -1973,16 +2131,53 @@ function wire(){
   const listEl = document.getElementById('list');
   if (listEl && !listEl.dataset.expandBound) {
     listEl.dataset.expandBound = '1';
-    listEl.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('.card-expand');
+    listEl.addEventListener('click', async ev => {
+      const btn = ev.target.closest('.card-expand,.src summary,.htlb-vote');
       if (!btn || !listEl.contains(btn)) return;
-      const card = btn.closest('.card');
-      if (!card) return;
-      const open = !card.classList.contains('expanded');
-      card.classList.toggle('expanded', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      const t = T();
-      btn.textContent = open ? (t.cardCollapse || 'Collapse') : (t.cardExpand || 'More');
+      const motion = window.__HTLB_V2__ && !reduceMotion.matches;
+      if (btn.matches('.htlb-vote')) {
+        if (!motion) return;
+        btn.classList.add('tapped');
+        const tap = btn.getAnimations({subtree:true}).find(a => a.animationName === 'vote-tap');
+        if (tap) {
+          tap.currentTime = 0;
+          await tap.finished.catch(() => {});
+        }
+        btn.classList.remove('tapped');
+        return;
+      }
+      const panel = btn.nextElementSibling;
+      const source = btn.closest('details');
+      if (source) {
+        const card = CARD_OF.get(source.closest('.card'));
+        card.autoSource = false;
+        if (!source.open) renderSources(card, CUR_TERMS);
+        if (!motion || !source.open) return;
+        ev.preventDefault();
+        if (panel.inert) {
+          panel.inert = false;
+          btn.removeAttribute('aria-expanded');
+          return;
+        }
+      } else {
+        const open = btn.closest('.card').classList.toggle('expanded');
+        btn.setAttribute('aria-expanded', String(open));
+        const t = T();
+        btn.textContent = open ? (t.cardCollapse || 'Collapse') : (t.cardExpand || 'More');
+        if (open || !motion) {
+          panel.inert = false;
+          return;
+        }
+      }
+      btn.setAttribute('aria-expanded', 'false');
+      panel.inert = true;
+      await Promise.allSettled(panel.getAnimations().map(a => a.finished));
+      if (!panel.inert) return;
+      if (source) {
+        source.open = false;
+        btn.removeAttribute('aria-expanded');
+      }
+      panel.inert = false;
     });
   }
 }
@@ -1992,10 +2187,37 @@ function wire(){
   applyI18n();
   const list = document.getElementById('list');
   const status = document.getElementById('status');
+  const rail = document.getElementById('f-sec');
+  rail.setAttribute('aria-busy', 'true');
   const skel = document.getElementById('skel');
-  const clearSkel = () => {
-    skel?.remove();
-    list.removeAttribute('aria-busy');
+  const navSkel = document.getElementById('skel-nav');
+  const delay = setTimeout(() => {
+    if (!window.__HTLB_V2__) return;
+    if (document.documentElement.classList.contains('resuming')) skel.closest('.doc').prepend(skel);
+    fillNavSkeleton(navSkel);
+    fillBookSkeleton(skel);
+  }, 180);
+  const finishLoading = success => {
+    clearTimeout(delay);
+    document.documentElement.classList.remove('resuming');
+    const fade = success && window.__HTLB_V2__ && !reduceMotion.matches;
+    for (const el of [list, rail]){
+      el.removeAttribute('aria-busy');
+      if (fade && !el.hidden) el.classList.add('book-enter');
+    }
+    for (const el of [skel, navSkel]){
+      if (!fade || !el.childElementCount) el.remove();
+      else el.classList.add('skel-exit');
+    }
+    if (fade){
+      const effects = [list, rail, skel, navSkel].flatMap(el => el.getAnimations());
+      Promise.allSettled(effects.map(a => a.finished)).then(() => {
+        list.classList.remove('book-enter');
+        rail.classList.remove('book-enter');
+        skel.remove();
+        navSkel.remove();
+      });
+    }
   };
   try {
     if (location.protocol === 'file:') throw new Error('file');
@@ -2006,6 +2228,9 @@ function wire(){
     const files = [...new Set(Array.from(md.matchAll(/\]\((book\/[^)]+\.md)\)/g), m => m[1]))].sort();
     if (!files.length) throw new Error('empty');
     BOOK_FILES = files.length;
+    const updates = fetch('updates.json', {cache:'no-cache'})
+      .then(res => res.ok ? res.json() : null)
+      .catch(() => null);
     const parts = await Promise.all(files.map(async f => {
       const res = await fetch(f, {cache:'no-cache'});
       if (!res.ok) throw new Error('http '+res.status+': '+f);
@@ -2014,24 +2239,22 @@ function wire(){
     const t1 = performance.now();
     const sections = parseReadme(parts.join('\n\n'));
     if (!sections.length) throw new Error('empty');
-    // свежесть пунктов: updates.json (git-история оригинала); фид опционален
-    try {
-      const ur = await fetch('updates.json', {cache:'no-cache'});
-      if (ur.ok){
-        const uj = await ur.json();
-        if (uj && uj.items) for (const s of sections) for (const e of s.entries) e.upd = uj.items[e.id] || null;
-      }
-    } catch (errUpd) { /* no feed → no fresh chips data */ }
+    const items = (await updates)?.items;
+    if (items) for (const s of sections) for (const e of s.entries) e.upd = items[e.id] || null;
     GLOSS = parseGlossary(md);
     PERF.log('парсинг текста', t1, files.length + ' файлов');
-    clearSkel();
-    status.remove();
+    clearTimeout(delay);
     const t2 = performance.now(); build(sections); PERF.log('построение DOM', t2, CARDS.length + ' карточек');
     buildGlossary(); readUrl(); wire(); applyI18n(); apply();
     if (state.mode === 'selfcheck') scEnter();
+    finishLoading(true);
+    status.remove();
     // scroll-spy: только в v2-скине, после первой раскладки
     if (window.__HTLB_V2__ && BLOCKS.length){
-      SPY_LINKS = [...document.querySelectorAll('#f-sec .sec-link:not(.all)')].map(btn => ({ n: btn.dataset.v, btn }));
+      spyCurrent = rail.firstElementChild;
+      rail.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) highlightChapter(e.target); });
+      rail.addEventListener('focusout', e => { if (!rail.contains(e.relatedTarget)) highlightChapter(spyCurrent); });
+      new ResizeObserver(() => highlightChapter(rail.querySelector(':focus-visible') || spyCurrent)).observe(rail);
       let spyPending = false;
       const onScroll = () => { if (spyPending) return; spyPending = true; requestAnimationFrame(() => { spyPending = false; spyTick(); }); };
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -2040,11 +2263,12 @@ function wire(){
     }
     PERF.mark(`DOM-узлов ${document.getElementsByTagName('*').length}, терминов ${GLOSS.length}`);
     restorePos();
+    addEventListener('hashchange', followHash);
     // expose for interactive.js (let/const are not window properties)
     window.CARDS = CARDS;
     try { dispatchEvent(new Event('htlb:ready')); } catch (e) {}
   } catch (err) {
-    clearSkel();
+    finishLoading(false);
     const c = document.getElementById('cnt'), t = document.getElementById('tot');
     if (c) c.textContent = '–';
     if (t) t.textContent = '–';
@@ -2056,6 +2280,6 @@ function wire(){
 })();
 </script>
 <script>window.__HTLB_API__=window.__HTLB_API__||'https://api.dlgrv.com/api/htlb/v1';window.__HTLB_PB__=window.__HTLB_PB__||'https://api.dlgrv.com';</script>
-<script src="assets/interactive.js?v=5"></script>
+<script src="assets/interactive.js?v=7"></script>
 </body>
 </html>
