@@ -11,7 +11,7 @@
 ![البحث عبر الإنترنت](https://img.shields.io/badge/Online%20search-Open%20here-3451b2?style=flat-square)
 ![العناصر](https://img.shields.io/badge/Items-786-18794e?style=flat-square)
 ![درجات الأدلة](https://img.shields.io/badge/Evidence%20grades-A%20493%20%C2%B7%20B%20238%20%C2%B7%20C%2055-915930?style=flat-square)
-![المصادر الأولية](https://img.shields.io/badge/Primary%20sources-2715%20links-565a5f?style=flat-square)
+![المصادر الأولية](https://img.shields.io/badge/Primary%20sources-2719%20links-565a5f?style=flat-square)
 
 ترجمة غير رسمية بتعديلات على كتاب [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter) للمؤلف ليو يوهانغ (刘宇航). رخصة النص الأصلي: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

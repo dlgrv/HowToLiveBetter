@@ -12,7 +12,7 @@ Você não precisa fazer tudo: é uma lista ordenada por retorno, não uma lista
 [![Busca online](https://img.shields.io/badge/Busca%20online-Abrir%20aqui-3451b2?style=flat-square)](https://book.dlgrv.com/pt/)
 [![Itens](https://img.shields.io/badge/Itens-786-18794e?style=flat-square)](#índice)
 [![Graus de evidência](https://img.shields.io/badge/Graus%20de%20evid%C3%AAncia-A%20493%20%C2%B7%20B%20238%20%C2%B7%20C%2055-915930?style=flat-square)](#graus-de-evidência)
-[![Fontes primárias](https://img.shields.io/badge/Fontes%20prim%C3%A1rias-2715%20links-565a5f?style=flat-square)](docs/research/核实记录/)
+[![Fontes primárias](https://img.shields.io/badge/Fontes%20prim%C3%A1rias-2719%20links-565a5f?style=flat-square)](docs/research/核实记录/)
 
 Tradução não oficial com adaptações de [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter), de Liu Yuhang (刘宇航). Licença do texto original: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

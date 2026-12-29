@@ -12,7 +12,7 @@ No hace falta hacerlo todo. Elige una o dos recomendaciones que te sirvan. El au
 [![Online search](https://img.shields.io/badge/Online%20search-Open%20here-3451b2?style=flat-square)](https://book.dlgrv.com/es/)
 [![Items](https://img.shields.io/badge/Items-786-18794e?style=flat-square)](#table-of-contents)
 [![Evidence grades](https://img.shields.io/badge/Evidence%20grades-A%20493%20%C2%B7%20B%20238%20%C2%B7%20C%2055-915930?style=flat-square)](#evidence-grades)
-[![Primary sources](https://img.shields.io/badge/Primary%20sources-2715%20links-565a5f?style=flat-square)](docs/research/核实记录/)
+[![Primary sources](https://img.shields.io/badge/Primary%20sources-2719%20links-565a5f?style=flat-square)](docs/research/核实记录/)
 
 Traducción no oficial con adaptaciones de [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter), de Liu Yuhang (刘宇航). Licencia del texto original: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
