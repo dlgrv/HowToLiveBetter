@@ -10,7 +10,7 @@ The 786 recommendations explain what each costs, what you gain, and how strong t
 ![Online search](https://img.shields.io/badge/Online%20search-Open%20here-3451b2?style=flat-square)
 ![Items](https://img.shields.io/badge/Items-786-18794e?style=flat-square)
 ![Evidence grades](https://img.shields.io/badge/Evidence%20grades-A%20493%20%C2%B7%20B%20238%20%C2%B7%20C%2055-915930?style=flat-square)
-![Primary sources](https://img.shields.io/badge/Primary%20sources-2715%20links-565a5f?style=flat-square)
+![Primary sources](https://img.shields.io/badge/Primary%20sources-2719%20links-565a5f?style=flat-square)
 
 This unofficial English translation adapts [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter) by Liu Yuhang (刘宇航). The original text is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

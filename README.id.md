@@ -4,7 +4,7 @@
 
 # Panduan Hidup yang Sepadan
 
-**786 saran dalam 35 bab.** Setiap saran menjelaskan biaya, manfaat, kekuatan bukti, dan sumbernya. Edisi ini memuat 493 saran tingkat A, 238 tingkat B, dan 55 tingkat C, dengan 2726 tautan pada kolom Sumber dan Catatan. Naskah asli berbahasa Mandarin memuat 2715 tautan pada kedua kolom tersebut. Beberapa saran disesuaikan dengan kondisi Indonesia, termasuk program bantuan di Bab 7.
+**786 saran dalam 35 bab.** Setiap saran menjelaskan biaya, manfaat, kekuatan bukti, dan sumbernya. Edisi ini memuat 493 saran tingkat A, 238 tingkat B, dan 55 tingkat C, dengan 2730 tautan pada kolom Sumber dan Catatan. Naskah asli berbahasa Mandarin memuat 2719 tautan pada kedua kolom tersebut. Beberapa saran disesuaikan dengan kondisi Indonesia, termasuk program bantuan di Bab 7.
 
 Edisi ini merupakan terjemahan dan adaptasi tidak resmi dari [高性价比人生指南](https://github.com/eternity4719/HowToLiveBetter) karya Liu Yuhang (刘宇航). Lisensi naskah asli: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
