@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>window.__HTLB_LANG__='ar';window.__HTLB_BASE__='../';window.__HTLB_V2__=1;document.documentElement.classList.add('v2');</script>
+<script>window.__HTLB_LANG__='ar';window.__HTLB_BASE__='../';</script>
 <script>
 /* HTLB_LANGS_BEGIN */
 window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"en","shortLabels":{"en":"EN","ru":"РУ","zh":"中","es":"ES","pt":"PT","ar":"ع","id":"ID"},"menuLabels":{"en":"English","ru":"Русский","zh":"中文","es":"Español","pt":"Português","ar":"العربية","id":"Bahasa Indonesia"},"readmes":{"en":"README.md","ru":"README.ru.md","zh":"README.zh.md","es":"README.es.md","pt":"README.pt.md","ar":"README.ar.md","id":"README.id.md"},"ogLocales":{"en":"en_US","ru":"ru_RU","zh":"zh_CN","es":"es_419","pt":"pt_BR","ar":"ar_SA","id":"id_ID"},"inLanguages":{"en":"en","ru":"ru","zh":"zh-CN","es":"es-419","pt":"pt-BR","ar":"ar","id":"id"}};
 /* HTLB_LANGS_END */
 </script>
 <script>
-/* Root → /{lang}/ (v2 default). Skip if already under a known lang or v1|v2. */
+/* Route only the language selector; locale pages already have their language. */
 (function(){
   if (window.__HTLB_LANG__) return;
   try {
@@ -20,13 +20,10 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
     var segs = location.pathname.replace(/\/+$/,'').split('/').filter(Boolean);
     if (segs.length && segs[segs.length-1] === 'index.html') segs.pop();
     var last = segs[segs.length-1] || '';
-    if (codes.indexOf(last) >= 0 || last === 'v1' || last === 'v2') return;
-    if (segs.length >= 2) {
-      var prev = segs[segs.length-2];
-      if (prev === 'v1' || prev === 'v2') return;
-    }
+    if (codes.includes(last)) return;
     var p = new URLSearchParams(location.search);
-    var saved = localStorage.getItem('htlb-lang');
+    var saved;
+    try { saved = localStorage.getItem('htlb-lang'); } catch {}
     var nav = (navigator.language || '').toLowerCase();
     var sys = null;
     var sorted = codes.slice().sort(function(a,b){ return b.length - a.length; });
@@ -113,19 +110,36 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
  ]
 }
 </script>
-<script>(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){};try{if(localStorage.getItem('htlb-side')==='collapsed')document.documentElement.classList.add('side-collapsed')}catch(e){};try{if(localStorage.getItem('htlb-compact')==='1')document.documentElement.classList.add('compact')}catch(e){}})();</script>
 <script>
-if (window.__HTLB_V2__){
+(function () {
+  var root = document.documentElement, mode;
+  try { mode = localStorage.getItem('theme'); } catch (e) {}
+  if (mode !== 'light' && mode !== 'dark') mode = 'system';
+  root.dataset.preference = mode;
+  root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
+  try { if (localStorage.getItem('htlb-side') === 'collapsed') root.classList.add('side-collapsed'); } catch (e) {}
+  try { if (localStorage.getItem('htlb-compact') === '1') root.classList.add('compact'); } catch (e) {}
+})();
+</script>
+<script>
+if (window.__HTLB_LANG__){
   let resume = /^#(?:e|sec)-/.test(location.hash);
   try { resume ||= !!sessionStorage.getItem('htlb-pos:' + window.__HTLB_LANG__); } catch(e){}
   if (resume) document.documentElement.classList.add('resuming');
+
+  // Start the catalog while the app downloads. Only locale pages need it.
+  const controller = new AbortController();
+  const file = window.__HTLB_LANGS__.readmes[window.__HTLB_LANG__];
+  const response = fetch(window.__HTLB_BASE__ + file, {cache:'no-cache', signal:controller.signal});
+  response.catch(() => {}); // The app handles the original rejection, even if it arrives first.
+  window.__HTLB_README__ = {controller, response};
 }
 </script>
+<link rel="stylesheet" href="/assets/ui-v8/controls.css">
 <style>
 /* ============================================================
    HTLB v2 — editorial minimal skin (dlgrv.com style)
-   Same DOM & JS as v1; this file replaces the <style> block
-   for pages generated under /v2/ (forge/site/build_pages.py).
+   Shared by the static book, React UI and generated locale pages.
    Light: white / ink. Dark: #111 / #d0d0d0.
 
    All sizes flow from :root tokens — no ad-hoc px in rules.
@@ -185,6 +199,8 @@ if (window.__HTLB_V2__){
   --search-w:min(21.25rem,32vw);       /* 340px */
   --search-h:var(--sp-8);              /* 36px ≈ 40; keep 36 via dedicated */
   --control-h:36px;
+  --tap-h:44px;
+  --pill:100px;
   --icon:var(--sp-4);                  /* 16px */
   --icon-btn:var(--sp-7);              /* 32px */
   --radius:var(--sp-2);
@@ -215,7 +231,8 @@ html.dark{
   --bg:#111111; --ink:#f5f5f5; --text:#d0d0d0; --mut:#a0a0a0; --faint:#7d7d7d;
   --line:#2e2e2e; --line-soft:#3a3a3a; --hover:#5cb1e8; --pop-bg:#1b1b1b;
 }
-html.side-collapsed{--side-w:0px;--column-shift:0px}
+/* Keep the changing variables out of the book's inherited styles. */
+html.side-collapsed .nav{--side-w:0px;--column-shift:0px}
 :lang(zh){--measure:var(--measure-zh)}
 
 *,*::before,*::after{box-sizing:border-box}
@@ -227,11 +244,26 @@ a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,abbr:focus-visible{outline:var(--line-w) solid var(--ink);outline-offset:var(--focus-off)}
 ::selection{background:var(--ink);color:var(--bg)}
 
+/* The shader needs space outside the pill for its shadow, not a sideways scroll. */
+html:has([data-glass-host]){overflow-x:clip}
+[data-glass-host]{--glass-tint:var(--bg)}
+html [data-glass-ready]:is(button,a){transition-property:color,opacity,translate}
+
+/* UI kit: native action controls, including the no-WebGL fallback. */
+.ui-action{
+  min-height:var(--tap-h);border-radius:var(--pill);padding:var(--sp-2) var(--sp-5);
+  border:var(--line-w) solid var(--action-line,var(--line-soft));box-shadow:var(--shadow);
+  background:var(--action-bg,transparent);color:var(--ink);
+  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer;transition:border-color .15s,color .15s;
+}
+.ui-action:hover{border-color:var(--ink)}
+.ui-action[data-primary]{--action-bg:var(--ink);border-color:var(--ink);color:var(--bg)}
+
 /* ---------- top bar ---------- */
 .nav{position:fixed;inset:0 0 auto;height:var(--nav-h);z-index:30;pointer-events:none}
-.nav,.sidebar,.login-page{
+.nav,.toolbar-popup,.sidebar,.login-page{
   --sans:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-  --fs-ui:14px;--icon:20px;--icon-btn:44px;
+  --fs-ui:14px;--icon:20px;--icon-btn:var(--tap-h);
   --hover:var(--ink);--faint:var(--mut);
   --wash:color-mix(in srgb,var(--ink) 7%,transparent);
   --selected:color-mix(in srgb,var(--ink) 12%,transparent);
@@ -240,90 +272,66 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,a
   --rim:inset 0 1px 1px #fff9,0 0 0 1px #00000012,0 2px 5px #00000008,0 6px 18px #0000000a;
   font:400 var(--fs-ui)/1.4 var(--sans);color:var(--ink);
 }
-html.dark :is(.nav,.sidebar,.login-page){
+html.dark :is(.nav,.toolbar-popup,.sidebar,.login-page){
   color-scheme:dark;--glass:rgb(44 44 44/.9);--rail:rgb(31 31 31/.96);
   --rim:inset 0 1px 1px #ffffff12,0 0 0 1px #ffffff14,0 3px 12px #0003;
 }
 .nav::before{content:"";position:absolute;inset:0 0 -12px;color:var(--bg);background:linear-gradient(currentColor 25%,color-mix(in srgb,currentColor 85%,transparent) 65%,transparent);z-index:-1}
 .nav-in{display:flex;align-items:center;height:100%;padding:var(--sp-2) var(--sp-2) var(--sp-1);gap:var(--sp-2)}
-.nav-in>:not(.nav-title){pointer-events:auto}
-.nav-title,.switch{display:none!important}
-.nav-r::before,.nav .menu-btn,.search,.lang-menu,.sidebar{
-  background:var(--glass);box-shadow:var(--rim);border-radius:100px;
+.nav-in>*{pointer-events:auto}
+.nav-r::before,.nav .menu-btn,.search-lens,.lang-menu,.sidebar{
+  background:var(--glass);box-shadow:var(--rim);border-radius:var(--pill);
   -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
 }
 .nav-r::before{content:"";position:absolute;inset:0;z-index:-1}
+.nav-r[data-glass-ready]::before{content:none}
+.nav-r{border-radius:var(--pill)}
 .nav-r{isolation:isolate;display:flex;align-items:center;position:relative;margin-inline-start:auto}
+/* The flex slot stays put; only the lens expands over the adjacent actions. */
 .search{position:relative;flex:1;min-width:0;display:flex;color:var(--mut);container-type:inline-size}
-.search svg{position:absolute;inset-inline-start:var(--sp-3);top:50%;transform:translateY(-50%);width:var(--icon);height:var(--icon);stroke-width:1.8;pointer-events:none}
-.search input{width:100%;min-width:0;height:44px;padding-inline:var(--sp-8) var(--sp-3);border:0;border-radius:inherit;background:none;color:var(--ink);font:inherit;appearance:none}
+/* GlassInput's droplet is always on the right. Keep RTL text in the field. */
+.search-lens{direction:ltr;flex:none;width:100%;min-height:var(--tap-h);border:0}
+[dir=rtl] .search input{direction:rtl}
+.search input{padding:0;border:0;color:inherit;appearance:none}
 .search input::placeholder{color:var(--mut);opacity:1}
+.search input::-webkit-search-cancel-button{display:none}
+.search button{padding:0;border:0;background:none;color:inherit}
 .search:focus-within{color:var(--hover)}
-.search input:focus,:is(.sidebar,.nav) :focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.nav .search input:focus{outline:var(--line-w) solid var(--faint);outline-offset:-1px}
-/* clear: same --icon as loupe; inset --sp-2 mirrors loupe left */
-.search input:placeholder-shown::-webkit-search-cancel-button{display:none}
-.search input::-webkit-search-cancel-button{
-  -webkit-appearance:none!important;appearance:none!important;
-  width:var(--icon)!important;height:var(--icon)!important;
-  margin:0;cursor:pointer!important;
-  background-color:var(--ink);
-  background-image:none;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+:is(.sidebar,.nav) :focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.nav .search input:focus{outline:none}
+.search-lens:has(input:focus){outline:var(--line-w) solid var(--faint);outline-offset:-1px}
 .search kbd{display:none}
 @media (min-width:1100px){
   :root{--nav-h:var(--sp-10)}
   .nav-in{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr);padding:var(--sp-3) var(--sp-3) var(--sp-2)}
-  .nav-in>:not(.nav-title){grid-area:1/1}
+  .nav-in>*{grid-area:1/1}
   .nav .menu-btn{translate:calc(var(--side-w) - var(--sp-2))}
   html.side-collapsed .menu-btn{translate:0}
   .nav::before{translate:var(--side-w)}
-  [dir=rtl] .account-menu{inset-inline:0 auto}
   .search{justify-self:center;width:min(var(--search-w),100% - 2 * (240px + var(--sp-4) + var(--column-shift)));translate:var(--column-shift)}
   [dir=rtl] .search,[dir=rtl] .nav-r{direction:rtl}
   .nav-r{margin-left:auto;margin-right:0}
-  .search:has(input:placeholder-shown) kbd{display:grid;place-items:center;position:absolute;inset-inline-end:var(--sp-3);top:50%;transform:translateY(-50%);width:22px;height:22px;pointer-events:none;background:var(--wash);border-radius:6px;color:var(--mut);font:500 var(--fs-ui)/1 var(--sans)}
+  .search kbd{display:grid;place-items:center;width:22px;height:22px;background:var(--wash);border-radius:6px;font:500 var(--fs-ui)/1 var(--sans)}
 }
 button,input,kbd,summary{font-family:var(--sans);font-size:var(--fs-ui)}
-.icon-btn,.lang-dd>summary{display:grid;place-items:center;flex:none;width:var(--icon-btn);height:var(--icon-btn);padding:0;border:0;border-radius:100px;background:none;color:var(--ink);cursor:pointer;list-style:none}
+.icon-btn,.lang-dd>summary{display:grid;place-items:center;flex:none;width:var(--icon-btn);height:var(--icon-btn);padding:0;border:0;border-radius:var(--pill);background:none;color:var(--ink);cursor:pointer;list-style:none}
 .nav summary::-webkit-details-marker{display:none}
 .icon-btn svg{width:var(--icon);height:var(--icon);stroke-width:1.75}
-.nav .menu-btn{width:44px;height:44px}
+.nav .menu-btn{width:var(--tap-h);height:var(--tap-h)}
 .nav .menu-btn[aria-expanded=true] svg rect{fill:var(--selected)}
-.nav-r :is(.icon-btn,summary){height:44px;border:var(--sp-1) solid transparent;background-clip:padding-box;outline-offset:-3px}
-.nav details[open]>summary{background-color:var(--selected)}
-.theme-btn svg,.compact-btn svg{grid-area:1/1}
-html:not(.dark) .theme-btn .sun,html.dark .theme-btn .moon{opacity:0;transform:scale(.6) rotate(-30deg)}
+.nav-r :is(.icon-btn,summary){height:var(--tap-h);border:var(--sp-1) solid transparent;background-clip:padding-box;outline-offset:-3px}
+.nav details[open]>summary,.nav-r .icon-btn[aria-expanded=true]{background-color:var(--selected)}
+.compact-btn svg{grid-area:1/1}
 html:not(.compact) .ico-full{opacity:0;transform:scale(.9,1.5)}
 html.compact .ico-compact{opacity:0;transform:scale(.8,.35)}
-.lang-dd>summary{width:auto;grid-auto-flow:column;gap:var(--sp-1);padding-inline:var(--sp-2) var(--sp-1);font-weight:600}
-.lang-dd>summary svg{width:14px;height:14px;color:var(--mut);stroke-width:2.5}
-.lang-dd[open]>summary svg{transform:rotate(180deg)}
-.lang-menu{position:absolute;top:calc(100% + var(--sp-2));inset-inline-start:0;width:10rem;max-height:calc(100dvh - 72px);overflow:auto;overscroll-behavior:contain;border-radius:20px;padding:6px;box-shadow:var(--rim),0 14px 36px #0002;transform-origin:top center}
-.lang-menu :is(a,button){display:flex;align-items:center;justify-content:space-between;width:100%;text-align:start;min-height:44px;padding:var(--sp-2) var(--sp-3);border:0;border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer}
-.lang-menu a[aria-current=page]{color:var(--hover);font-weight:600}
-.lang-menu a[aria-current=page]::after{content:'✓'}
-.account-menu{
-  inset-inline:auto 0;width:min(18rem,100vw - var(--sp-7));overflow-wrap:anywhere;
-  background:color-mix(in srgb,var(--glass) 42%,var(--pop-bg));
-}
-.account-menu .account-note{
-  display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-2);
-  margin:0 var(--sp-1) var(--sp-1);border-bottom:var(--hair) solid var(--selected);
-  color:var(--mut);line-height:var(--lh-ui);text-wrap:pretty;
-}
-#htlb-account-who{font-weight:600;color:var(--ink)}
-#htlb-account-who[data-initial]::before{
-  content:attr(data-initial);flex:none;display:grid;place-items:center;
-  width:var(--control-h);height:var(--control-h);border-radius:50%;background:var(--wash);
-  font-size:var(--sp-4);text-transform:uppercase;
-}
-.account-menu button{justify-content:start;gap:var(--sp-3)}
-.account-menu button svg{width:var(--icon);height:var(--icon);flex:none}
-[dir=rtl] .account-menu button svg{scale:-1 1}
-/* No ink/brand glow when signed in — same muted icon as the rest of the topbar. */
+.lang-dd>:is(summary,button){width:auto;grid-auto-flow:column;gap:var(--sp-1);padding-inline:var(--sp-2) var(--sp-1);font-weight:600}
+.lang-dd>:is(summary,button) svg{width:14px;height:14px;color:var(--mut);stroke-width:2.5}
+.lang-dd[open]>summary svg,.lang-dd>[aria-expanded=true] svg{transform:rotate(180deg)}
+.lang-menu{position:absolute;top:calc(100% + var(--sp-2));inset-inline-start:0;width:10rem;border-radius:20px;box-shadow:var(--rim),0 14px 36px #0002;transform-origin:top center}
+.lang-menu>.editions{max-height:calc(100dvh - 72px);overflow:auto;overscroll-behavior:contain;border-radius:inherit;padding:6px}
+.editions a{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:start;min-height:var(--tap-h);padding:var(--sp-2) var(--sp-3);border:0;border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer}
+.editions a[aria-current=page]{color:var(--hover);font-weight:600}
+.editions a[aria-current=page]::after{content:'✓'}
 
 html:not(.votes-disabled) .card:not(:has(>.htlb-actions))::after{content:""}
 .card::after,.htlb-actions{
@@ -385,38 +393,28 @@ html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
 .htlb-vote:disabled{opacity:.55;cursor:wait}
 .card-expand:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 
-/* Guest Useful → brief bottom-right toast */
-.htlb-signin-toast{
-  position:fixed;right:var(--sp-6);bottom:var(--sp-6);z-index:100;
-  max-width:min(20rem,calc(100vw - var(--sp-8)));
-  padding:var(--sp-3) var(--sp-4);
-  background:var(--pop-bg);color:var(--ink);
-  border:var(--line-w) solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);
-  font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);
-  pointer-events:none;
-  animation:htlb-toast-in .2s ease-out,htlb-toast-out .25s ease-in 2.6s forwards;
-}
-@keyframes htlb-toast-in{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:translateY(0)}
-}
-@keyframes htlb-toast-out{
-  from{opacity:1;transform:translateY(0)}
-  to{opacity:0;transform:translateY(6px)}
-}
-
 /* ---------- tooltip popup ---------- */
 .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:15}
 .backdrop.on{opacity:1;pointer-events:auto}
-.pop{position:absolute;z-index:40;max-width:20rem;background:var(--pop-bg);border:var(--line-w) solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--sp-2) var(--sp-3);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--serif);color:var(--mut)}
+.pop{
+  position:absolute;z-index:40;max-width:22.5rem;overflow-wrap:anywhere;
+  background:var(--pop-bg);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 10px 28px #0002;
+  font:400 14px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--text);
+}
+.pop-text{max-height:calc(100dvh - 16px);padding:var(--sp-3) var(--sp-4);overflow:auto;overscroll-behavior:contain;border-radius:inherit}
 .pop.sec-tip{pointer-events:none}
-.pop b{display:block;color:var(--ink);font-weight:var(--fw-strong);margin-bottom:var(--hair)}
+.pop b{display:block;color:var(--ink);font-weight:650;margin-bottom:var(--sp-1)}
 
 .sidebar{
   position:fixed;inset:var(--sp-3) auto var(--sp-3) var(--sp-3);z-index:25;
   width:calc(var(--side-w-open) - var(--sp-6));padding:var(--sp-3) var(--sp-1);
-  border-radius:22px;background:var(--rail);overflow:clip;
+  border-radius:22px;background:var(--rail);--glass-tint:var(--rail);
+}
+/* The lens casts its shadow outside the rail. Only the inset list clips and scrolls. */
+.sidebar[data-glass-ready]{
+  --mut:color-mix(in srgb,var(--ink) 72%,var(--bg));
+  --faint:var(--mut);
+  --line-soft:color-mix(in srgb,var(--ink) 32%,transparent);
 }
 .side-scroll{
   height:100%;min-height:0;padding:0 var(--sp-1) var(--sp-2);scroll-padding-block:var(--sp-1);
@@ -437,7 +435,9 @@ html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
 .sec-links{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:2px}
 .sec-links::before{
   content:"";position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none;
-  height:40px;border-radius:12px;background:var(--selected);transform-origin:top;
+  height:40px;border-radius:12px;transform-origin:top;
+  background:linear-gradient(var(--wash),var(--selected));
+  box-shadow:inset 0 1px 1px #fff5,inset 0 0 0 1px var(--wash),0 1px 3px var(--wash);
   transform:translateY(var(--chapter-y,0px)) scaleY(var(--chapter-scale,1));
 }
 .sec-link{display:flex;align-items:baseline;gap:var(--sp-2);width:100%;text-align:start;padding:var(--sp-2) var(--sp-3);min-height:38px;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;overflow-wrap:anywhere;cursor:pointer}
@@ -447,38 +447,27 @@ html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
 .sec-no{min-width:20px;text-align:end}
 .sec-link i{margin-inline-start:auto}
 .sec-link.all i{padding:4px 8px;border-radius:20px;background:var(--wash)}
+.sec-link.spy-on .sec-no{font-weight:700}
+.sec-link.spy-on i{position:relative}
+.sec-link.spy-on i::before{content:'';position:absolute;inset:-4px -6px;border-radius:20px;background:var(--wash)}
 .sec-link:is(.spy-on,[aria-pressed=true]),.sec-link:is(.spy-on,[aria-pressed=true]) :is(i,.sec-no){color:var(--ink)}
 .sec-links:has(.spy-on) .all{color:var(--ink);background:none}
 .sec-links:has(.spy-on) .all i{color:var(--mut)}
-.chips{display:flex;flex-direction:column}
-/* Чип = мини-чекбокс: пустой квадрат в покое, чернильный с галочкой при выборе
-   (та же графика, что у .toggle input:checked). Состояние ведёт aria-pressed. */
-.chip{display:inline-flex;align-items:center;gap:var(--sp-2);border:0;background:none;color:var(--mut);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);font-synthesis:none;padding:var(--ui-row-pad);cursor:pointer;transition:color .15s;text-align:left}
-.chip::before{content:"";flex:none;width:var(--sp-4);height:var(--sp-4);box-sizing:border-box;border:var(--line-w) solid var(--line-soft);border-radius:var(--radius-sm);background:transparent;transition:border-color .15s,background-color .15s}
-.chip:hover{color:var(--ink)}
-.chip:hover::before{border-color:var(--mut)}
-.chip[aria-pressed="true"]{color:var(--ink)}
-.chip,.toggle{position:relative}
-.chip::after,.toggle::after{
-  content:"";position:absolute;pointer-events:none;inset-inline-start:0;top:calc(50% - var(--sp-2));
-  width:var(--sp-4);height:var(--sp-4);background:var(--bg);clip-path:inset(0 100% 0 0);
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+.toggle{position:relative;display:flex;align-items:center;padding:var(--ui-row-pad);color:var(--mut)}
+.toggle:is(:hover,:focus-within,:has([aria-checked=true])){color:var(--ink)}
+.toggle label>span{color:inherit;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans)}
+.toggle>div{align-items:center;gap:var(--sp-2)}
+.toggle [role=checkbox]{appearance:none;border:0;padding:0;background:none;z-index:1}
+.toggle [role=checkbox]>span{border-style:solid}
+/* Make the whole row a label target without covering the glass button. */
+.toggle label{position:static}
+.toggle label::after{content:"";position:absolute;inset:0}
+@media (forced-colors:active){
+  .toggle [role=checkbox] svg{stroke:ButtonText}
 }
-.chip[aria-pressed="true"]::before,.toggle input:checked{border-color:var(--ink);background-color:var(--ink)}
-.chip[aria-pressed="true"]::after,.toggle:has(input:checked)::after{clip-path:inset(0)}
-.toggle{display:flex;align-items:center;gap:var(--sp-2);padding:var(--ui-row-pad);color:var(--mut);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer}
 @media (any-pointer:coarse){
-  .sidebar :is(.chip,.toggle,.reset){min-height:44px}
+  .sidebar :is(.toggle,.reset){min-height:var(--tap-h)}
 }
-.toggle:hover{color:var(--ink)}
-.toggle input{
-  -webkit-appearance:none;appearance:none;
-  width:var(--sp-4);height:var(--sp-4);margin:0;flex:none;box-sizing:border-box;
-  border:var(--line-w) solid var(--line-soft);border-radius:var(--radius-sm);
-  background:transparent;cursor:pointer;
-  transition:border-color .15s,background-color .15s;
-}
-.toggle:hover input{border-color:var(--mut)}
 .reset{display:inline-block;margin-top:0;padding:var(--ui-row-pad);border:0;background:none;color:var(--mut);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer;transition:color .15s}
 .reset:hover{color:var(--ink)}
 .hint{margin-top:var(--group-gap)}
@@ -488,6 +477,7 @@ html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
 .content{padding:calc(var(--nav-h) + var(--content-pad-top)) var(--content-pad-x) var(--content-pad-bottom)}
 @media (min-width:1100px){
   .content>.doc{width:min(var(--measure),100% - 2 * var(--column-shift));translate:var(--column-shift)}
+  html.side-collapsed .content>.doc{width:min(var(--measure),100%);translate:0px}
 }
 #list.filtering{overflow-anchor:none}
 .card.filter-row{overflow:clip;content-visibility:visible}
@@ -608,8 +598,7 @@ h1,h2,h3{text-wrap:wrap}
 .status{max-width:var(--measure);margin:0 auto var(--sp-2);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
 .status code{font-family:var(--mono);font-size:var(--fs-ui)}
 .empty{max-width:var(--measure);margin:var(--sp-9) auto;text-align:center;font:var(--fs-2)/var(--lh-body) var(--serif);color:var(--text)}
-.empty button{margin-top:var(--sp-3);padding:var(--sp-2) var(--sp-4);border:var(--line-w) solid var(--line);border-radius:var(--radius-sm);background:none;color:var(--text);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer;transition:border-color .15s,color .15s}
-.empty button:hover{border-color:var(--ink);color:var(--ink)}
+.empty .ui-action{margin-top:var(--sp-3);padding-inline:var(--sp-4);--action-line:var(--line)}
 .foot{max-width:var(--measure);margin:var(--sp-10) auto 0;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
 .foot-legal{text-align:center;margin:var(--sp-4) auto var(--sp-8);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
 .foot-legal a:hover{color:var(--ink)}
@@ -630,7 +619,7 @@ h1,h2,h3{text-wrap:wrap}
   .sidebar{inset:calc(var(--nav-h) + var(--sp-1)) auto var(--sp-2) var(--sp-2);width:min(var(--side-w-open),86vw);transform:translateX(-110%);opacity:0}
   [dir=rtl] .sidebar{left:auto;right:var(--sp-2);transform:translateX(110%)}
   .sidebar.open,[dir=rtl] .sidebar.open{transform:none;opacity:1}
-  .sidebar .sec-link{min-height:44px}
+  .sidebar .sec-link{min-height:var(--tap-h)}
   .content{--content-pad-top:var(--content-pad-top-sm);padding:calc(var(--nav-h) + var(--content-pad-top)) var(--content-pad-x-sm) var(--sp-11);transition:none}
   .badges,.human,.rows,.src{margin-left:0}
 }
@@ -638,15 +627,11 @@ h1,h2,h3{text-wrap:wrap}
   /* wider text column on phones: .doc desktop padding stacks with .content's */
   .content{padding-left:var(--sp-4);padding-right:var(--sp-4)}
   .doc{padding-left:0;padding-right:0}
-  .lang-dd>summary{padding-inline:6px 2px}
-  .nav .search{z-index:1;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .search input{
-    flex:none;padding-inline:32px 8px;background:var(--glass);box-shadow:var(--rim);
-    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
-  }
-  .search input:focus{width:calc(100vw - 68px);background:var(--pop-bg)}
+  .lang-dd>:is(summary,button){padding-inline:6px 2px}
+  .search{z-index:1}
+  .search-lens:focus-within{width:calc(100vw - 68px)}
+  .search-lens:focus-within:not([data-glass-ready]){background:var(--pop-bg)}
   .search input::placeholder{font-size:14px}
-  .search svg{z-index:1;inset-inline-start:9px;width:17px}
   .search:focus-within + .nav-r{visibility:hidden;opacity:0;pointer-events:none}
   .doc-head h1{font-size:var(--fs-4)}
   .sec-h h2{font-size:var(--fs-3)}
@@ -654,20 +639,17 @@ h1,h2,h3{text-wrap:wrap}
 
 @media (max-width:364px){
   .nav{--icon-btn:clamp(36px,20vw - 28px,44px)}
-  .lang-dd>summary svg{display:none}
-  .lang-dd>summary{width:var(--icon-btn);padding:0}
+  .lang-dd>:is(summary,button) svg{display:none}
+  .lang-dd>:is(summary,button){width:var(--icon-btn);padding:0}
 }
 @container (width < 102px){
-  .search input:not(:focus)::placeholder{color:transparent}
-  .search:not(:focus-within) svg{inset-inline-start:calc(50% - 8.5px)}
-  .search input:not(:focus){padding-inline-start:calc(50% + 12px);color:transparent;caret-color:transparent}
-  .search input:not(:focus)::-webkit-search-cancel-button{display:none}
-  .search:has(input:not(:placeholder-shown)) svg{color:var(--ink)}
-  .search input:not(:focus,:placeholder-shown){background-image:radial-gradient(circle at calc(50% + 11px) 13px,var(--ink) 2.5px,transparent 3px);background-size:100cqi 100%;background-repeat:no-repeat}
-  [dir=rtl] .search input:not(:focus,:placeholder-shown){background-position:right}
+  .search-lens:not(:focus-within){justify-content:center}
+  .search-lens:not(:focus-within) input{position:absolute;inset:0;width:100%;color:transparent;caret-color:transparent}
+  .search-lens:not(:focus-within) input::placeholder{color:transparent}
+  .search-lens:not(:focus-within) input:not(:placeholder-shown){background-image:radial-gradient(circle at calc(50% + 11px) 13px,var(--ink) 2.5px,transparent 3px)}
 }
 @media (hover:hover){
-  .nav :is(.icon-btn,summary,.lang-menu :is(a,button)):hover,.sidebar .sec-link:not(.spy-on,[aria-pressed=true]):hover{background-color:var(--wash);color:var(--ink)}
+  .nav :is(.icon-btn,summary):hover,.editions a:hover,.sidebar .sec-link:not(.spy-on,[aria-pressed=true]):hover{background-color:var(--wash);color:var(--ink)}
   .nav .menu-btn:hover{background-color:var(--rail)}
   .nav details[open]>summary:hover{background-color:var(--selected)}
 }
@@ -691,9 +673,10 @@ h1,h2,h3{text-wrap:wrap}
   .sidebar :where(.side-title,.gt,small,.sec-no,i,.hint),.search input,.search input::placeholder,.foot,.foot-legal{transition:color var(--theme)}
   .sidebar,.nav{transition:transform var(--slide),opacity .24s ease-out,var(--surface),color var(--theme)}
   .nav::before{transition:translate var(--slide),color var(--theme)}
-  .nav-r::before,.search,.search kbd,.sec-link.all i{transition:var(--surface),color var(--theme)}
+  .nav-r::before,.search-lens:not([data-glass-ready]),.search kbd,.sec-link.all i{transition:var(--surface),color var(--theme)}
+  .search{transition:color var(--theme)}
   @media (min-width:1100px){
-    .search{transition:translate var(--slide),width var(--slide),var(--surface),color var(--theme)}
+    .search{transition:translate var(--slide),width var(--slide),color var(--theme)}
     .content>.doc{transition:translate var(--slide),width var(--slide)}
   }
   .reveal{overflow:clip;overflow-clip-margin:var(--sp-1);transition:grid-template-rows .3s var(--ease),opacity .18s ease-out}
@@ -724,44 +707,35 @@ h1,h2,h3{text-wrap:wrap}
     to{scale:1}
   }
   .nav .menu-btn{--button-bg:var(--surface)}
-  .nav :is(.icon-btn,summary,.lang-menu :is(a,button)),.sidebar :is(.sec-link,.chip,.reset){transition:scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),var(--button-bg,background-color .16s),color .16s,translate var(--slide)}
+  .nav :is(.icon-btn,summary),.editions a,.sidebar :is(.sec-link,.reset){transition:scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),var(--button-bg,background-color .16s),color .16s,translate var(--slide)}
   .nav svg{transition:transform .25s var(--ease),opacity .16s,color .16s}
   .compact-btn svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.22),opacity .18s ease-out,color .16s}
   .nav :is(.icon-btn,summary):active{scale:.96;--press:80ms ease-out}
-  .sidebar :is(.sec-link,.reset):active,.lang-menu :is(a,button):active{scale:.97;--press:80ms ease-out}
+  .sidebar :is(.sec-link,.reset):active,.editions a:active{scale:.97;--press:80ms ease-out}
   .sec-links::before{transition:transform .26s var(--ease),background-color var(--theme)}
-  .chip,.toggle{-webkit-tap-highlight-color:transparent}
-  .chip::before,.toggle input,.chip::after,.toggle::after{
-    transition:scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),border-color .16s,background-color .16s;
-  }
-  .chip::after,.toggle::after{transition:clip-path .14s ease-out,scale var(--press,.26s cubic-bezier(.2,.9,.3,1.22)),background-color var(--theme)}
-  .chip[aria-pressed=true]::after,.toggle:has(input:checked)::after{transition-duration:.18s,.26s,.22s}
-  .chip:active::before,.toggle:active input,.chip:active::after,.toggle:active::after{scale:.9;--press:80ms ease-out}
+  .toggle{-webkit-tap-highlight-color:transparent;transition:color .16s}
   @media (max-width:560px){
-    .nav .search input{transition:width .24s var(--ease),padding-inline-start .26s var(--ease),var(--surface),color .1s ease-out}
-    .nav .search input:focus{transition-duration:.3s,.26s,.22s,.22s,.18s}
-    .nav .search svg{transition:inset-inline-start .26s var(--ease),color .16s}
+    .nav .search-lens{transition:width .24s var(--ease)}
+    .nav .search-lens:focus-within{transition-duration:.3s}
     .nav-r{transition:opacity .18s ease-out .08s,visibility 0s}
     .search:focus-within + .nav-r{transition:opacity .14s ease-out,visibility 0s .14s}
   }
-  .nav details[open] .lang-menu{transition:opacity .18s var(--ease),transform .18s var(--ease)}
-  @starting-style{
-    .nav details[open] .lang-menu{opacity:0;transform:translateY(-6px) scale(.96)}
-  }
-  .nav details[open] .lang-menu[inert]{opacity:0;transform:translateY(-6px) scale(.96);transition-duration:.14s;transition-timing-function:ease-in}
-  @media (max-width:1099px){html.nav-hidden .nav:not(:has(:focus-visible,details[open])){transform:translateY(-125%)}}
+
+  .pop{animation:tip-in .25s cubic-bezier(.2,.9,.3,1.18)}
+  .pop[inert]{animation:tip-out .11s ease-in forwards}
+  @keyframes tip-out{to{opacity:0;transform:scale(.94)}}
+  @keyframes tip-in{from{opacity:0;transform:scale(.88,.82)}to{opacity:1;transform:none}}
+  @media (max-width:1099px){html.nav-hidden .nav:not(:has(:focus-visible,details[open],.nav-r [aria-expanded=true])){transform:translateY(-125%)}}
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active){
+  html :is(.nav,.toolbar-popup,.sidebar,.login-page),html.dark :is(.nav,.toolbar-popup,.sidebar,.login-page){--glass:var(--bg);--rail:var(--bg)}
+  .nav::before{background:var(--bg)}
+  .nav-r::before,.nav .menu-btn,.search-lens,.lang-menu,.sidebar{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .nav-r,.nav .menu-btn,.search-lens,.lang-menu,.sidebar{outline:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
-
-/* ============================================================
-   Свежие: окно в днях (select в шапке группы) — компактное поле
-   как .search input (рамка + каретка), чтобы читалось как кнопка.
-   ============================================================ */
-#upd-days{appearance:none;-webkit-appearance:none;border:var(--line-w) solid var(--line);border-radius:var(--radius);padding:var(--sp-1) var(--sp-4) var(--sp-1) var(--sp-2);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23767676' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right var(--sp-1) center/var(--sp-2);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);font-variant-numeric:tabular-nums;color:var(--mut);cursor:pointer;transition:border-color .15s,color .15s}
-#upd-days:hover{border-color:var(--mut);color:var(--ink)}
-#upd-days:focus-visible{outline:var(--line-w) solid var(--ink);outline-offset:var(--focus-off)}
 
 /* ============================================================
    Самопроверка (режим ?mode=selfcheck): вопрос по одному пункту,
@@ -775,12 +749,8 @@ h1,h2,h3{text-wrap:wrap}
 .sc-sec{margin:0;font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint)}
 .sc-meta{font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--mut);margin:0 0 var(--sp-5)}
 .sc-btns{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:center}
-.sc-btns button{font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);padding:var(--sp-2) var(--sp-5);border:var(--line-w) solid var(--line-soft);border-radius:var(--radius);background:none;color:var(--mut);cursor:pointer;transition:border-color .15s,color .15s}
-.sc-btns button:hover{border-color:var(--ink);color:var(--ink)}
-.sc-btns #sc-yes{border-color:var(--ink);color:var(--ink)}
-.sc-btns #sc-yes:hover{background:var(--ink);color:var(--pop-bg)}
-.sc-btns #sc-back{border:0;padding:var(--sp-2) var(--sp-1);color:var(--faint)}
-.sc-btns #sc-back:hover{color:var(--ink);background:none}
+.sc-btns #sc-back{border:0;border-radius:var(--radius);background:none;padding:var(--sp-2) var(--sp-1);color:var(--faint);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);cursor:pointer;transition:color .15s}
+.sc-btns #sc-back:hover{color:var(--ink)}
 .sc-note{font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--faint);margin:var(--sp-4) 0 0}
 .sc-res h3{font:var(--fw-strong) var(--fs-4)/var(--lh-tight) var(--serif);margin:var(--sp-6) 0 var(--sp-3)}
 .sc-res h4{font:var(--fw-strong) var(--fs-2)/var(--lh-tight) var(--serif);margin:var(--sp-6) 0 var(--sp-2)}
@@ -794,259 +764,92 @@ h1,h2,h3{text-wrap:wrap}
 .sc-top small{display:block;color:var(--faint);font:var(--fw-ui) var(--fs-ui)/var(--lh-ui) var(--sans);margin-top:var(--hair)}
 
 </style>
-<noscript><link rel="stylesheet" href="/assets/reading.css"></noscript>
 </head>
 <body>
-
+<div id="book">
+  <style>
+    /* Static navigation until the interactive book mounts. */
+    #book{display:flex;flex-direction:column;--column-shift:0px;--side-w:0px}
+    .resuming .doc-head{visibility:visible}
+    .nav{position:relative}
+    .nav-in{justify-content:flex-end}
+    #lang .lang-menu{inset-inline:auto 0}
+    @media (min-width:1100px){[dir=rtl] #lang .lang-menu{inset-inline:0 auto}}
+    main.content{padding:1rem}
+    .content>.doc{padding-block-end:0}
+    .doc-head,.doc .foot-legal{margin:0}
+    #sidebar{order:1;position:static;transform:none;opacity:1;width:calc(100% - 2rem);max-width:var(--measure);margin:0 auto 1rem;padding:.5rem}
+    .side-scroll{height:auto;overflow:visible}
+    .sidebar .group{margin:0;padding:0;border:none}
+    .sidebar .sec-link{min-height:44px}
+  </style>
 <header class="nav" data-nosnippet>
   <div class="nav-in">
-    <button type="button" class="icon-btn menu-btn" id="menu" aria-controls="sidebar" aria-label="Открыть фильтры" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3.5"/><path d="M9 4v16"/><path d="M5.5 8h.5m-.5 4h.5m-.5 4h.5"/></svg></button>
-    <a class="title nav-title" href="./"><svg class="logo" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><path id="book-mark" d="M2 13Q15 13 28 23V59Q16 49 2 49Z M34 46Q44 32 62 32V49Q46 49 34 59Z M34 37Q34 11 60 4Q60 29 34 37Z"/></svg><span>Пособие по выгодной жизни</span></a>
-    <label class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="q" type="search" placeholder="Поиск по рекомендациям" autocomplete="off" aria-label="Поиск по рекомендациям">
-      <kbd>/</kbd>
-    </label>
     <div class="nav-r">
       <details class="lang-dd" id="lang">
         <summary title="اختر اللغة" aria-label="اختر اللغة"><span id="lang-label">ع</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div class="lang-menu"><div class="editions" dir="ltr"><a lang="en" hreflang="en" href="/en/">English</a> <a lang="ru" hreflang="ru" href="/ru/">Русский</a> <a lang="zh-CN" hreflang="zh" href="/zh/">中文</a> <a lang="es" hreflang="es" href="/es/">Español</a> <a lang="pt-BR" hreflang="pt" href="/pt/">Português</a> <a lang="ar" hreflang="ar" href="/ar/" aria-current="page">العربية</a> <a lang="id" hreflang="id" href="/id/">Bahasa Indonesia</a></div></div>
       </details>
-      <button type="button" class="icon-btn compact-btn" id="compact" aria-pressed="false" aria-label="Краткий вид" title="Краткий вид"><svg class="ico-compact" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg><svg class="ico-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></button>
-      <button type="button" class="icon-btn theme-btn" id="theme" aria-label="Переключить тёмную тему" title="Переключить тёмную тему"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="m6.34 17.66-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-      <a class="icon-btn ic-gh" href="https://github.com/dlgrv/HowToLiveBetter" target="_blank" rel="noopener" title="Исходный репозиторий на GitHub" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
-      <details class="account-dd" id="account" data-signed-in="0">
-        <summary class="icon-btn" id="account-btn" title="Аккаунт" aria-label="Аккаунт" aria-haspopup="menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </summary>
-        <div class="lang-menu account-menu" id="account-menu" role="menu"></div>
-      </details>
     </div>
   </div>
 </header>
-
-<div class="backdrop" id="backdrop"></div>
-<div class="pop" id="pop" role="tooltip" hidden><b></b><span></span></div>
 <aside class="sidebar" id="sidebar" data-nosnippet>
 <div class="side-scroll">
-  <a class="title side-title" href="./"><svg class="logo" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><use href="#book-mark"/></svg><span>Пособие по выгодной жизни</span></a>
   <div class="group load-slot">
-    <div class="skel-nav" id="skel-nav" aria-hidden="true"></div>
     <nav class="sec-links" id="f-sec" data-dim="sec" aria-label="الأقسام">
-      <a class="sec-link" data-v="1" href="/ar/chapters/01/"><span class="sec-no">1.</span> <span>تجنب الموت المبكر</span></a>
-      <a class="sec-link" data-v="2" href="/ar/chapters/02/"><span class="sec-no">2.</span> <span>لا تمت ببطء</span></a>
-      <a class="sec-link" data-v="3" href="/ar/chapters/03/"><span class="sec-no">3.</span> <span>لا تهدر طاقتك</span></a>
-      <a class="sec-link" data-v="4" href="/ar/chapters/04/"><span class="sec-no">4.</span> <span>لا تهدر وقتك</span></a>
-      <a class="sec-link" data-v="5" href="/ar/chapters/05/"><span class="sec-no">5.</span> <span>لا تُهدر الأموال</span></a>
-      <a class="sec-link" data-v="6" href="/ar/chapters/06/"><span class="sec-no">6.</span> <span>قائمة الأشياء التي يجب تجنبها</span></a>
-      <a class="sec-link" data-v="7" href="/ar/chapters/07/"><span class="sec-no">7.</span> <span>كيف تعيش حين لا تملك مالًا</span></a>
-      <a class="sec-link" data-v="8" href="/ar/chapters/08/"><span class="sec-no">8.</span> <span>احم نفسك: الحقوق القانونية وسلامة الممتلكات</span></a>
-      <a class="sec-link" data-v="9" href="/ar/chapters/09/"><span class="sec-no">9.</span> <span>الخطوط القانونية الحمراء التي يسهل على الناس العاديين تجاوزها</span></a>
-      <a class="sec-link" data-v="10" href="/ar/chapters/10/"><span class="sec-no">10.</span> <span>هل يستحق الأمر الارتباط والزواج؟</span></a>
-      <a class="sec-link" data-v="11" href="/ar/chapters/11/"><span class="sec-no">11.</span> <span>الخطوط الحمراء التي يسهل على المبرمجين والتقنيين تجاوزها</span></a>
-      <a class="sec-link" data-v="12" href="/ar/chapters/12/"><span class="sec-no">12.</span> <span>بدء عمل وتجارة: لا تخسر مدخرات الأسرة</span></a>
-      <a class="sec-link" data-v="13" href="/ar/chapters/13/"><span class="sec-no">13.</span> <span>الطوارئ: ماذا تفعل أولًا؟</span></a>
-      <a class="sec-link" data-v="14" href="/ar/chapters/14/"><span class="sec-no">14.</span> <span>الحسابات والأمن</span></a>
-      <a class="sec-link" data-v="15" href="/ar/chapters/15/"><span class="sec-no">15.</span> <span>استئجار السكن وشراؤه</span></a>
-      <a class="sec-link" data-v="16" href="/ar/chapters/16/"><span class="sec-no">16.</span> <span>العيش مع مرض مزمن</span></a>
-      <a class="sec-link" data-v="17" href="/ar/chapters/17/"><span class="sec-no">17.</span> <span>المسنون في البيت</span></a>
-      <a class="sec-link" data-v="18" href="/ar/chapters/18/"><span class="sec-no">18.</span> <span>هل إنجاب الأطفال يستحق</span></a>
-      <a class="sec-link" data-v="19" href="/ar/chapters/19/"><span class="sec-no">19.</span> <span>العمل وإنهاء الخدمة وإصابات العمل</span></a>
-      <a class="sec-link" data-v="20" href="/ar/chapters/20/"><span class="sec-no">20.</span> <span>المولود الجديد</span></a>
-      <a class="sec-link" data-v="21" href="/ar/chapters/21/"><span class="sec-no">21.</span> <span>السفر والأمان في الخارج</span></a>
-      <a class="sec-link" data-v="22" href="/ar/chapters/22/"><span class="sec-no">22.</span> <span>كيف تسترخي: أماكن الترفيه وتخفيف الضغط</span></a>
-      <a class="sec-link" data-v="23" href="/ar/chapters/23/"><span class="sec-no">23.</span> <span>ما هي المهارات التي يستحق اكتسابها؟</span></a>
-      <a class="sec-link" data-v="24" href="/ar/chapters/24/"><span class="sec-no">24.</span> <span>زيارة الطبيب</span></a>
-      <a class="sec-link" data-v="25" href="/ar/chapters/25/"><span class="sec-no">25.</span> <span>بعد وفاة شخص</span></a>
-      <a class="sec-link" data-v="26" href="/ar/chapters/26/"><span class="sec-no">26.</span> <span>بناء موقع أو منصة: التراخيص والتسجيل والخوادم</span></a>
-      <a class="sec-link" data-v="27" href="/ar/chapters/27/"><span class="sec-no">27.</span> <span>الحمل والولادة: من اكتشاف الحمل إلى الخروج من المستشفى واستخراج الوثائق</span></a>
-      <a class="sec-link" data-v="28" href="/ar/chapters/28/"><span class="sec-no">28.</span> <span>لا تدمر صحتك لأجل المظهر</span></a>
-      <a class="sec-link" data-v="29" href="/ar/chapters/29/"><span class="sec-no">29.</span> <span>بعد ضربة كبرى</span></a>
-      <a class="sec-link" data-v="30" href="/ar/chapters/30/"><span class="sec-no">30.</span> <span>أطفال سن المدرسة</span></a>
-      <a class="sec-link" data-v="31" href="/ar/chapters/31/"><span class="sec-no">31.</span> <span>الطرق بعد الثامنة عشرة</span></a>
-      <a class="sec-link" data-v="32" href="/ar/chapters/32/"><span class="sec-no">32.</span> <span>الدراسة في الخارج: وضع الإقامة، والعمل، والتأمين، واعتماد الشهادة بعد العودة</span></a>
-      <a class="sec-link" data-v="33" href="/ar/chapters/33/"><span class="sec-no">33.</span> <span>العيش بعد الإعاقة</span></a>
-      <a class="sec-link" data-v="34" href="/ar/chapters/34/"><span class="sec-no">34.</span> <span>أدوية البيت دون ضرر</span></a>
-      <a class="sec-link" data-v="35" href="/ar/chapters/35/"><span class="sec-no">35.</span> <span>الكوارث الكبرى: ما القدر الكافي من الاستعداد؟</span></a>
+      <a class="sec-link" data-v="1" id="sec-1" href="/book/ar/01-Do-Not-Die-Early.md"><span class="sec-no">1.</span> <span>تجنب الموت المبكر</span></a>
+      <a class="sec-link" data-v="2" id="sec-2" href="/book/ar/02-Do-Not-Die-Slowly.md"><span class="sec-no">2.</span> <span>لا تمت ببطء</span></a>
+      <a class="sec-link" data-v="3" id="sec-3" href="/book/ar/03-Do-Not-Waste-Energy.md"><span class="sec-no">3.</span> <span>لا تهدر طاقتك</span></a>
+      <a class="sec-link" data-v="4" id="sec-4" href="/book/ar/04-Do-Not-Waste-Time.md"><span class="sec-no">4.</span> <span>لا تهدر وقتك</span></a>
+      <a class="sec-link" data-v="5" id="sec-5" href="/book/ar/05-Do-Not-Waste-Money.md"><span class="sec-no">5.</span> <span>لا تُهدر الأموال</span></a>
+      <a class="sec-link" data-v="6" id="sec-6" href="/book/ar/06-The-Anti-List.md"><span class="sec-no">6.</span> <span>قائمة الأشياء التي يجب تجنبها</span></a>
+      <a class="sec-link" data-v="7" id="sec-7" href="/book/ar/07-Living-With-No-Money.md"><span class="sec-no">7.</span> <span>كيف تعيش حين لا تملك مالًا</span></a>
+      <a class="sec-link" data-v="8" id="sec-8" href="/book/ar/08-Do-Not-End-Up-Inside.md"><span class="sec-no">8.</span> <span>احم نفسك: الحقوق القانونية وسلامة الممتلكات</span></a>
+      <a class="sec-link" data-v="9" id="sec-9" href="/book/ar/09-Legal-Red-Lines.md"><span class="sec-no">9.</span> <span>الخطوط القانونية الحمراء التي يسهل على الناس العاديين تجاوزها</span></a>
+      <a class="sec-link" data-v="10" id="sec-10" href="/book/ar/10-Is-Love-And-Marriage-Worth-It.md"><span class="sec-no">10.</span> <span>هل يستحق الأمر الارتباط والزواج؟</span></a>
+      <a class="sec-link" data-v="11" id="sec-11" href="/book/ar/11-Red-Lines-For-Techies.md"><span class="sec-no">11.</span> <span>الخطوط الحمراء التي يسهل على المبرمجين والتقنيين تجاوزها</span></a>
+      <a class="sec-link" data-v="12" id="sec-12" href="/book/ar/12-Starting-Your-Own-Business.md"><span class="sec-no">12.</span> <span>بدء عمل وتجارة: لا تخسر مدخرات الأسرة</span></a>
+      <a class="sec-link" data-v="13" id="sec-13" href="/book/ar/13-Emergencies.md"><span class="sec-no">13.</span> <span>الطوارئ: ماذا تفعل أولًا؟</span></a>
+      <a class="sec-link" data-v="14" id="sec-14" href="/book/ar/14-Accounts-And-Security.md"><span class="sec-no">14.</span> <span>الحسابات والأمن</span></a>
+      <a class="sec-link" data-v="15" id="sec-15" href="/book/ar/15-Renting-And-Buying-Housing.md"><span class="sec-no">15.</span> <span>استئجار السكن وشراؤه</span></a>
+      <a class="sec-link" data-v="16" id="sec-16" href="/book/ar/16-Living-With-Chronic-Disease.md"><span class="sec-no">16.</span> <span>العيش مع مرض مزمن</span></a>
+      <a class="sec-link" data-v="17" id="sec-17" href="/book/ar/17-Elderly-At-Home.md"><span class="sec-no">17.</span> <span>المسنون في البيت</span></a>
+      <a class="sec-link" data-v="18" id="sec-18" href="/book/ar/18-Is-Having-Kids-Worth-It.md"><span class="sec-no">18.</span> <span>هل إنجاب الأطفال يستحق</span></a>
+      <a class="sec-link" data-v="19" id="sec-19" href="/book/ar/19-Employment-And-Work-Injury.md"><span class="sec-no">19.</span> <span>العمل وإنهاء الخدمة وإصابات العمل</span></a>
+      <a class="sec-link" data-v="20" id="sec-20" href="/book/ar/20-Newborn.md"><span class="sec-no">20.</span> <span>المولود الجديد</span></a>
+      <a class="sec-link" data-v="21" id="sec-21" href="/book/ar/21-Travel-And-Abroad-Safety.md"><span class="sec-no">21.</span> <span>السفر والأمان في الخارج</span></a>
+      <a class="sec-link" data-v="22" id="sec-22" href="/book/ar/22-How-To-Relax.md"><span class="sec-no">22.</span> <span>كيف تسترخي: أماكن الترفيه وتخفيف الضغط</span></a>
+      <a class="sec-link" data-v="23" id="sec-23" href="/book/ar/23-Which-Skills-To-Learn.md"><span class="sec-no">23.</span> <span>ما هي المهارات التي يستحق اكتسابها؟</span></a>
+      <a class="sec-link" data-v="24" id="sec-24" href="/book/ar/24-Seeing-The-Doctor.md"><span class="sec-no">24.</span> <span>زيارة الطبيب</span></a>
+      <a class="sec-link" data-v="25" id="sec-25" href="/book/ar/25-After-Someone-Dies.md"><span class="sec-no">25.</span> <span>بعد وفاة شخص</span></a>
+      <a class="sec-link" data-v="26" id="sec-26" href="/book/ar/26-Building-A-Website-Or-Platform.md"><span class="sec-no">26.</span> <span>بناء موقع أو منصة: التراخيص والتسجيل والخوادم</span></a>
+      <a class="sec-link" data-v="27" id="sec-27" href="/book/ar/27-Pregnancy-And-Birth.md"><span class="sec-no">27.</span> <span>الحمل والولادة: من اكتشاف الحمل إلى الخروج من المستشفى واستخراج الوثائق</span></a>
+      <a class="sec-link" data-v="28" id="sec-28" href="/book/ar/28-Do-Not-Ruin-Health-For-Looks.md"><span class="sec-no">28.</span> <span>لا تدمر صحتك لأجل المظهر</span></a>
+      <a class="sec-link" data-v="29" id="sec-29" href="/book/ar/29-After-A-Major-Blow.md"><span class="sec-no">29.</span> <span>بعد ضربة كبرى</span></a>
+      <a class="sec-link" data-v="30" id="sec-30" href="/book/ar/30-School-Age-Kids.md"><span class="sec-no">30.</span> <span>أطفال سن المدرسة</span></a>
+      <a class="sec-link" data-v="31" id="sec-31" href="/book/ar/31-Paths-After-Eighteen.md"><span class="sec-no">31.</span> <span>الطرق بعد الثامنة عشرة</span></a>
+      <a class="sec-link" data-v="32" id="sec-32" href="/book/ar/32-Studying-Abroad.md"><span class="sec-no">32.</span> <span>الدراسة في الخارج: وضع الإقامة، والعمل، والتأمين، واعتماد الشهادة بعد العودة</span></a>
+      <a class="sec-link" data-v="33" id="sec-33" href="/book/ar/33-Living-With-Disability.md"><span class="sec-no">33.</span> <span>العيش بعد الإعاقة</span></a>
+      <a class="sec-link" data-v="34" id="sec-34" href="/book/ar/34-Avoid-Serious-Harm-From-Home-Medicines.md"><span class="sec-no">34.</span> <span>أدوية البيت دون ضرر</span></a>
+      <a class="sec-link" data-v="35" id="sec-35" href="/book/ar/35-Major-Disasters.md"><span class="sec-no">35.</span> <span>الكوارث الكبرى: ما القدر الكافي من الاستعداد؟</span></a>
     </nav>
-  </div>
-  <div class="group">
-    <div class="gt">Выгода/затраты <small>Оценка автора, сравнима в рамках одной категории</small></div>
-    <div class="chips" data-dim="ratio">
-      <button type="button" class="chip" data-v="极高" aria-pressed="false">Очень высокая</button>
-      <button type="button" class="chip" data-v="高" aria-pressed="false">Высокая</button>
-      <button type="button" class="chip" data-v="一般" aria-pressed="false">Обычная</button>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gt">Что получаешь <small>Категории не сравниваются между собой</small></div>
-    <div class="chips" data-dim="lens">
-      <button type="button" class="chip" data-v="死亡率" aria-pressed="false">Жизнь</button>
-      <button type="button" class="chip" data-v="金钱" aria-pressed="false">Деньги</button>
-      <button type="button" class="chip" data-v="时间" aria-pressed="false">Время и силы</button>
-      <button type="button" class="chip" data-v="自由" aria-pressed="false">Свобода</button>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gt">Доказательность <small>Метаанализ/RCT · есть исследования · консенсус</small></div>
-    <div class="chips" data-dim="grade">
-      <button type="button" class="chip" data-v="A" aria-pressed="false">Уровень A</button>
-      <button type="button" class="chip" data-v="B" aria-pressed="false">Уровень B</button>
-      <button type="button" class="chip" data-v="C" aria-pressed="false">Уровень C</button>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gt">Деньги</div>
-    <div class="chips" data-dim="money">
-      <button type="button" class="chip" data-v="0" aria-pressed="false">Бесплатно</button>
-      <button type="button" class="chip" data-v="少" aria-pressed="false">Мало</button>
-      <button type="button" class="chip" data-v="多" aria-pressed="false">Много</button>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gt">Время</div>
-    <div class="chips" data-dim="time">
-      <button type="button" class="chip" data-v="少" aria-pressed="false">На бегу</button>
-      <button type="button" class="chip" data-v="中" aria-pressed="false">Несколько часов</button>
-      <button type="button" class="chip" data-v="多" aria-pressed="false">Каждый день</button>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gt">Сила воли</div>
-    <div class="chips" data-dim="will">
-      <button type="button" class="chip" data-v="否" aria-pressed="false">Не нужна</button>
-      <button type="button" class="chip" data-v="些" aria-pressed="false">Немного</button>
-      <button type="button" class="chip" data-v="是" aria-pressed="false">Сильно</button>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gt"><span id="upd-h">Свежее</span> <select id="upd-days" aria-label="окно в днях"><option value="7">7</option><option value="30" selected>30</option><option value="90">90</option></select> <small id="upd-s">дней, по истории оригинала</small></div>
-    <div class="chips" data-dim="upd">
-      <button type="button" class="chip" data-v="added" aria-pressed="false">Новые</button>
-      <button type="button" class="chip" data-v="changed" aria-pressed="false">Обновлённые</button>
-    </div>
-  </div>
-  <div class="group">
-    <div class="gt"><span id="sit-h">Ситуация</span> <small id="sit-s">черновая эвристика по главам</small></div>
-    <div class="chips" data-dim="sit">
-      <button type="button" class="chip" data-v="free" aria-pressed="false">Без затрат</button>
-      <button type="button" class="chip" data-v="d30" aria-pressed="false">Одним заходом</button>
-      <button type="button" class="chip" data-v="35" aria-pressed="false">35+</button>
-      <button type="button" class="chip" data-v="60" aria-pressed="false">60+</button>
-    </div>
-  </div>
-  <div class="group">
-    <label class="toggle"><input type="checkbox" id="f-dispute"> только спорные</label>
-    <label class="toggle"><input type="checkbox" id="f-todo"> только требующие проверки</label>
-    <button type="button" class="reset" id="selfcheck-btn">Пройти самопроверку</button>
-    <button type="button" class="reset" id="reset">Сбросить фильтры</button>
-  </div>
-  <div class="hint">
-    <p>Раздел выбирается один, затраты и уровень — можно несколько. Внутри группы выбор «или», между группами «и».</p>
-    <p>Внутри раздела — по убыванию выгоды. Поиск не меняет порядок.</p>
-    <p>Данные — из каталога <a href="https://github.com/dlgrv/HowToLiveBetter/tree/main/book/ru/">book/ru/</a> (…); правки текста вносятся там.</p>
   </div>
 </div>
 </aside>
-
 <main class="content">
   <div class="doc">
     <div class="doc-head">
       <h1>دليل الحياة الأعلى قيمة</h1>
       <p>كل توصية تجيب عن سؤالين: ماذا تدفع — وماذا تستعيد.</p>
       <p>لمن تعود الفائدة مقسّم أيضًا على درجات: أنت أولًا، ثم الزوج والأهل المباشرون، ثم الأصدقاء والزملاء؛ والغرباء في الدرجة الأدنى. «الأدنى» لا تعني «صفرًا»: بل إن احتمال العائد أصغر، ويجب وزن المخاطر مع الفائدة.</p>
-      <p class="meta-line" data-nosnippet id="feedback-line-useful">
-        <span aria-hidden="true">💡</span>
-        <span id="fb-useful">Понравилась рекомендация — поставьте 👍 (не понравилась — 👎): так видно, что реально помогает</span>
-      </p>
-      <p class="meta-line" data-nosnippet id="feedback-line-star">
-        <span aria-hidden="true">⭐</span>
-        <span id="fb-star-t">Понравилась книга —</span>
-        <a id="fb-star" href="https://github.com/dlgrv/HowToLiveBetter" target="_blank" rel="noopener">поставьте звезду репозиторию</a><span id="fb-star-why">: это лучшая поддержка</span>
-      </p>
-      <p class="meta-line" data-nosnippet id="feedback-line-dl">
-        <span id="fb-dl-t">Нужны PDF или EPUB —</span>
-        <a id="fb-dl" href="https://github.com/dlgrv/HowToLiveBetter/releases/tag/ebooks-latest" target="_blank" rel="noopener">скачайте из репозитория</a>
-      </p>
-      <p class="meta-line fork-note" id="fork-note"></p>
-      <div class="stat" aria-live="polite">Показано <span id="cnt"><i class="skel-bar skel-stat" aria-hidden="true"></i><span class="stat-fallback">–</span></span> из <span id="tot"><i class="skel-bar skel-stat" aria-hidden="true"></i><span class="stat-fallback">–</span></span></div>
     </div>
-    <div class="load-slot">
-      <div class="skel" id="skel" aria-hidden="true"></div>
-      <div id="list" aria-busy="true">
-        <div class="status" id="status" hidden></div>
-        <div class="empty" id="empty" hidden>
-          Ничего не найдено. Уберите один из фильтров или попробуйте более короткий запрос.
-          <div><button type="button" id="reset2">Сбросить</button></div>
-        </div>
-      </div>
-    </div>
-    <section class="sc" id="sc" hidden>
-      <div class="sc-head"><span id="sc-count" aria-live="polite"></span><button type="button" class="sc-exit" id="sc-exit">Выйти</button></div>
-      <div class="sc-q" id="sc-q">
-        <p class="sc-sec" id="sc-sec"></p>
-        <h3 id="sc-title"></h3>
-        <p class="sc-meta" id="sc-meta"></p>
-        <div class="sc-btns">
-          <button type="button" id="sc-yes">Да, делаю</button>
-          <button type="button" id="sc-no">Нет, не делаю</button>
-          <button type="button" id="sc-back">← Вернуть</button>
-        </div>
-        <p class="sc-note" id="sc-note"></p>
-      </div>
-      <div class="sc-res" id="sc-res" hidden>
-        <h3 id="sc-res-h"></h3>
-        <div id="sc-res-list"></div>
-        <h4 id="sc-top-h"></h4>
-        <div id="sc-top-list"></div>
-        <button type="button" class="reset" id="sc-restart"></button>
-      </div>
-    </section>
-    <div class="foot" data-nosnippet>Категория эффекта указана в каждом пункте (смертность / время и силы / деньги / гарантии и личная свобода); категории между собой не сравниваются. Проверка источников: <a href="https://github.com/dlgrv/HowToLiveBetter/tree/main/docs/research/%E6%A0%B8%E5%AE%9E%E8%AE%B0%E5%BD%95">docs/核实记录 (на китайском)</a>.</div>
-    <p class="foot-legal"><a id="privacy-link" href="/privacy/">Privacy</a></p>
+    <p class="foot-legal"><a id="privacy-link" href="/privacy/">الخصوصية</a></p>
   </div>
 </main>
-
+</div>
 <script>
-const HTLB = window.__HTLB_LANGS__ || {codes:['en'], primary:'en', shortLabels:{}, menuLabels:{}, readmes:{}, ogLocales:{}, inLanguages:{}};
-const HTLB_CODES = HTLB.codes || ['en'];
-const HTLB_PRIMARY = HTLB.primary || 'en';
-let LANG = HTLB_PRIMARY;
-try {
-  if (window.__HTLB_LANG__) { LANG = window.__HTLB_LANG__; }
-  else {
-    const p=new URLSearchParams(location.search); const saved=localStorage.getItem('htlb-lang');
-    const nav=(navigator.language||'').toLowerCase();
-    let sys = null;
-    const sorted = HTLB_CODES.slice().sort((a,b)=>b.length-a.length);
-    for (const c of sorted) { if (nav.startsWith(c)) { sys = c; break; } }
-    LANG = p.get('lang') || saved || sys || HTLB_PRIMARY;
-  }
-  if(!HTLB_CODES.includes(LANG)) LANG=HTLB_PRIMARY;
-} catch(e){}
-try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch(e){}
-window.__HTLB_BASE__ = window.__HTLB_BASE__ || '';
-let BOOK_FILES = 0;
-function fileCountPhrase(n){
-  if (!n) return '…';
-  if (LANG === 'zh') return n + ' 个文件';
-  if (LANG === 'en') return n + (n === 1 ? ' file' : ' files');
-  if (LANG === 'pt') return n + (n === 1 ? ' arquivo' : ' arquivos');
-  if (LANG === 'es') return n + (n === 1 ? ' archivo' : ' archivos');
-  if (LANG === 'id') return n + ' berkas';
-  if (LANG === 'ar') return n + ' ملفًا';
-  const m10 = n % 10, m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return n + ' файл';
-  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return n + ' файла';
-  return n + ' файлов';
-}
-if (window.__HTLB_BASE__) { const _f=window.fetch; window.fetch=(u,o)=> _f(typeof u==='string' && !/^([a-z]+:|\/|\.\.\/)/i.test(u) ? window.__HTLB_BASE__+u : u, o); }
-function plainClick(e){
-  return !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
-}
-
-/* ---------- i18n static UI ---------- */
-const I18N = {
+window.__HTLB_LANG__ ||= window.__HTLB_LANGS__.primary;
+window.I18N = {
  ru:{ htmlLang:'ru', title:'Пособие по выгодной жизни', search:'Поиск по рекомендациям', searchShort:'Поиск',
    docHead:'Каждая рекомендация отвечает на два вопроса: чем рискуешь — и что получаешь.',
    docHead2:'Кому достаётся выгода, тоже разбито по уровням: сам ты — выше всего, затем супруг и близкие родственники, потом друзья и коллеги, незнакомцы — ниже всех. «Ниже всех» не значит «ноль»: просто надежда на ответ меньше, а риски нужно учитывать вместе с выгодой.',
@@ -1080,7 +883,7 @@ const I18N = {
    errLoad:(m)=>`Не удалось загрузить текст (${m}). Проверьте, что README и каталог book/ лежат рядом с index.html.`,
    cap:true,
    allSections:'Разделы',
-   menuAria:'Открыть фильтры', sideCollapse:'Свернуть оглавление', sideExpand:'Показать оглавление', themeAria:'Переключить тёмную тему', compactAria:'Краткий вид', compactAriaOn:'Полный вид', cardExpand:'Подробнее', cardCollapse:'Свернуть', accountAria:'Аккаунт', accountSignIn:'Войти', accountGoogle:'Войти через Google', accountGithub:'Войти через GitHub', accountLogout:'Выйти', accountSignedIn:'Вы вошли', accountHint:'Войдите, чтобы сохранять оценки и видеть их на всех своих устройствах.', accountRatings:'Мои оценки', likeLabel:'Нравится', dislikeLabel:'Не нравится', voteRateLimited:'Слишком много оценок подряд — попробуйте позже.', ghTitle:'Исходный репозиторий на GitHub', ddTitle:'Выбрать язык',
+   menuAria:'Открыть фильтры', sideCollapse:'Свернуть оглавление', sideExpand:'Показать оглавление', themeAria:'Тема', themeLight:'Светлая', themeDark:'Тёмная', themeSystem:'Системная', compactAria:'Краткий вид', compactAriaOn:'Полный вид', cardExpand:'Подробнее', cardCollapse:'Свернуть', accountAria:'Аккаунт', accountSignIn:'Войти', accountDev:'Вход для разработчиков',accountGoogle:'Войти через Google', accountGithub:'Войти через GitHub', accountLogout:'Выйти', accountSignedIn:'Вы вошли', accountHint:'Войдите, чтобы сохранять оценки и видеть их на всех своих устройствах.', accountRatings:'Мои оценки', likeLabel:'Нравится', dislikeLabel:'Не нравится', voteRateLimited:'Слишком много оценок подряд — попробуйте позже.', ghTitle:'Исходный репозиторий на GitHub', ddTitle:'Выбрать язык',
    metaDesc:'Руководство, отсортированное по соотношению «результат/затраты»: 786 рекомендаций — здоровье и долголетие, первая помощь, деньги, защита от мошенников, правовые красные линии, работа, семья. У каждой — стоимость, эффект, уровень доказательности и первоисточник; фильтры по деньгам, времени и силе воли.',
    keywords:'здоровье,долголетие,доказательная медицина,смертность,экономия,финансы,мошенники,первая помощь,право,психология',
    author:'Как жить выгодно (перевод HowToLiveBetter)',
@@ -1120,7 +923,7 @@ const I18N = {
    errLoad:(m)=>`Failed to load the text (${m}). Make sure the README and the book/ directory sit next to index.html.`,
    cap:true,
    allSections:'Sections',
-   menuAria:'Open filters', sideCollapse:'Collapse sidebar', sideExpand:'Expand sidebar', themeAria:'Toggle dark theme', compactAria:'Compact view', compactAriaOn:'Full view', cardExpand:'More', cardCollapse:'Collapse', accountAria:'Account', accountSignIn:'Sign in', accountGoogle:'Continue with Google', accountGithub:'Continue with GitHub', accountLogout:'Log out', accountSignedIn:'Signed in', accountHint:'Sign in to keep your ratings and find them on any device.', accountRatings:'My ratings', likeLabel:'Like', dislikeLabel:'Dislike', voteRateLimited:'Too many votes — try again later.', ghTitle:'Source repository on GitHub', ddTitle:'Choose language',
+   menuAria:'Open filters', sideCollapse:'Collapse sidebar', sideExpand:'Expand sidebar', themeAria:'Theme', themeLight:'Light', themeDark:'Dark', themeSystem:'System', compactAria:'Compact view', compactAriaOn:'Full view', cardExpand:'More', cardCollapse:'Collapse', accountAria:'Account', accountSignIn:'Sign in', accountDev:'Dev sign-in',accountGoogle:'Continue with Google', accountGithub:'Continue with GitHub', accountLogout:'Log out', accountSignedIn:'Signed in', accountHint:'Sign in to keep your ratings and find them on any device.', accountRatings:'My ratings', likeLabel:'Like', dislikeLabel:'Dislike', voteRateLimited:'Too many votes — try again later.', ghTitle:'Source repository on GitHub', ddTitle:'Choose language',
    metaDesc:'A guide sorted by value for money: 786 recommendations — health and longevity, first aid, money, fraud protection, legal red lines, work, family. Each states its cost, benefit, evidence grade, and primary source; filter by money, time, and willpower.',
    keywords:'health,longevity,evidence-based medicine,mortality,saving money,personal finance,fraud,first aid,law,psychology',
    author:'HowToLiveBetter (English translation)',
@@ -1160,7 +963,7 @@ const I18N = {
    errLoad:(m)=>`No se pudo cargar el texto (${m}). Asegúrate de que el README y el directorio book/ estén junto a index.html.`,
    cap:true,
    allSections:'Secciones',
-   menuAria:'Abrir filtros', sideCollapse:'Contraer barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Cambiar tema oscuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Más', cardCollapse:'Ocultar', accountAria:'Cuenta', accountSignIn:'Iniciar sesión', accountGoogle:'Continuar con Google', accountGithub:'Continuar con GitHub', accountLogout:'Salir', accountSignedIn:'Sesión iniciada', accountHint:'Inicia sesión para guardar tus valoraciones y verlas en cualquier dispositivo.', accountRatings:'Mis valoraciones', likeLabel:'Me gusta', dislikeLabel:'No me gusta', voteRateLimited:'Demasiadas valoraciones — inténtalo más tarde.', ghTitle:'Repositorio fuente en GitHub', ddTitle:'Elegir idioma',
+   menuAria:'Abrir filtros', sideCollapse:'Contraer barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Tema', themeLight:'Claro', themeDark:'Oscuro', themeSystem:'Sistema', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Más', cardCollapse:'Ocultar', accountAria:'Cuenta', accountSignIn:'Iniciar sesión', accountDev:'Acceso de desarrollo',accountGoogle:'Continuar con Google', accountGithub:'Continuar con GitHub', accountLogout:'Salir', accountSignedIn:'Sesión iniciada', accountHint:'Inicia sesión para guardar tus valoraciones y verlas en cualquier dispositivo.', accountRatings:'Mis valoraciones', likeLabel:'Me gusta', dislikeLabel:'No me gusta', voteRateLimited:'Demasiadas valoraciones — inténtalo más tarde.', ghTitle:'Repositorio fuente en GitHub', ddTitle:'Elegir idioma',
    metaDesc:'Guía ordenada por relación valor-precio: 786 recomendaciones — salud y longevidad, primeros auxilios, dinero, protección contra fraudes, límites legales, trabajo, familia. Cada una indica costo, beneficio, nivel de evidencia y fuente primaria; filtra por dinero, tiempo y voluntad.',
    keywords:'salud,longevidad,medicina basada en evidencia,mortalidad,ahorrar dinero,finanzas personales,fraude,primeros auxilios,ley,psicología',
    about:['salud','longevidad','finanzas personales','primeros auxilios','ley','protección del consumidor'],
@@ -1200,7 +1003,7 @@ const I18N = {
    errLoad:(m)=>`Não foi possível carregar o texto (${m}). Confira se o README e o diretório book/ estão ao lado de index.html.`,
    cap:true,
    allSections:'Seções',
-   menuAria:'Abrir filtros', sideCollapse:'Recolher barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Alternar tema escuro', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Mais', cardCollapse:'Recolher', accountAria:'Conta', accountSignIn:'Entrar', accountGoogle:'Continuar com Google', accountGithub:'Continuar com GitHub', accountLogout:'Sair', accountSignedIn:'Sessão iniciada', accountHint:'Entre para salvar suas avaliações e vê-las em qualquer dispositivo.', accountRatings:'Minhas avaliações', likeLabel:'Curtir', dislikeLabel:'Não curtir', voteRateLimited:'Avaliações demais — tente novamente mais tarde.', ghTitle:'Repositório fonte no GitHub', ddTitle:'Escolher idioma',
+   menuAria:'Abrir filtros', sideCollapse:'Recolher barra lateral', sideExpand:'Expandir barra lateral', themeAria:'Tema', themeLight:'Claro', themeDark:'Escuro', themeSystem:'Sistema', compactAria:'Vista compacta', compactAriaOn:'Vista completa', cardExpand:'Mais', cardCollapse:'Recolher', accountAria:'Conta', accountSignIn:'Entrar', accountDev:'Login de desenvolvimento',accountGoogle:'Continuar com Google', accountGithub:'Continuar com GitHub', accountLogout:'Sair', accountSignedIn:'Sessão iniciada', accountHint:'Entre para salvar suas avaliações e vê-las em qualquer dispositivo.', accountRatings:'Minhas avaliações', likeLabel:'Curtir', dislikeLabel:'Não curtir', voteRateLimited:'Avaliações demais — tente novamente mais tarde.', ghTitle:'Repositório fonte no GitHub', ddTitle:'Escolher idioma',
    metaDesc:'Guia ordenado por custo-benefício: 786 recomendações — saúde e longevidade, primeiros socorros, dinheiro, proteção contra fraudes, limites legais, trabalho, família. Cada uma indica custo, benefício, nível de evidência e fonte primária; filtre por dinheiro, tempo e força de vontade.',
    keywords:'saúde,longevidade,medicina baseada em evidências,mortalidade,economizar dinheiro,finanças pessoais,fraude,primeiros socorros,direito,psicologia',
    about:['saúde','longevidade','finanças pessoais','primeiros socorros','direito','proteção do consumidor'],
@@ -1240,7 +1043,7 @@ const I18N = {
    errLoad:(m)=>`Gagal memuat isi (${m}). Pastikan README dan folder book/ ada di samping index.html.`,
    cap:true, allSections:'Semua bab',
    readmeHref:'README.id.md', readmeTitle:'Buka README bahasa Indonesia',
-   menuAria:'Buka filter', sideCollapse:'Tutup daftar bab', sideExpand:'Tampilkan daftar bab', themeAria:'Ganti tema gelap', compactAria:'Tampilan ringkas', compactAriaOn:'Tampilan penuh', cardExpand:'Selengkapnya', cardCollapse:'Sembunyikan', accountAria:'Akun', accountSignIn:'Masuk', accountGoogle:'Lanjut dengan Google', accountGithub:'Lanjut dengan GitHub', accountLogout:'Keluar', accountSignedIn:'Sudah masuk', accountHint:'Masuk untuk menyimpan penilaian dan melihatnya di semua perangkat Anda.', accountRatings:'Penilaian saya', likeLabel:'Suka', dislikeLabel:'Tidak suka', voteRateLimited:'Terlalu banyak penilaian — coba lagi nanti.', ghTitle:'Repo sumber di GitHub', ddTitle:'Pilih bahasa',
+   menuAria:'Buka filter', sideCollapse:'Tutup daftar bab', sideExpand:'Tampilkan daftar bab', themeAria:'Tema', themeLight:'Terang', themeDark:'Gelap', themeSystem:'Sistem', compactAria:'Tampilan ringkas', compactAriaOn:'Tampilan penuh', cardExpand:'Selengkapnya', cardCollapse:'Sembunyikan', accountAria:'Akun', accountSignIn:'Masuk', accountDev:'Masuk pengembang',accountGoogle:'Lanjut dengan Google', accountGithub:'Lanjut dengan GitHub', accountLogout:'Keluar', accountSignedIn:'Sudah masuk', accountHint:'Masuk untuk menyimpan penilaian dan melihatnya di semua perangkat Anda.', accountRatings:'Penilaian saya', likeLabel:'Suka', dislikeLabel:'Tidak suka', voteRateLimited:'Terlalu banyak penilaian — coba lagi nanti.', ghTitle:'Repo sumber di GitHub', ddTitle:'Pilih bahasa',
    metaDesc:'Panduan hidup berisi 786 saran tentang kesehatan, pertolongan pertama, uang, hukum, kerja, dan keluarga. Cari menurut biaya, waktu, usaha, dan kekuatan bukti.',
    keywords:'kesehatan,umur panjang,pertolongan pertama,keuangan,penipuan,hukum,keluarga',
    author:'HowToLiveBetter (terjemahan bahasa Indonesia)',
@@ -1280,7 +1083,7 @@ const I18N = {
    errLoad:(m)=>`تعذّر تحميل النص (${m}). تأكد من وجود README ومجلد book/ بجانب index.html.`,
    cap:false,
    allSections:'الأقسام',
-   menuAria:'افتح الفلاتر', sideCollapse:'اطوِ الشريط الجانبي', sideExpand:'اعرض الشريط الجانبي', themeAria:'بدّل المظهر الداكن', compactAria:'عرض مختصر', compactAriaOn:'عرض كامل', cardExpand:'المزيد', cardCollapse:'طيّ', accountAria:'الحساب', accountSignIn:'تسجيل الدخول', accountGoogle:'المتابعة مع Google', accountGithub:'المتابعة مع GitHub', accountLogout:'تسجيل الخروج', accountSignedIn:'أنت مسجّل الدخول', accountHint:'سجّل الدخول لحفظ تقييماتك والاطّلاع عليها على جميع أجهزتك.', accountRatings:'تقييماتي', likeLabel:'أعجبني', dislikeLabel:'لم يعجبني', voteRateLimited:'تقييمات كثيرة جدًا — حاول لاحقًا.', ghTitle:'المستودع الأصلي على GitHub', ddTitle:'اختر اللغة',
+   menuAria:'افتح الفلاتر', sideCollapse:'اطوِ الشريط الجانبي', sideExpand:'اعرض الشريط الجانبي', themeAria:'المظهر', themeLight:'فاتح', themeDark:'داكن', themeSystem:'حسب النظام', compactAria:'عرض مختصر', compactAriaOn:'عرض كامل', cardExpand:'المزيد', cardCollapse:'طيّ', accountAria:'الحساب', accountSignIn:'تسجيل الدخول', accountDev:'دخول المطوّرين',accountGoogle:'المتابعة مع Google', accountGithub:'المتابعة مع GitHub', accountLogout:'تسجيل الخروج', accountSignedIn:'أنت مسجّل الدخول', accountHint:'سجّل الدخول لحفظ تقييماتك والاطّلاع عليها على جميع أجهزتك.', accountRatings:'تقييماتي', likeLabel:'أعجبني', dislikeLabel:'لم يعجبني', voteRateLimited:'تقييمات كثيرة جدًا — حاول لاحقًا.', ghTitle:'المستودع الأصلي على GitHub', ddTitle:'اختر اللغة',
    metaDesc:'دليل مرتب حسب القيمة مقابل المال: ٧٨٦ توصية — الصحة وطول العمر، الإسعافات الأولية، المال، الحماية من الاحتيال، الخطوط القانونية الحمراء، العمل، الأسرة. كل توصية تذكر التكلفة والفائدة ومستوى الدليل والمصدر الأصلي؛ صفِّ حسب المال والوقت والإرادة.',
    keywords:'الصحة,طول العمر,الطب المبني على الدليل,الوفيات,توفير المال,المالية الشخصية,الاحتيال,الإسعافات الأولية,القانون,علم النفس',
    author:'HowToLiveBetter (الترجمة العربية)',
@@ -1321,7 +1124,7 @@ const I18N = {
    errLoad:(m)=>`正文载入失败（${m}）。请确认 README 与 book/ 目录就在 index.html 旁边。`,
    cap:false,
    allSections:'小节',
-   menuAria:'打开筛选栏', sideCollapse:'收起侧栏', sideExpand:'展开侧栏', themeAria:'切换深色模式', compactAria:'简洁视图', compactAriaOn:'完整视图', cardExpand:'展开', cardCollapse:'收起', accountAria:'账户', accountSignIn:'登录', accountGoogle:'使用 Google 登录', accountGithub:'使用 GitHub 登录', accountLogout:'退出', accountSignedIn:'已登录', accountHint:'登录后即可在所有设备上查看你评价过的建议。', accountRatings:'我的评价', likeLabel:'赞', dislikeLabel:'踩', voteRateLimited:'操作太频繁，请稍后再试。', ghTitle:'GitHub 仓库', ddTitle:'选择语言',
+   menuAria:'打开筛选栏', sideCollapse:'收起侧栏', sideExpand:'展开侧栏', themeAria:'主题', themeLight:'浅色', themeDark:'深色', themeSystem:'跟随系统', compactAria:'简洁视图', compactAriaOn:'完整视图', cardExpand:'展开', cardCollapse:'收起', accountAria:'账户', accountSignIn:'登录', accountDev:'开发者登录',accountGoogle:'使用 Google 登录', accountGithub:'使用 GitHub 登录', accountLogout:'退出', accountSignedIn:'已登录', accountHint:'登录后即可在所有设备上查看你评价过的建议。', accountRatings:'我的评价', likeLabel:'赞', dislikeLabel:'踩', voteRateLimited:'操作太频繁，请稍后再试。', ghTitle:'GitHub 仓库', ddTitle:'选择语言',
    metaDesc:'按性价比排序的人生指南：786 条建议——健康长寿、急救、省钱、防骗、法律红线、工作、家庭。每条写明成本、收益、证据等级与原始出处，可按花钱、花时间、要毅力筛选。',
    keywords:'健康,长寿,循证医学,死亡率,省钱,个人理财,防骗,急救,法律,心理',
    author:'高性价比人生指南',
@@ -1329,1377 +1132,9 @@ const I18N = {
    forkNote:'本页收录的是<a href="https://eternity4719.github.io/HowToLiveBetter/" target="_blank" rel="noopener">中文原作</a>的快照。',
    snapshotNote:'原文仍在更新。' }
 };
-function T(){ return I18N[LANG]; }
-const wide = matchMedia(window.__HTLB_V2__ ? '(min-width:1100px)' : '(min-width:961px)');
-function syncSidebar(){
-  const menu = document.getElementById('menu'), sidebar = document.getElementById('sidebar');
-  const desktop = wide.matches;
-  const collapsed = window.__HTLB_V2__ && document.documentElement.classList.contains('side-collapsed');
-  const open = desktop ? !collapsed : sidebar.classList.contains('open');
-  const t = T();
-  menu.title = open ? t.sideCollapse : desktop ? t.sideExpand : t.menuAria;
-  menu.setAttribute('aria-label', menu.title);
-  menu.setAttribute('aria-expanded', String(open));
-  if (!open && sidebar.contains(document.activeElement)) menu.focus({preventScroll:true});
-  sidebar.inert = !open;
-}
-function applyI18n(){
-  const t=T(); document.documentElement.lang=t.htmlLang;
-  document.title=t.title;
-  document.querySelectorAll('a.title span:last-child').forEach(el=>{ el.textContent=t.title; });
-  const qEl=document.getElementById('q');
-  qEl.placeholder=t.searchShort||t.search;
-  qEl.setAttribute('aria-label',t.search);
-  if(!window.__htlbPhMql){ // attach once, not per applyI18n call
-    window.__htlbPhMql=window.matchMedia('(max-width:960px)'); // kept for compat; short placeholder is now universal
-    window.__htlbPhMql.addEventListener('change',()=>{ const tt=T(); qEl.placeholder=tt.searchShort||tt.search; });
-  }
-  const dh=document.querySelector('.doc-head');
-  dh.querySelector('h1').textContent=t.title;
-  const fn=document.getElementById('fork-note');
-  if(fn){
-    const extra=(LANG==='zh' && t.snapshotNote) ? ' '+t.snapshotNote : '';
-    fn.innerHTML=(t.forkNote||'')+extra;
-  }
-  const dhp=dh.querySelectorAll(':scope > p:not(.fork-note):not(.meta-line)'); dhp[0].textContent=t.docHead; dhp[1].textContent=t.docHead2;
-  dh.querySelector('.stat').childNodes[0].textContent=t.shown+' ';
-  dh.querySelector('.stat').childNodes[2].textContent=' '+t.of+' ';
-  const fu=document.getElementById('fb-useful'); if(fu) fu.textContent=t.fbUseful;
-  const st=document.getElementById('fb-star-t'); if(st) st.textContent=t.fbStarT;
-  const fs=document.getElementById('fb-star'); if(fs) fs.textContent=t.fbStar;
-  const fsw=document.getElementById('fb-star-why'); if(fsw) fsw.textContent=t.fbStarWhy||'';
-  const dt=document.getElementById('fb-dl-t'); if(dt) dt.textContent=t.fbDlT;
-  const fd=document.getElementById('fb-dl'); if(fd) fd.textContent=t.fbDl;
-  document.getElementById('f-dispute').parentElement.childNodes[1].textContent=t.fDispute;
-  document.getElementById('f-todo').parentElement.childNodes[1].textContent=t.fTodo;
-  const updH=document.getElementById('upd-h'); if(updH) updH.textContent=t.updH;
-  const updS=document.getElementById('upd-s'); if(updS) updS.textContent=t.updS;
-  const updD=document.getElementById('upd-days'); if(updD) updD.setAttribute('aria-label',t.updDaysAria);
-  const sitH=document.getElementById('sit-h'); if(sitH) sitH.textContent=t.sitH;
-  const sitS=document.getElementById('sit-s'); if(sitS) sitS.textContent=t.sitS;
-  const scB=document.getElementById('selfcheck-btn'); if(scB) scB.textContent=t.scStart;
-  const scX=document.getElementById('sc-exit'); if(scX) scX.textContent=t.scExit;
-  const scY=document.getElementById('sc-yes'); if(scY) scY.textContent=t.scYes;
-  const scN=document.getElementById('sc-no'); if(scN) scN.textContent=t.scNo;
-  const scK=document.getElementById('sc-back'); if(scK) scK.textContent=t.scBack;
-  const scRH=document.getElementById('sc-res-h'); if(scRH) scRH.textContent=t.scResultsH;
-  const scTH=document.getElementById('sc-top-h'); if(scTH) scTH.textContent=t.scTopH;
-  const scRS=document.getElementById('sc-restart'); if(scRS) scRS.textContent=t.scRestart;
-  const scNT=document.getElementById('sc-note'); if(scNT) scNT.textContent=t.scNote;
-  document.getElementById('reset').textContent=t.resetF;
-  document.getElementById('reset2').textContent=t.reset;
-  document.getElementById('empty').childNodes[0].textContent=t.empty;
-  const sb=document.querySelectorAll('.sidebar .gt'); 
-  sb[0].childNodes[0].textContent=t.ratioH; sb[0].querySelector('small').textContent=t.ratioS;
-  sb[1].childNodes[0].textContent=t.lensH; sb[1].querySelector('small').textContent=t.lensS;
-  sb[2].childNodes[0].textContent=t.gradeH; sb[2].querySelector('small').textContent=t.gradeS;
-  sb[3].childNodes[0].textContent=t.moneyH;
-  sb[4].childNodes[0].textContent=t.timeH;
-  sb[5].childNodes[0].textContent=t.willH;
-  document.querySelectorAll('.sidebar .hint p')[0].textContent=t.hint1;
-  document.querySelectorAll('.sidebar .hint p')[1].textContent=t.hint2;
-  document.querySelectorAll('.sidebar .hint p')[2].innerHTML=t.hint3.replace('{n}', fileCountPhrase(BOOK_FILES));
-  document.querySelector('.foot').innerHTML=t.foot;
-  const pl=document.getElementById('privacy-link');
-  if(pl){
-    pl.textContent=t.privacyLink||'Privacy';
-    pl.href=(window.__HTLB_BASE__||'')+'privacy/?lang='+LANG;
-  }
-  const chips={ratio:[['极高',t.ratio['极高']],['高',t.ratio['高']],['一般',t.ratio['一般']]],
-    lens:[['死亡率',t.lens['死亡率']],['金钱',t.lens['金钱']],['时间',t.lens['时间']],['自由',t.lens['自由']]],
-    grade:[['A',t.gradeA],['B',t.gradeB],['C',t.gradeC]],
-    money:[['0',t.money0],['少',t.moneyL],['多',t.moneyM]],
-    time:[['少',t.timeL],['中',t.timeM],['多',t.timeH2]],
-    will:[['否',t.willN],['些',t.willS],['是',t.willB]],
-    upd:[['added',t.updAdded],['changed',t.updChanged]],
-    sit:[['free',t.sitFree],['d30',t.sitD30],['35',t.sit35],['60',t.sit60]]};
-  for (const [dim,arr] of Object.entries(chips)){
-    document.querySelectorAll(`.chips[data-dim="${dim}"] .chip`).forEach(b=>{
-      const hit=arr.find(([v])=>b.dataset.v===v); if(hit) b.textContent=hit[1];
-    });
-  }
-  document.getElementById('lang-label').textContent=(HTLB.shortLabels&&HTLB.shortLabels[LANG])||LANG.toUpperCase();
-  document.getElementById('lang').open=false;
-  // nav attributes
-  const ddS=document.querySelector('.lang-dd > summary'); if(ddS){ ddS.title=t.ddTitle; ddS.setAttribute('aria-label',t.ddTitle); }
-  syncSidebar();
-  const th=document.getElementById('theme'); if(th){ th.setAttribute('aria-label',t.themeAria); th.setAttribute('title',t.themeAria); }
-  const cp=document.getElementById('compact'); if(cp){
-    const on=document.documentElement.classList.contains('compact');
-    const lab=on ? (t.compactAriaOn||t.compactAria) : t.compactAria;
-    if(lab){ cp.setAttribute('aria-label',lab); cp.setAttribute('title',lab); }
-    cp.setAttribute('aria-pressed', on ? 'true' : 'false');
-  }
-  document.querySelectorAll('.card-expand').forEach(btn=>{
-    const open=btn.closest('.card')?.classList.contains('expanded');
-    btn.textContent=open ? (t.cardCollapse||'Collapse') : (t.cardExpand||'More');
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  const ab=document.getElementById('account-btn'); if(ab && t.accountAria){ ab.setAttribute('aria-label',t.accountAria); ab.setAttribute('title',t.accountAria); }
-  const gh=document.querySelector('.nav-r a[href*="github.com/dlgrv"]'); if(gh) gh.setAttribute('title',t.ghTitle);
-  // head meta / social cards / JSON-LD
-  const setm=(sel,attr,val)=>{const el=document.querySelector(sel); if(el) el.setAttribute(attr,val);};
-  setm('meta[name="description"]','content',t.metaDesc);
-  setm('meta[name="keywords"]','content',t.keywords);
-  setm('meta[name="author"]','content',t.author);
-  for(const sel of ['meta[property="og:site_name"]','meta[property="og:title"]','meta[name="twitter:title"]']) setm(sel,'content',t.title);
-  for(const sel of ['meta[property="og:description"]','meta[name="twitter:description"]']) setm(sel,'content',t.metaDesc);
-  setm('meta[property="og:locale"]','content',(HTLB.ogLocales&&HTLB.ogLocales[LANG])||'en_US');
-  try{
-    const FORK_HOST='https://book.dlgrv.com';
-    const ORIGIN_PAGES='https://eternity4719.github.io/HowToLiveBetter/';
-    const pageUrl=FORK_HOST+'/'+LANG+'/';
-    const jl=document.querySelector('script[type="application/ld+json"]');
-    if(jl){
-      const data=JSON.parse(jl.textContent);
-      for(const node of (data['@graph']||[])){
-        if(node.name) node.name=t.title;
-        if(node.description) node.description=t.metaDesc;
-        if(node.abstract) node.abstract=t.metaDesc;
-        if(node.inLanguage) node.inLanguage=(HTLB.inLanguages&&HTLB.inLanguages[LANG])||LANG;
-        if(node.about) node.about=t.about;
-        if(node['@id']) node['@id']=pageUrl+'#'+(node['@type']==='Book'?'book':'website');
-        if(node.url) node.url=pageUrl;
-        if(node.potentialAction && node.potentialAction.target){
-          const tgt=node.potentialAction.target;
-          if(typeof tgt==='object' && tgt.urlTemplate) tgt.urlTemplate=pageUrl+'?q={search_term_string}';
-        }
-        node.isBasedOn=ORIGIN_PAGES;
-      }
-      jl.textContent=JSON.stringify(data,null,1);
-    }
-  }catch(e){}
-  // "All sections" button (built dynamically)
-  const allSpan=document.querySelector('.sec-link.all span'); if(allSpan) allSpan.textContent=t.allSections;
-}
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let activeNavMenu = null;
-let navChange = 0;
-async function setNavMenu(next){
-  activeNavMenu = next;
-  const change = ++navChange;
-  const current = document.querySelector('.nav details[open]');
-  if (current && current !== next){
-    const menu = current.querySelector('.lang-menu');
-    current.querySelector('summary').setAttribute('aria-expanded', 'false');
-    menu.inert = true;
-    const transitions = menu.getAnimations();
-    if (transitions.length) await Promise.allSettled(transitions.map(a => a.finished));
-    if (change !== navChange) return;
-    current.open = false;
-  }
-  if (next){
-    next.querySelector('.lang-menu').inert = false;
-    next.open = true;
-    next.querySelector('summary').setAttribute('aria-expanded', 'true');
-  }
-}
-for (const panel of document.querySelectorAll('.nav details')){
-  const button = panel.querySelector('summary');
-  button.addEventListener('click', e => {
-    e.preventDefault();
-    setNavMenu(activeNavMenu === panel ? null : panel);
-  });
-  panel.addEventListener('toggle', () => {
-    if (!panel.open && activeNavMenu === panel) activeNavMenu = null;
-    button.setAttribute('aria-expanded', String(panel.open && activeNavMenu === panel));
-  });
-}
-document.getElementById('lang').addEventListener('click', e => {
-  const item = e.target.closest('a[hreflang]');
-  if (!item || !plainClick(e)) return;
-  e.preventDefault();
-  try { localStorage.setItem('htlb-lang', item.hreflang); } catch(e){}
-  location.href = item.href + location.search + location.hash;
-});
-document.addEventListener('click', e => {
-  if (activeNavMenu && !activeNavMenu.contains(e.target)) setNavMenu(null);
-});
-/* ---------- отладочная панель: добавьте ?perf=1 к адресу ---------- */
-const PERF = (function(){
-  const off = { on:false, log(){}, mark(){} };
-  if (!/[?&]perf=1/.test(location.search)) return off;
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:99;width:300px;max-height:50vh;overflow:auto;background:rgba(0,0,0,.85);color:#8fe;font:12px/1.5 ui-monospace,Consolas,monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;pointer-events:auto';
-  const rows = [];
-  const put = (s) => { rows.unshift(s); if (rows.length > 60) rows.pop(); box.textContent = rows.join('\n'); };
-  const api = {
-    on: true,
-    log(name, t0, extra){ const ms = performance.now() - t0; put(`${ms >= 16 ? '⚠' : '·'} ${name} ${ms.toFixed(1)}ms${extra ? ' ' + extra : ''}`); },
-    mark(s){ put('· ' + s); }
-  };
-  addEventListener('DOMContentLoaded', () => document.body.appendChild(box), {once:true});
-  if (document.readyState !== 'loading') document.body.appendChild(box);
-  // 展开/收起 <details> 的重排代价：强制同步布局来量
-  document.addEventListener('toggle', ev => {
-    if (!ev.target.matches('details')) return;
-    const t0 = performance.now();
-    void document.documentElement.scrollHeight;   // 强制走一遍布局
-    api.log((ev.target.open ? 'развернуть' : 'свернуть') + ': reflow', t0);
-  }, true);
-  // 掉帧：连续两帧间隔超过 32ms 就记一条
-  let last = performance.now(), worst = 0, since = last;
-  const tick = (t) => { const d = t - last; last = t; if (d > worst) worst = d;
-    if (t - since > 1000){ if (worst > 32) put(`⚠ самый длинный кадр ${worst.toFixed(0)}ms`); worst = 0; since = t; }
-    requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-  try { new PerformanceObserver(l => { for (const e of l.getEntries()) put(`⚠ длинная задача ${e.duration.toFixed(0)}ms`); })
-    .observe({entryTypes:['longtask']}); } catch (e) {}
-  return api;
-})();
-
-/* ---------- 解析 README ---------- */
-function parseReadme(md){
-  const lines = md.split(/\r?\n/);
-  const sections = [];
-  let sec = null, entry = null;
-  const flush = () => { if (entry && sec) { sec.entries.push(entry); } entry = null; };
-  for (const raw of lines){
-    const line = raw.trimEnd();
-    let m;
-    if ((m = /^#{1,2} (\d+)\. (.+)$/.exec(line))) { flush(); sec = {n:m[1], title:m[2].trim(), intro:'', entries:[]}; sections.push(sec); continue; }
-    if (/^#{1,2} /.test(line)) { flush(); sec = null; continue; }
-    if (!sec) continue;
-    if ((m = /^### (\d+)\. (.+)$/.exec(line))) { flush(); entry = {sec:sec.n, n:m[1], id:sec.n+'-'+m[1], title:m[2].trim(), cost:'', human:'', gain:'', grade:'', src:'', note:'', money:'', time:'', will:'', level:'', lens:''}; continue; }
-    if ((m = /^<!--\s*成本标签:\s*(.*?)\s*-->/.exec(line)) && entry){
-      for (const kv of m[1].split(/\s+/)){ const [k,v] = kv.split('='); if(k==='钱') entry.money=v; if(k==='时间') entry.time=v; if(k==='毅力') entry.will=v; if(k==='收益') entry.level=v; if(k==='口径') entry.lens=v; }
-      continue;
-    }
-    if (entry){
-      if ((m = /^- (?:成本|Стоимость|Costo|Custo|Cost|التكلفة|Biaya)[：:](.*)$/.exec(line))) entry.cost = m[1];
-      else if ((m = /^- (?:说人话|Простыми словами|En términos sencillos|Em linguagem simples|In plain terms|بعبارة بسيطة|Singkatnya)[：:](.*)$/.exec(line))) { entry.human = m[1]; if (T().cap) entry.human = entry.human.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
-      else if ((m = /^- (?:收益|Эффект|Beneficio|Benefício|Benefit|الفائدة|Manfaat)[：:](.*)$/.exec(line))) { entry.gain = m[1]; if (T().cap) entry.gain = entry.gain.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
-      else if ((m = /^- (?:证据等级|Уровень доказательности|Nivel de evidencia|Nível de evidência|Evidence grade|مستوى الدليل|Tingkat bukti)[：:]\s*([ABC])/.exec(line))) entry.grade = m[1];
-      else if ((m = /^- (?:来源|Источники|Fuentes|Fontes|Sources|المصادر|Sumber)[：:]?(.*)$/.exec(line))) entry.src = m[1];
-      else if ((m = /^- (?:备注|Примечания|Notas|Notes|ملاحظات|Catatan)[：:](.*)$/.exec(line))) { entry.note = m[1]; if (T().cap) entry.note = entry.note.replace(/^\s*(.)/, (c)=>c.toUpperCase()); }
-      continue;
-    }
-    if (line && !sec.intro && !line.startsWith('>')) sec.intro = line;
-  }
-  flush();
-  for (const s of sections) for (const e of s.entries){
-    e.dispute = LANG==='en' ? /^\s*(Contested|Disputed|Controvers)/.test(e.note)
-              : LANG==='es' ? /^\s*(En disputa|Controvers)/.test(e.note)
-              : LANG==='pt' ? /^\s*(Em disputa|Controvers)/.test(e.note)
-              : LANG==='ar' ? /^\s*(متنازع|خلاف)/.test(e.note)
-              : LANG==='id' ? /^\s*Kontroversi/.test(e.note)
-              : /^\s*(争议|[Сс]порно|[Сс]порный)/.test(e.note);
-    e.todo = /\bTODO\b|待核实|[Tt]o be verified/.test(e.src + e.gain + e.note + e.cost);
-    e.cs = (COST_W.money[e.money] ?? 0) + (COST_W.time[e.time] ?? 0) + (COST_W.will[e.will] ?? 0);
-    e.ratio = e.level === '大' ? (e.cs === 0 ? '极高' : (e.cs <= 2 ? '高' : '一般'))
-            : e.level === '中' ? (e.cs === 0 ? '高' : '一般') : '一般';
-    e.hay = [e.title, e.human, e.cost, e.gain, e.note, e.src, e.grade].join('\n').toLowerCase();
-  }
-  return sections;
-}
-
-/* ---------- 术语表 ---------- */
-let GLOSS = [];   // [{term, meaning, re}]
-function parseGlossary(md){
-  const glossHeading =
-    LANG==='ru' ? /^## Как читать цифры[^\n]*\n([\s\S]*?)(?=^## )/m :
-    LANG==='en' || LANG==='es' ? /^## Reading the numbers[^\n]*\n([\s\S]*?)(?=^## )/m :
-    LANG==='pt' ? /^## Como ler os números[^\n]*\n([\s\S]*?)(?=^## )/m :
-    LANG==='ar' ? /^## قراءة الأرقام[^\n]*\n([\s\S]*?)(?=^## )/m :
-    LANG==='id' ? /^## Cara membaca angka[^\n]*\n([\s\S]*?)(?=^## )/m :
-    /^## 读懂数字[^\n]*\n([\s\S]*?)(?=^## )/m;
-  const m = glossHeading.exec(md);
-  if (!m) return [];
-  const rows = [];
-  for (const line of m[1].split(/\r?\n/)){
-    const c = /^\|\s*(.+?)\s*\|\s*(.+?)\s*\|$/.exec(line);
-    if (!c || /^(?:термин|Term|Termo|术语)$/i.test(c[1].trim()) || /^-+$/.test(c[1].trim())) continue;
-    for (const t of c[1].split('、')){
-      const term = t.trim(); if (!term) continue;
-      rows.push({term, meaning: c[2], latin: /^[A-Za-z0-9%. ]+$/.test(term)});
-    }
-  }
-  rows.sort((a,b) => b.term.length - a.term.length);
-  // 合并成一条正则：长词在前保证最长匹配，拉丁术语要求前后不是字母数字
-  // Empty alt → RegExp('') matches every offset and freezes termify on large pages (PT README had no glossary table).
-  const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const alt = (list) => list.map(g => escRe(g.term)).join('|');
-  const parts = [];
-  const latin = rows.filter(g => g.latin), cjk = rows.filter(g => !g.latin);
-  if (latin.length) parts.push(`(?:${alt(latin)})(?![A-Za-z0-9])`);
-  if (cjk.length) parts.push(`(?:${alt(cjk)})`);
-  GLOSS_RE = parts.length ? new RegExp(parts.join('|'), 'g') : null;
-  GLOSS_BY = Object.fromEntries(rows.map(g => [g.term, g]));
-  return rows;
-}
-let GLOSS_RE = null, GLOSS_BY = {};
-function termify(el, s, before = '', after = ''){
-  if (!GLOSS_RE){ el.append(s); return; }
-  GLOSS_RE.lastIndex = 0;
-  let pos = 0, m;
-  while ((m = GLOSS_RE.exec(s))){
-    const g = GLOSS_BY[m[0]];
-    if (g.latin && (/[A-Za-z0-9]/.test(s[m.index - 1] ?? before) ||
-        (GLOSS_RE.lastIndex === s.length && /[A-Za-z0-9]/.test(after)))){
-      GLOSS_RE.lastIndex = m.index + 1;
-      continue;
-    }
-    if (m.index > pos) el.append(s.slice(pos, m.index));
-    const ab = document.createElement('abbr'); ab.className = 'term'; ab.textContent = m[0]; ab.title = g.meaning; ab.tabIndex = 0; ab.dataset.term = g.term;
-    el.appendChild(ab); pos = GLOSS_RE.lastIndex;
-  }
-  if (pos < s.length) el.append(s.slice(pos));
-}
-function placePop(el, side, cx){
-  const pop = document.getElementById('pop');
-  pop.classList.toggle('sec-tip', !!side);
-  pop.hidden = false;
-  const r = el.getBoundingClientRect();
-  if (side){
-    // у указателя (как нативный тултип): где вошли в строку — там и плашка;
-    // фолбэк для клавиатурного фокуса — внахлёст к правому краю ссылки
-    let x = (typeof cx === 'number') ? cx + 14 : r.right - 6;
-    x = Math.max(12, Math.min(x, innerWidth - 212));
-    const w = Math.max(200, Math.min(360, innerWidth - x - 12));
-    let top = r.top + scrollY;
-    const overflow = top + pop.offsetHeight - (scrollY + innerHeight);
-    if (overflow > 0) top -= overflow + 8;
-    pop.style.width = w + 'px'; pop.style.left = x + 'px'; pop.style.top = top + 'px';
-    return;
-  }
-  const w = Math.min(360, innerWidth - 24);
-  let x = r.left + r.width/2 - w/2; x = Math.max(12, Math.min(x, innerWidth - w - 12));
-  pop.style.width = w + 'px'; pop.style.left = x + 'px';
-  const below = r.bottom + 8 + pop.offsetHeight < innerHeight;
-  pop.style.top = (below ? r.bottom + 8 : r.top - 8 - pop.offsetHeight) + scrollY + 'px';
-}
-function hidePop(){
-  const pop = document.getElementById('pop');
-  pop.hidden = true;
-  document.querySelectorAll('[aria-describedby="pop"]').forEach(el => el.removeAttribute('aria-describedby'));
-}
-function showTerm(ab){
-  const pop = document.getElementById('pop');
-  pop.querySelector('b').textContent = ab.dataset.term;
-  pop.querySelector('span').textContent = ab.title;
-  placePop(ab);
-}
-/* Обрезка интро раздела для тултипа; twin-тест — site/assets/sidebar_tip.test.mjs */
-function tipClamp(s, max){
-  s = String(s || '').trim();
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max);
-  const sp = cut.lastIndexOf(' ');
-  return (sp > max - 40 ? cut.slice(0, sp) : cut).trimEnd() + '…';
-}
-/* Summary раздела при наведении на ссылку в сайдбаре (issue #127);
-   cx — x указателя при hover (нативный тултип-паттерн), undefined при фокусе */
-function showSecTip(btn, cx){
-  const s = SECTIONS.find(x => x.n === btn.dataset.v);
-  if (!s || !s.intro) return;
-  const pop = document.getElementById('pop');
-  pop.querySelector('b').textContent = s.n + '. ' + s.title;
-  pop.querySelector('span').textContent = tipClamp(s.intro, 220);
-  placePop(btn, true, cx);
-  btn.setAttribute('aria-describedby', 'pop');
-}
-
-/* ---------- 文本渲染：链接 + 高亮 ---------- */
-const URL_RE = /<?(https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,=%]+)>?/g;
-function trimUrl(u){
-  let t = '';
-  for (;;){
-    const ch = u.slice(-1);
-    const unbalanced = ch === ')' && (u.split('(').length < u.split(')').length);
-    if (!/[）。,，]/.test(ch) && !unbalanced) break;
-    t = ch + t; u = u.slice(0, -1);
-  }
-  return [u, t];
-}
-// Markdown 链接 [文字](地址) 或裸 URL；仓库内的相对路径指向 GitHub 上的源文件
-const REPO_BLOB = 'https://github.com/eternity4719/HowToLiveBetter/blob/main/';
-const MD_LINK_RE = /\[([^\]\n]+)\]\(([^)\s]+)\)/;
-const LINK_RE = new RegExp(MD_LINK_RE.source + '|' + URL_RE.source, 'g');
-function hrefOf(p){
-  if (/^(https?:|mailto:|#)/.test(p)) return p;
-  // ссылки на главы книги — прыжок внутри ридера, а не уход на GitHub
-  const ch = /^(?:\.\.\/)*(\d{2})-[^/]+\.md$/.exec(p);
-  if (ch) return '#sec-' + ch[1];
-  return REPO_BLOB + p.replace(/^(\.\.?\/)+/, '').split('/').map(encodeURIComponent).join('/');
-}
-function mkLink(href, text){
-  const a = document.createElement('a'); a.href = href; a.textContent = text;
-  if (href.charAt(0) !== '#'){ a.target = '_blank'; a.rel = 'noopener'; }
-  return a;
-}
-function renderText(el, text, terms, withTerms = true){
-  el.textContent = '';
-  let last = 0; LINK_RE.lastIndex = 0; let m;
-  const pushText = (s) => {
-    if (!s) return;
-    if (!withTerms) el.append(s);
-    else if (terms.length) highlightInto(el, s, terms);
-    else termify(el, s);
-  };
-  while ((m = LINK_RE.exec(text))){
-    pushText(text.slice(last, m.index));
-    if (m[3]){
-      const [u, tail] = trimUrl(m[3]);
-      el.appendChild(mkLink(u, u)); pushText(tail);
-    } else {
-      el.appendChild(mkLink(hrefOf(m[2]), m[1]));
-    }
-    last = m.index + m[0].length;
-  }
-  pushText(text.slice(last));
-}
-function highlightInto(el, s, terms){
-  const lower = s.toLowerCase(); let i = 0;
-  const part = (target, start, end) => termify(target, s.slice(start, end), s[start - 1], s[end]);
-  while (i < s.length){
-    let best = -1, bl = 0;
-    for (const t of terms){ const k = lower.indexOf(t, i); if (k !== -1 && (best === -1 || k < best)) { best = k; bl = t.length; } }
-    if (best === -1){ part(el, i, s.length); break; }
-    if (best > i) part(el, i, best);
-    const mk = document.createElement('mark'); part(mk, best, best+bl); el.appendChild(mk);
-    i = best + bl;
-  }
-}
-
-const COST_W = { money:{'0':0,'少':1,'多':2}, time:{'少':0,'中':1,'多':2}, will:{'否':0,'些':1,'是':2} };
-/* ---------- 构建 DOM ---------- */
-let CARDS = [], BLOCKS = [];
-const shownCards = [], shownBlocks = [];
-// 卡片文字只在「上屏 + 搜索词变了」时重渲染，离屏的先记账，滚进来再补
-let CUR_TERMS = [], CUR_KEY = '';
-const CARD_OF = new WeakMap();
-const CARD_IO = new IntersectionObserver(list => {
-  const t0 = performance.now(); let n = 0;
-  const nearby = [];
-  for (const it of list){
-    const card = CARD_OF.get(it.target); if (!card) continue;
-    card.vis = it.isIntersecting;
-    card.el.classList.toggle('in-range', card.vis);
-    if (!card.vis) continue;
-    nearby.push(card);
-    if (card.key !== CUR_KEY) { n++; renderCard(card, CUR_TERMS, CUR_KEY); }
-  }
-  if (nearby.length) window.HTLBInteractive?.enhanceNearby?.(nearby);
-  if (n) PERF.log('дозировка карточек', t0, n + ' шт.');
-}, {rootMargin:'600px 0px'});
-function esc(s){ return s.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
-function fillNavSkeleton(sk){
-  let W=[42,88,62,74,55,70,48,81,66,58,76,44,69,83,51,72,60,77,53,64,79,47,71,56,85,50,68,73,59,80,46,65,78,54];
-  let html='', i;
-  for(i=0;i<W.length;i++){
-    html+='<div class="skel-nav-row"><i class="skel-bar" style="width:'+W[i]+'%"></i><i class="skel-bar skel-bar-sm" style="width:1.4rem"></i></div>';
-  }
-  sk.innerHTML=html;
-}
-function fillBookSkeleton(sk){
-  let H=[[42,3],[48,3],[36,3],[55,3],[40,3],[50,3]];
-  let C=[
-    [72,100,88,92,78],[64,96,70,85,60],[68,100,82,90,74],
-    [58,94,76,88,66],[75,98,84,91,71],[61,95,68,80,55],
-    [70,100,80,86,72],[66,97,73,89,63],[77,99,85,93,69]
-  ];
-  function card(a){
-    return '<div class="skel-card">'
-      +'<i class="skel-bar" style="width:'+a[0]+'%"></i>'
-      +'<i class="skel-bar skel-bar-body" style="width:'+a[1]+'%"></i>'
-      +'<i class="skel-bar skel-bar-body" style="width:'+a[2]+'%"></i>'
-      +'<i class="skel-bar skel-bar-sm" style="width:5rem;margin-top:var(--sp-3)"></i>'
-      +'<i class="skel-bar skel-bar-body" style="width:'+a[3]+'%"></i>'
-      +'<i class="skel-bar skel-bar-sm" style="width:4.5rem;margin-top:var(--sp-3)"></i>'
-      +'<i class="skel-bar skel-bar-body" style="width:'+a[4]+'%"></i>'
-      +'</div>';
-  }
-  let html='', i, j;
-  for(i=0;i<H.length;i++){
-    html+='<div class="skel-sec"><div class="skel-h"><i class="skel-bar" style="width:'+H[i][0]+'%"></i><i class="skel-bar skel-bar-sm" style="width:3.5rem"></i></div>';
-    for(j=0;j<3;j++) html+=card(C[(i*3+j)%C.length]);
-    html+='</div>';
-  }
-  sk.innerHTML=html;
-}
-function build(sections){
-  SECTIONS = sections;
-  const list = document.getElementById('list');
-  const fsec = document.getElementById('f-sec');
-  const allBtn = document.createElement('button');
-  allBtn.className = 'sec-link all'; allBtn.dataset.v = ''; allBtn.setAttribute('aria-pressed','true');
-  allBtn.innerHTML = `<span>${T().allSections}</span><i>${sections.reduce((n,s)=>n+s.entries.length,0)}</i>`;
-  fsec.prepend(allBtn);
-  for (const s of sections){
-    let b = fsec.querySelector(`a[data-v="${s.n}"]`);
-    if (!b){
-      b = document.createElement('a');
-      b.className = 'sec-link'; b.dataset.v = s.n; b.href = '#sec-' + s.n;
-      fsec.append(b);
-    }
-    b.innerHTML = `<span class="sec-no">${s.n}.</span> <span>${esc(s.title)}</span><i>${s.entries.length}</i>`;
-
-    const block = document.createElement('section'); block.className='sec-block'; block.dataset.sec = s.n; block.id = 'sec-'+s.n;
-    block.innerHTML = `<div class="sec-h"><h2>${s.n}. ${esc(s.title)}</h2></div><p class="intro"></p>`;
-    renderText(block.querySelector('.intro'), s.intro, [], false);
-    for (const e of s.entries){
-      const id = `e-${e.sec}-${e.n}`;
-      const c = document.createElement('article'); c.className='card'; c.id = id;
-      c.innerHTML = `
-        <div class="card-h"><span class="idx">${e.n}</span><h3 class="t"></h3><a class="anchor" href="#${id}" aria-label="Ссылка на этот пункт">#</a></div>
-        <div class="badges"></div>
-        <button type="button" class="card-expand" aria-expanded="false" aria-controls="${id}-body"></button>
-        <div class="reveal" id="${id}-body">
-          <div class="card-body">
-            <p class="human"></p>
-            <div class="rows">
-              <p class="row"><strong class="k" data-k="cost"></strong><span class="v cost"></span></p>
-              <p class="row"><strong class="k" data-k="gain"></strong><span class="v gain"></span></p>
-              <p class="row"><strong class="k" data-k="note"></strong><span class="v note"></span></p>
-            </div>
-          </div>
-        </div>
-        <details class="src"><summary></summary><div class="reveal"><div class="body"></div></div></details>`;
-      if (window.__HTLB_V2__){
-        const mg = document.createElement('aside'); mg.className = 'marg';
-        mg.innerHTML = `<strong class="k"></strong><span class="mt"></span>`;
-        c.appendChild(mg);
-      }
-      const expandBtn = c.querySelector('.card-expand');
-      if (expandBtn) expandBtn.textContent = T().cardExpand || 'More';
-      c.querySelector('[data-k="cost"]').textContent = T().kCost;
-      c.querySelector('[data-k="gain"]').textContent = T().kGain;
-      c.querySelector('[data-k="note"]').textContent = T().kNote;
-      c.querySelector('.anchor').setAttribute('aria-label', T().anchor);
-      const badges = c.querySelector('.badges');
-      const add = (cls, text) => { const t=document.createElement('span'); t.className='badge '+cls; t.textContent=text; badges.appendChild(t); };
-      if (e.ratio) { const t = document.createElement('span'); t.className = 'badge r' + ({'极高':'3','高':'2','一般':'1'}[e.ratio]);
-        t.textContent = T().ratioFull + (T().ratio[e.ratio] || e.ratio);
-        t.title = T().ratioTitle + ' (' + e.level + ') — ' + (T().lens[e.lens] || e.lens);
-        badges.appendChild(t); }
-      add(e.grade, T().gradeFull + e.grade);
-      if (e.lens) add('plain', T().lens[e.lens] || e.lens);
-      for (const d of ['money','time','will']) if (e[d]) add('plain', T()[d+'L2'][e[d]] || e[d]);
-      if (e.dispute) add('danger', T().dispute);
-      if (e.todo) add('warn', T().todo);
-      if (e.upd && e.upd.changed) add('updb', T().updBadge);
-      block.appendChild(c);
-      const card = {e, el:c, key:null, vis:false, f:{t:c.querySelector('.t'), cost:c.querySelector('.cost'), human:c.querySelector('.human'), gain:c.querySelector('.gain'), note:c.querySelector('.note'), src:c.querySelector('.src .body'), details:c.querySelector('.src'), srcSum:c.querySelector('.src summary')}};
-      card.f.srcSum.textContent = T().src + ' (' + srcCount(e.src) + ')';
-      renderCard(card, [], '');
-      CARDS.push(card); CARD_OF.set(c, card); CARD_IO.observe(c);
-    }
-    list.appendChild(block);
-    BLOCKS.push({n:s.n, el:block, btn:b});
-  }
-  document.getElementById('tot').textContent = CARDS.length;
-}
-function buildGlossary(){ /* глоссарий-таблица убрана с сайта: термины объясняются только тултипами */ }
-
-/* ---------- самопроверка ---------- */
-/* Twin of forge/site/sc_model.py — keep scScore/scTop in sync. */
-const SC_KEY = 'htlb-sc';
-const SC_RATIO_W = {'极高':0,'高':1,'一般':2};
-const SC = { on:false, pulled:false, ans:{}, idx:0, order:[] };
-let SECTIONS = [];
-function scScore(entries, ans){
-  const m = {};
-  for (const e of entries){
-    const v = ans[e.id];
-    if (v === undefined) continue;
-    const r = m[e.sec] || (m[e.sec] = {sec:e.sec, total:0, yes:0});
-    r.total++; if (v === 1) r.yes++;
-  }
-  return Object.values(m).sort((a,b) => (parseInt(a.sec,10)||0) - (parseInt(b.sec,10)||0));
-}
-function scTop(entries, ans, k){
-  const unmet = entries.filter(e => ans[e.id] === 0)
-    .sort((a,b) => (SC_RATIO_W[a.ratio] - SC_RATIO_W[b.ratio]) || (a.cs - b.cs) || ((parseInt(a.n,10)||0) - (parseInt(b.n,10)||0)));
-  return unmet.slice(0, k || 8);
-}
-function scLoadLocal(){
-  try { return JSON.parse(localStorage.getItem(SC_KEY)) || {}; } catch (e) { return {}; }
-}
-function scSaveLocal(a){
-  try { localStorage.setItem(SC_KEY, JSON.stringify(a)); } catch (e) {}
-}
-function scPush(){
-  const mod = window.HTLBInteractive && window.HTLBInteractive.selfcheck;
-  if (mod) mod.save(SC.ans);
-}
-function scEnter(){
-  if (!CARDS.length) return;
-  SC.on = true; SC.ans = scLoadLocal(); SC.order = CARDS.map(c => c.e); SC.idx = 0;
-  state.mode = 'selfcheck';
-  document.getElementById('sc').hidden = false;
-  document.getElementById('list').hidden = true;
-  scPull();
-  scAdvance();
-  writeUrl();
-}
-function scExit(){
-  SC.on = false; state.mode = '';
-  document.getElementById('sc').hidden = true;
-  document.getElementById('list').hidden = false;
-  writeUrl();
-}
-function scPull(){
-  if (SC.pulled) return;
-  const mod = window.HTLBInteractive && window.HTLBInteractive.selfcheck;
-  if (!mod) return;
-  SC.pulled = true;
-  mod.load().then(remote => {
-    if (!SC.on || !remote) return;
-    let changed = false;
-    for (const k in remote) if (SC.ans[k] === undefined){ SC.ans[k] = remote[k]; changed = true; }
-    if (changed){ scSaveLocal(SC.ans); scAdvance(); }
-  }).catch(() => {});
-}
-function scAdvance(){
-  while (SC.idx < SC.order.length && SC.ans[SC.order[SC.idx].id] !== undefined) SC.idx++;
-  if (SC.idx >= SC.order.length) scResults(); else scRender();
-}
-function scRender(){
-  const e = SC.order[SC.idx]; if (!e) return;
-  const sec = SECTIONS.find(s => s.n === e.sec);
-  document.getElementById('sc-q').hidden = false;
-  document.getElementById('sc-res').hidden = true;
-  document.getElementById('sc-count').textContent = (SC.idx + 1) + ' / ' + SC.order.length;
-  document.getElementById('sc-sec').textContent = sec ? (sec.n + '. ' + sec.title) : '';
-  document.getElementById('sc-title').textContent = e.title;
-  document.getElementById('sc-meta').textContent = [T().moneyL2[e.money], T().timeL2[e.time], T().willL2[e.will]].filter(Boolean).join(' · ');
-}
-function scAnswer(v){
-  const e = SC.order[SC.idx]; if (!e) return;
-  SC.ans[e.id] = v; scSaveLocal(SC.ans); scPush();
-  SC.idx++; scAdvance();
-}
-function scBack(){
-  if (SC.idx === 0) return;
-  SC.idx--;
-  const e = SC.order[SC.idx];
-  if (e) delete SC.ans[e.id];
-  scSaveLocal(SC.ans); scPush();
-  scRender();
-}
-function scResults(){
-  document.getElementById('sc-q').hidden = true;
-  document.getElementById('sc-res').hidden = false;
-  document.getElementById('sc-count').textContent = Object.keys(SC.ans).length + ' / ' + SC.order.length;
-  const list = document.getElementById('sc-res-list');
-  list.replaceChildren();
-  for (const r of scScore(SC.order, SC.ans)){
-    const sec = SECTIONS.find(s => s.n === r.sec);
-    const pct = r.total ? Math.round(100 * r.yes / r.total) : 0;
-    const row = document.createElement('div');
-    row.className = 'sc-row';
-    row.innerHTML = `<span class="sc-lbl">${sec ? esc(sec.n + '. ' + sec.title) : esc(r.sec)}</span><span class="sc-bar"><i style="width:${pct}%"></i></span><span class="sc-num">${r.yes} ${T().scOf} ${r.total}</span>`;
-    list.appendChild(row);
-  }
-  const top = document.getElementById('sc-top-list');
-  top.replaceChildren();
-  for (const e of scTop(SC.order, SC.ans, 8)){
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'sc-top';
-    b.innerHTML = `<span>${esc(e.title)}</span><small>${e.sec}-${e.n} · ${T().ratio[e.ratio] || ''} · ${T().moneyL2[e.money] || ''}</small>`;
-    b.addEventListener('click', () => {
-      const el = document.getElementById('e-' + e.sec + '-' + e.n);
-      scExit();
-      if (el && el.hidden) reset();
-      requestAnimationFrame(() => { if (el) el.scrollIntoView({behavior:reduceMotion.matches ? 'auto' : 'smooth', block:'center'}); });
-    });
-    top.appendChild(b);
-  }
-}
-
-/* ---------- 筛选状态 ---------- */
-/* Twin of forge/site/upd_match.py — keep updMatch in sync. */
-const UPD_DAY_MS = 86400000;
-function updMatch(e, kinds, days, now){
-  if (!e.upd || !kinds || !kinds.size) return false;
-  now = (now === undefined) ? Date.now() : now;
-  let hit = false;
-  for (const k of kinds){ const d = e.upd[k]; if (d && (now - Date.parse(d)) <= days * UPD_DAY_MS) hit = true; }
-  return hit;
-}
-/* Twin of forge/site/sit_match.py — keep SITUATIONS/sitMatch in sync. */
-/* TUNE: age chapter lists are a first draft — adjust after reader feedback. */
-const SITUATIONS = {
-  age: {
-    '35': ['05','15','16','18','19','24','26','32'],
-    '60': ['16','17','24','25','33'],
-  },
-};
-function sitMatch(e, tags){
-  for (const t of tags){
-    if (t === 'free' && e.money === '0') return true;
-    if (t === 'd30' && e.time === '少' && e.will === '否') return true;
-    if ((t === '35' || t === '60') && SITUATIONS.age[t].indexOf(e.sec) >= 0) return true;
-  }
-  return false;
-}
-const DIMS = ['sec','ratio','lens','grade','money','time','will','upd','sit'];
-const state = { q:'', sec:new Set(), ratio:new Set(), lens:new Set(), grade:new Set(), money:new Set(), time:new Set(), will:new Set(), upd:new Set(), sit:new Set(), dispute:false, todo:false, days:30 };
-function readUrl(){
-  const p = new URLSearchParams(location.search);
-  state.q = p.get('q') || '';
-  for (const d of DIMS) state[d] = new Set((p.get(d)||'').split(',').filter(Boolean));
-  state.dispute = p.get('dispute') === '1'; state.todo = p.get('todo') === '1';
-  state.days = parseInt(p.get('days'),10) || 30;
-  state.mode = p.get('mode') === 'selfcheck' ? 'selfcheck' : '';
-}
-function writeUrl(){
-  const p = new URLSearchParams();
-  if (state.q) p.set('q', state.q);
-  for (const d of DIMS) if (state[d].size) p.set(d, [...state[d]].join(','));
-  if (state.dispute) p.set('dispute','1'); if (state.todo) p.set('todo','1');
-  if (state.upd.size && state.days !== 30) p.set('days', String(state.days));
-  if (state.mode) p.set('mode', state.mode);
-  if (PERF.on) p.set('perf','1');
-  const qs = p.toString(); history.replaceState(null, '', (qs ? '?'+qs : location.pathname) + location.hash);
-}
-function syncControls(){
-  const search = document.getElementById('q');
-  if (search !== document.activeElement) search.value = state.q;
-  document.querySelectorAll('[data-dim] button[data-v]').forEach(b => b.setAttribute('aria-pressed', String(state[b.parentElement.dataset.dim].has(b.dataset.v))));
-  const allBtn = document.querySelector('#f-sec .all');
-  if (allBtn) allBtn.setAttribute('aria-pressed', String(state.sec.size === 0));
-  document.getElementById('f-dispute').checked = state.dispute;
-  document.getElementById('f-todo').checked = state.todo;
-  const ud = document.getElementById('upd-days');
-  if (ud) ud.value = String(state.days);
-}
-// 文字只在搜索词变化时重渲染；筛选按钮只切换显隐，不碰卡片内容
-// Twin of forge/site/sources.py — keep splitSources/srcCount in sync.
-function srcCount(s){
-  return splitSources(s).length;
-}
-function splitSources(s){
-  s = s || '';
-  // Prefer markdown <https://…> and bare URLs; one list item per URL.
-  const re = /<https?:\/\/[^>\s]+>|https?:\/\/[^\s；;>]+/g;
-  const matches = [...s.matchAll(re)];
-  if (matches.length){
-    const parts = [];
-    let start = 0;
-    for (const m of matches){
-      const end = m.index + m[0].length;
-      let chunk = s.slice(start, end).trim().replace(/^[；;]\s*/, '');
-      if (chunk) parts.push(chunk);
-      start = end;
-    }
-    const trail = s.slice(start).trim().replace(/^[；;]\s*/, '');
-    if (trail) parts.push(trail);
-    return parts;
-  }
-  // No URLs: split only on fullwidth ； (ASCII ; is common inside citations).
-  return s.split(/\s*；\s*/).map(x => x.trim()).filter(Boolean);
-}
-function renderSources(card, terms){
-  const {e, f:{src:el}} = card;
-  const key = terms.filter(t => e.src.toLowerCase().includes(t)).join(' ');
-  if (card.sourceKey === key) return;
-  card.sourceKey = key;
-  el.textContent = '';
-  const parts = splitSources(e.src);
-  if (!parts.length) return;
-  const ul = document.createElement('ul');
-  for (const p of parts){
-    const li = document.createElement('li');
-    renderText(li, p, terms);
-    ul.appendChild(li);
-  }
-  el.appendChild(ul);
-}
-function renderCard(card, terms, key){
-  const {e, f} = card;
-  renderText(f.t, e.title, terms);
-  renderText(f.cost, e.cost, terms);
-  f.human.hidden = !e.human;
-  if (e.human) renderText(f.human, e.human, terms);
-  renderText(f.gain, e.gain, terms);
-  const hasNote = !!e.note;
-  const noteRow = f.note.closest('.row');
-  if (noteRow) noteRow.hidden = !hasNote;
-  if (hasNote) renderText(f.note, e.note, terms);
-  const mg = f.note.closest('.card')?.querySelector('.marg');
-  if (mg){
-    mg.hidden = !hasNote;
-    if (hasNote){ mg.querySelector('.k').textContent = T().kNote; renderText(mg.querySelector('.mt'), e.note, terms); }
-  }
-  if (terms.length || card.autoSource){
-    const body = [e.title, e.human, e.cost, e.gain, e.note].join('\n').toLowerCase();
-    const sourceOnly = terms.some(t => e.src.toLowerCase().includes(t)) && !terms.some(t => body.includes(t));
-    if (card.autoSource || (sourceOnly && !f.details.open)){
-      f.src.parentElement.inert = false;
-      f.srcSum.removeAttribute('aria-expanded');
-      card.autoSource = f.details.open = sourceOnly;
-    }
-  }
-  if (f.details.open) renderSources(card, terms);
-  card.key = key;
-}
-const resultMotion = new Map();
-function clearResultMotion(el, animation){
-  if (resultMotion.get(el) !== animation) return;
-  resultMotion.delete(el);
-  animation.cancel();
-  el.classList.remove('filter-row');
-  el.inert = false;
-  if (!resultMotion.size) document.getElementById('list').classList.remove('filtering');
-}
-function stopResultMotion(){
-  for (const [el, animation] of resultMotion) clearResultMotion(el, animation);
-}
-reduceMotion.addEventListener('change', stopResultMotion);
-function resultFrame(el){
-  const {top, bottom, height} = el.getBoundingClientRect();
-  if (!height || bottom <= 0 || top >= innerHeight) return null;
-  const style = getComputedStyle(el);
-  return {height:height+'px', paddingBlock:style.paddingTop, opacity:+style.opacity};
-}
-function animateResults(list, before, entering){
-  const collapsed = {height:'0px', paddingBlock:'0px', opacity:0};
-  const easing = getComputedStyle(list).getPropertyValue('--ease');
-  const frames = new Map();
-  for (const [el, from] of before){
-    if (el.hidden && !el.parentElement.hidden) frames.set(el, [from, collapsed]);
-  }
-  let lo = 0, hi = entering.length;
-  while (lo < hi){
-    const mid = (lo + hi) >> 1;
-    if (entering[mid].getBoundingClientRect().bottom <= 0) lo = mid + 1;
-    else hi = mid;
-  }
-  for (let i = lo; i < entering.length; i++){
-    const el = entering[i], to = resultFrame(el);
-    if (!to) break;
-    frames.set(el, [before.get(el) || collapsed, to]);
-  }
-  for (const [el, [from, to]] of frames){
-    el.inert = el.hidden;
-    el.classList.add('filter-row');
-    const fade = el.hidden ? {opacity:0, offset:.85} : {opacity:from.opacity, offset:.2};
-    const animation = el.animate([from, fade, to], {duration:300, easing, fill:'both'});
-    resultMotion.set(el, animation);
-    animation.onfinish = animation.oncancel = () => clearResultMotion(el, animation);
-  }
-  if (!frames.size) list.classList.remove('filtering');
-}
-function apply(){
-  const t0 = performance.now();
-  const list = document.getElementById('list');
-  const motion = window.__HTLB_V2__ && spyCurrent && !reduceMotion.matches && !list.hidden;
-  const before = new Map(), entering = [];
-  if (motion){
-    for (const {el, vis} of CARDS){
-      if (!vis && !resultMotion.has(el)) continue;
-      const frame = resultFrame(el);
-      if (frame) before.set(el, frame);
-    }
-  }
-  stopResultMotion();
-  if (motion) list.classList.add('filtering');
-  const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const key = terms.join(' ');
-  CUR_TERMS = terms; CUR_KEY = key;
-  shownCards.length = 0;
-  let rerender = 0; const perSec = {};
-  for (const card of CARDS){
-    const {e, el} = card;
-    let ok = true;
-    if (state.sec.size && !state.sec.has(e.sec)) ok = false;
-    if (ok && state.ratio.size && !state.ratio.has(e.ratio)) ok = false;
-    if (ok && state.lens.size && !state.lens.has(e.lens)) ok = false;
-    if (ok && state.grade.size && !state.grade.has(e.grade)) ok = false;
-    if (ok && state.money.size && !state.money.has(e.money)) ok = false;
-    if (ok && state.time.size && !state.time.has(e.time)) ok = false;
-    if (ok && state.will.size && !state.will.has(e.will)) ok = false;
-    if (ok && state.dispute && !e.dispute) ok = false;
-    if (ok && state.todo && !e.todo) ok = false;
-    if (ok && state.upd.size && !updMatch(e, state.upd, state.days)) ok = false;
-    if (ok && state.sit.size && !sitMatch(e, state.sit)) ok = false;
-    if (ok && terms.length && !terms.every(t => e.hay.includes(t))) ok = false;
-    if (motion && ok && (el.hidden || before.get(el)?.opacity < 1)) entering.push(el);
-    if (el.hidden === ok) el.hidden = !ok;
-    if (ok){
-      shownCards.push(card);
-      perSec[e.sec] = (perSec[e.sec]||0)+1;
-      if (card.vis && card.key !== key) { rerender++; renderCard(card, terms, key); }
-    }
-  }
-  shownBlocks.length = 0;
-  for (const b of BLOCKS){
-    const shown = !!perSec[b.n];
-    if (b.el.hidden === shown) b.el.hidden = !shown;
-    if (shown) shownBlocks.push(b);
-  }
-  const shown = shownCards.length;
-  const count = document.getElementById('cnt');
-  if (count.textContent !== String(shown)){
-    if (motion){
-      const value = document.createElement('span');
-      value.textContent = shown;
-      count.replaceChildren(value);
-    } else count.textContent = shown;
-  }
-  document.getElementById('empty').hidden = shown !== 0;
-  syncControls(); writeUrl();
-  if (motion) animateResults(list, before, entering);
-  if (spyCurrent) spyTick();
-  PERF.log('apply', t0, `найдено ${shown}, перерисовано ${rerender}`);
-}
-
-/* ---------- scroll-spy: подсветка текущего раздела в сайдбаре ---------- */
-let spyCurrent = null;
-function highlightChapter(btn){
-  const rail = btn.parentElement;
-  const y = btn.offsetTop, scale = btn.offsetHeight / 40;
-  rail.style.setProperty('--chapter-y', y+'px');
-  rail.style.setProperty('--chapter-scale', scale);
-}
-function spyTick(){
-  if (!spyCurrent) return;
-  const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
-  const probe = navH + 120;
-  const rail = spyCurrent.parentElement;
-  const current = lastAtTop(shownBlocks, probe)?.btn || rail.firstElementChild;
-  if (current === spyCurrent) return;
-  spyCurrent.classList.remove('spy-on');
-  spyCurrent.removeAttribute('aria-current');
-  spyCurrent = current;
-  if (current.dataset.v){
-    current.classList.add('spy-on');
-    current.setAttribute('aria-current','location');
-  }
-  highlightChapter(current);
-}
-
-/* ---------- resume reading position (sessionStorage) ---------- */
-/* Twin of forge/site/reading_pos.py — keep posKey/pick/restore rules in sync. */
-function posKey(){ return 'htlb-pos:' + LANG; }
-function posNavOffset(){
-  const raw = getComputedStyle(document.documentElement).getPropertyValue('--nav-h').trim();
-  const n = parseFloat(raw);
-  return (Number.isFinite(n) ? n : 56) + 24;
-}
-function clearPos(){ try { sessionStorage.removeItem(posKey()); } catch(e){} }
-function lastAtTop(items, limit){
-  let lo = 0, hi = items.length;
-  while (lo < hi){
-    const mid = (lo + hi) >> 1;
-    if (items[mid].el.getBoundingClientRect().top <= limit) lo = mid + 1;
-    else hi = mid;
-  }
-  return items[lo - 1];
-}
-function currentPosId(){
-  return lastAtTop(shownCards, posNavOffset())?.el.id;
-}
-function savePos(){
-  try {
-    const key = posKey();
-    if (scrollY < 12){ sessionStorage.removeItem(key); return; }
-    const id = currentPosId();
-    if (!id){ sessionStorage.removeItem(key); return; }
-    if (sessionStorage.getItem(key) !== id) sessionStorage.setItem(key, id);
-  } catch(e){}
-}
-let viewAnchor = null;
-function scrollToEl(el){
-  if (!el) return;
-  el.scrollIntoView();
-  let y = scrollY;
-  const align = () => {
-    if (viewAnchor !== align || scrollY !== y || !posTargetVisible(el)) return;
-    el.scrollIntoView();
-    y = scrollY;
-  };
-  viewAnchor = align;
-  const observer = new ResizeObserver(align);
-  observer.observe(document.getElementById('list'));
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    observer.disconnect();
-    align();
-    requestAnimationFrame(() => { if (viewAnchor === align) viewAnchor = null; });
-  }));
-}
-function posTargetVisible(el){
-  if (!el || el.hidden) return false;
-  const block = el.closest('.sec-block');
-  if (block && block.hidden) return false;
-  return true;
-}
-function followHash(){
-  const el = location.hash && document.getElementById(location.hash.slice(1));
-  if (!posTargetVisible(el)) return false;
-  scrollToEl(el);
-  if (window.__HTLB_V2__ && el.matches('.card') && !reduceMotion.matches){
-    const heading = el.querySelector('.card-h');
-    heading.classList.add('linked');
-    const effects = heading.getAnimations({subtree:true});
-    Promise.allSettled(effects.map(a => a.finished)).then(() => heading.classList.remove('linked'));
-  }
-  return true;
-}
-function restorePos(){
-  // Hash wins when visible; missing/hidden hash falls through to sessionStorage
-  // (see resolve_restore_id in forge/site/reading_pos.py).
-  if (followHash()) return;
-  try {
-    const id = sessionStorage.getItem(posKey());
-    if (!id) return;
-    const el = document.getElementById(id);
-    if (!posTargetVisible(el)) return;
-    scrollToEl(el);
-  } catch(e){}
-}
-
-/* ---------- 事件 ---------- */
-function wire(){
-  const sb = document.getElementById('sidebar'), bd = document.getElementById('backdrop'), mb = document.getElementById('menu');
-  const setMenu = (on) => {
-    hidePop();
-    sb.classList.toggle('open', on); bd.classList.toggle('on', on); syncSidebar();
-    if (on) document.documentElement.classList.remove('nav-hidden');
-  };
-  const toTop = () => {
-    clearPos();
-    setMenu(false);
-    if (location.hash){
-      try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
-    }
-    scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-  };
-  /* Brand title → page top (href="./" is a same-URL no-op otherwise) */
-  document.querySelectorAll('a.title').forEach(a => {
-    a.addEventListener('click', e => { e.preventDefault(); toTop(); });
-  });
-  /* persist reading card for F5 resume */
-  {
-    let ticking = false;
-    addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => { ticking = false; savePos(); });
-    }, {passive:true});
-  }
-  /* mobile: hide topbar on scroll down, show on scroll up */
-  {
-    const mq = matchMedia('(max-width:1099px)');
-    let lastY = scrollY, ticking = false;
-    const showNav = () => document.documentElement.classList.remove('nav-hidden');
-    reduceMotion.addEventListener('change', showNav);
-    addEventListener('scroll', () => {
-      if (!window.__HTLB_V2__ || !mq.matches || reduceMotion.matches) { showNav(); return; }
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = scrollY, dy = y - lastY;
-        if (viewAnchor || y < 12 || sb.classList.contains('open')) showNav();
-        else if (dy > 6) document.documentElement.classList.add('nav-hidden');
-        else if (dy < -6) showNav();
-        lastY = y; ticking = false;
-      });
-    }, {passive:true});
-    mq.addEventListener('change', () => { if (!mq.matches) showNav(); });
-  }
-  document.querySelectorAll('[data-dim]').forEach(g => g.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-v]'); if (!b) return;
-    const dim = g.dataset.dim, v = b.dataset.v, set = state[dim];
-    if (dim === 'sec'){
-      // TOC: jump to the section. Do not filter (that shrinks the counter) or toTop.
-      if (v === ''){
-        set.clear();
-        apply();
-        setMenu(false);
-        return;
-      }
-      if (!plainClick(ev)) return;
-      const el = document.getElementById('sec-' + v);
-      if (!el) return;
-      ev.preventDefault();
-      if (set.size){ set.clear(); apply(); }
-      setMenu(false);
-      scrollToEl(el);
-      return;
-    }
-    set.has(v) ? set.delete(v) : set.add(v);
-    apply(); toTop();
-  }));
-  document.getElementById('f-dispute').addEventListener('change', e => { state.dispute = e.target.checked; apply(); toTop(); });
-  document.getElementById('f-todo').addEventListener('change', e => { state.todo = e.target.checked; apply(); toTop(); });
-  document.getElementById('upd-days').addEventListener('change', e => { state.days = parseInt(e.target.value,10) || 30; if (state.upd.size) apply(); });
-  const search = document.getElementById('q');
-  document.addEventListener('pointerdown', e => {
-    if (document.activeElement === search && !search.parentElement.contains(e.target) && matchMedia('(max-width:560px)').matches) search.blur();
-  });
-  let tm;
-  search.addEventListener('input', () => {
-    clearTimeout(tm);
-    tm = setTimeout(() => { state.q = search.value.trim(); apply(); }, 120);
-  });
-  const reset = () => { clearTimeout(tm); search.value = state.q = ''; for (const d of DIMS) state[d].clear(); state.dispute=false; state.todo=false; apply(); toTop(); };
-  document.getElementById('reset').addEventListener('click', reset);
-  document.getElementById('reset2').addEventListener('click', reset);
-  document.getElementById('selfcheck-btn').addEventListener('click', scEnter);
-  document.getElementById('sc-exit').addEventListener('click', scExit);
-  document.getElementById('sc-yes').addEventListener('click', () => scAnswer(1));
-  document.getElementById('sc-no').addEventListener('click', () => scAnswer(0));
-  document.getElementById('sc-back').addEventListener('click', scBack);
-  document.getElementById('sc-restart').addEventListener('click', () => { SC.ans = {}; scSaveLocal(SC.ans); scPush(); SC.idx = 0; scAdvance(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('q').focus(); }
-    if (e.key === 'Escape') {
-      if (activeNavMenu) {
-        const button = activeNavMenu.querySelector('summary');
-        setNavMenu(null);
-        button.focus();
-        return;
-      }
-      if (document.activeElement.id === 'q') document.activeElement.blur();
-      setMenu(false);
-      if (SC.on) scExit();
-    }
-  });
-  // 术语弹层 + summary разделов в сайдбаре
-  document.addEventListener('click', e => {
-    const ab = e.target.closest('abbr.term');
-    if (ab) { e.preventDefault(); showTerm(ab); return; }
-    if (!e.target.closest('#pop')) hidePop();
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement.matches?.('abbr.term')) showTerm(document.activeElement); });
-  addEventListener('scroll', hidePop, {passive:true});
-  sb.addEventListener('scroll', hidePop, {capture:true, passive:true});
-  // summary раздела при наведении/фокусе на ссылке сайдбара — только там,
-  // где есть настоящий hover; на тач-устройствах не показываем (issue #127)
-  {
-    const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
-    document.querySelectorAll('#f-sec .sec-link').forEach(btn => {
-      btn.addEventListener('pointerenter', e => { if (hoverable.matches) showSecTip(btn, e.clientX); });
-      btn.addEventListener('focus', () => { if (hoverable.matches) showSecTip(btn); });
-      btn.addEventListener('pointerleave', hidePop);
-      btn.addEventListener('blur', hidePop);
-    });
-  }
-  // сайдбар: на v2≥1100 — сворачивание; иначе мобильный drawer
-  const setSideCollapsed = (on) => {
-    if (!window.__HTLB_V2__) return;
-    document.documentElement.classList.toggle('side-collapsed', on);
-    try { localStorage.setItem('htlb-side', on ? 'collapsed' : 'open'); } catch (e) {}
-    syncSidebar();
-  };
-  mb.addEventListener('click', () => {
-    if (window.__HTLB_V2__ && wide.matches) {
-      setSideCollapsed(!document.documentElement.classList.contains('side-collapsed'));
-    } else {
-      setMenu(!sb.classList.contains('open'));
-    }
-  });
-  bd.addEventListener('click', () => setMenu(false));
-  wide.addEventListener('change', () => setMenu(false));
-  // 深色模式
-  document.getElementById('theme').addEventListener('click', () => {
-    const dark = !document.documentElement.classList.contains('dark');
-    document.documentElement.classList.toggle('dark', dark);
-    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
-  });
-  const compactBtn = document.getElementById('compact');
-  if (compactBtn) {
-    compactBtn.setAttribute('aria-pressed', document.documentElement.classList.contains('compact') ? 'true' : 'false');
-    const animateView = (cards, compact) => {
-      const controls = cards.map(el => {
-        const more = el.querySelector('.card-expand');
-        el.classList.add('switching-view');
-        more.inert = !compact;
-        more.nextElementSibling.inert = compact && !el.classList.contains('expanded');
-        return more;
-      });
-      for (const more of controls) {
-        const panel = more.nextElementSibling;
-        const transitions = [...more.getAnimations(), ...panel.getAnimations()];
-        Promise.allSettled(transitions.map(a => a.finished)).then(() => {
-          if (more.inert === compact) return;
-          more.parentElement.classList.remove('switching-view');
-          more.inert = panel.inert = false;
-        });
-      }
-    };
-    compactBtn.addEventListener('click', () => {
-      const offset = posNavOffset();
-      const cards = CARDS.filter(c => c.vis && !c.el.hidden).map(c => c.el).filter(el => {
-        const {top, bottom} = el.getBoundingClientRect();
-        return bottom > offset + 48 && top < innerHeight;
-      });
-      const anchor = cards[0];
-      const top = anchor?.getBoundingClientRect().top;
-      const on = document.documentElement.classList.toggle('compact');
-      if (window.__HTLB_V2__ && !reduceMotion.matches) animateView(cards, on);
-      if (anchor) {
-        const target = on && top < 0 && !anchor.classList.contains('expanded') ? offset : top;
-        const align = () => scrollBy(0, anchor.getBoundingClientRect().top - target);
-        viewAnchor = align;
-        align();
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (viewAnchor !== align) return;
-          align();
-          viewAnchor = null;
-        }));
-      }
-      compactBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      try { localStorage.setItem('htlb-compact', on ? '1' : '0'); } catch (e) {}
-      const t = T();
-      const lab = on ? (t.compactAriaOn || t.compactAria) : t.compactAria;
-      if (lab) { compactBtn.setAttribute('aria-label', lab); compactBtn.setAttribute('title', lab); }
-    });
-  }
-  const listEl = document.getElementById('list');
-  if (listEl && !listEl.dataset.expandBound) {
-    listEl.dataset.expandBound = '1';
-    listEl.addEventListener('click', async ev => {
-      const btn = ev.target.closest('.card-expand,.src summary,.htlb-vote');
-      if (!btn || !listEl.contains(btn)) return;
-      const motion = window.__HTLB_V2__ && !reduceMotion.matches;
-      if (btn.matches('.htlb-vote')) {
-        if (!motion) return;
-        btn.classList.add('tapped');
-        const tap = btn.getAnimations({subtree:true}).find(a => a.animationName === 'vote-tap');
-        if (tap) {
-          tap.currentTime = 0;
-          await tap.finished.catch(() => {});
-        }
-        btn.classList.remove('tapped');
-        return;
-      }
-      const panel = btn.nextElementSibling;
-      const source = btn.closest('details');
-      if (source) {
-        const card = CARD_OF.get(source.closest('.card'));
-        card.autoSource = false;
-        if (!source.open) renderSources(card, CUR_TERMS);
-        if (!motion || !source.open) return;
-        ev.preventDefault();
-        if (panel.inert) {
-          panel.inert = false;
-          btn.removeAttribute('aria-expanded');
-          return;
-        }
-      } else {
-        const open = btn.closest('.card').classList.toggle('expanded');
-        btn.setAttribute('aria-expanded', String(open));
-        const t = T();
-        btn.textContent = open ? (t.cardCollapse || 'Collapse') : (t.cardExpand || 'More');
-        if (open || !motion) {
-          panel.inert = false;
-          return;
-        }
-      }
-      btn.setAttribute('aria-expanded', 'false');
-      panel.inert = true;
-      await Promise.allSettled(panel.getAnimations().map(a => a.finished));
-      if (!panel.inert) return;
-      if (source) {
-        source.open = false;
-        btn.removeAttribute('aria-expanded');
-      }
-      panel.inert = false;
-    });
-  }
-}
-
-/* ---------- 启动 ---------- */
-(async function init(){
-  applyI18n();
-  const list = document.getElementById('list');
-  const status = document.getElementById('status');
-  const rail = document.getElementById('f-sec');
-  rail.setAttribute('aria-busy', 'true');
-  const skel = document.getElementById('skel');
-  const navSkel = document.getElementById('skel-nav');
-  const delay = setTimeout(() => {
-    if (!window.__HTLB_V2__) return;
-    if (document.documentElement.classList.contains('resuming')) skel.closest('.doc').prepend(skel);
-    fillNavSkeleton(navSkel);
-    fillBookSkeleton(skel);
-  }, 180);
-  const finishLoading = success => {
-    clearTimeout(delay);
-    document.documentElement.classList.remove('resuming');
-    const fade = success && window.__HTLB_V2__ && !reduceMotion.matches;
-    for (const el of [list, rail]){
-      el.removeAttribute('aria-busy');
-      if (fade && !el.hidden) el.classList.add('book-enter');
-    }
-    for (const el of [skel, navSkel]){
-      if (!fade || !el.childElementCount) el.remove();
-      else el.classList.add('skel-exit');
-    }
-    if (fade){
-      const effects = [list, rail, skel, navSkel].flatMap(el => el.getAnimations());
-      Promise.allSettled(effects.map(a => a.finished)).then(() => {
-        list.classList.remove('book-enter');
-        rail.classList.remove('book-enter');
-        skel.remove();
-        navSkel.remove();
-      });
-    }
-  };
-  try {
-    if (location.protocol === 'file:') throw new Error('file');
-    const data = (HTLB.readmes && HTLB.readmes[LANG]) || 'README.md';
-    const r = await fetch(data, {cache:'no-cache'});
-    if (!r.ok) throw new Error('http '+r.status);
-    const md = await r.text();
-    const files = [...new Set(Array.from(md.matchAll(/\]\((book\/[^)]+\.md)\)/g), m => m[1]))].sort();
-    if (!files.length) throw new Error('empty');
-    BOOK_FILES = files.length;
-    const updates = fetch('updates.json', {cache:'no-cache'})
-      .then(res => res.ok ? res.json() : null)
-      .catch(() => null);
-    const parts = await Promise.all(files.map(async f => {
-      const res = await fetch(f, {cache:'no-cache'});
-      if (!res.ok) throw new Error('http '+res.status+': '+f);
-      return res.text();
-    }));
-    const t1 = performance.now();
-    const sections = parseReadme(parts.join('\n\n'));
-    if (!sections.length) throw new Error('empty');
-    const items = (await updates)?.items;
-    if (items) for (const s of sections) for (const e of s.entries) e.upd = items[e.id] || null;
-    GLOSS = parseGlossary(md);
-    PERF.log('парсинг текста', t1, files.length + ' файлов');
-    clearTimeout(delay);
-    const t2 = performance.now(); build(sections); PERF.log('построение DOM', t2, CARDS.length + ' карточек');
-    buildGlossary(); readUrl(); wire(); applyI18n(); apply();
-    if (state.mode === 'selfcheck') scEnter();
-    finishLoading(true);
-    status.remove();
-    // scroll-spy: только в v2-скине, после первой раскладки
-    if (window.__HTLB_V2__ && BLOCKS.length){
-      spyCurrent = rail.firstElementChild;
-      rail.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) highlightChapter(e.target); });
-      rail.addEventListener('focusout', e => { if (!rail.contains(e.relatedTarget)) highlightChapter(spyCurrent); });
-      new ResizeObserver(() => highlightChapter(rail.querySelector(':focus-visible') || spyCurrent)).observe(rail);
-      let spyPending = false;
-      const onScroll = () => { if (spyPending) return; spyPending = true; requestAnimationFrame(() => { spyPending = false; spyTick(); }); };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
-      spyTick();
-    }
-    PERF.mark(`DOM-узлов ${document.getElementsByTagName('*').length}, терминов ${GLOSS.length}`);
-    restorePos();
-    addEventListener('hashchange', followHash);
-    // expose for interactive.js (let/const are not window properties)
-    window.CARDS = CARDS;
-    try { dispatchEvent(new Event('htlb:ready')); } catch (e) {}
-  } catch (err) {
-    finishLoading(false);
-    const c = document.getElementById('cnt'), t = document.getElementById('tot');
-    if (c) c.textContent = '–';
-    if (t) t.textContent = '–';
-    status.hidden = false;
-    status.innerHTML = err.message === 'file'
-      ? T().errFile
-      : T().errLoad(esc(String(err.message)));
-  }
-})();
 </script>
 <script>window.__HTLB_API__=window.__HTLB_API__||'https://api.dlgrv.com/api/htlb/v1';window.__HTLB_PB__=window.__HTLB_PB__||'https://api.dlgrv.com';</script>
-<script src="../assets/interactive.js?v=7"></script>
+<script src="../assets/interactive.js?v=8"></script>
+<script type="module" src="/assets/app.min.js?v=9"></script>
 </body>
 </html>

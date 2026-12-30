@@ -19,11 +19,11 @@ import os
 import shutil
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 
 from translate.lib.config import default_root
 from translate.lib.config import load_langs as load_langs_registry
 
-from forge.site.build_chapters import write_chapters
 from forge.site.build_llms_full import write_llms_full
 from forge.site.build_sitemap import write_sitemap
 from forge.site.build_updates import write_updates
@@ -33,15 +33,41 @@ SITE = os.path.join(ROOT, "site")
 OUT = os.path.join(ROOT, ".publish")
 
 
+def write_redirects(out: Path, lang: dict) -> None:
+    """Keep old chapter and advice bookmarks without shipping a second reader."""
+    code = lang["code"]
+    for source in (out / lang["contentRoot"]).glob("[0-9][0-9]-*.md"):
+        number = source.name[:2]
+        n = int(number)
+        folder = out / code / "chapters" / number
+        folder.mkdir(parents=True, exist_ok=True)
+        target = f"/{code}/#sec-{n}"
+        (folder / "index.html").write_text(
+            f'<!doctype html><meta charset="utf-8"><title>{n}</title>\n'
+            f'<link rel="canonical" href="/{code}/">\n'
+            f"<script>const item = /^#advice-{n}-([0-9]+)$/.exec(location.hash);\n"
+            f'location.replace("/{code}/" + location.search + '
+            f'(item ? "#e-{n}-" + item[1] : "#sec-{n}"));</script>\n'
+            f'<meta http-equiv="refresh" content="0;url={target}">\n'
+            f'<a href="{target}">{n}</a>\n',
+            encoding="utf-8",
+        )
+
+
 def main() -> int:
     if not os.path.isdir(SITE):
         sys.exit("missing site/ — run forge/site/build_pages.py first")
     if not os.path.isfile(os.path.join(SITE, "index.html")):
         sys.exit("missing site/index.html")
 
+    for asset in ("app.min.js", "ui-v8/controls.css", "ui-v8/glass-layer.js"):
+        path = os.path.join(SITE, "assets", asset)
+        if not os.path.isfile(path) or not os.path.getsize(path):
+            sys.exit(f"missing {asset} — rebuild the React app in forge/site/glass/")
+
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
-    shutil.copytree(SITE, OUT)
+    shutil.copytree(SITE, OUT, ignore=shutil.ignore_patterns("*.test.mjs"))
 
     book_src = os.path.join(ROOT, "book")
     if not os.path.isdir(book_src):
@@ -61,8 +87,9 @@ def main() -> int:
     # Generated after staging: these must reflect the assembled publish tree,
     # not the source tree (they overwrite the placeholders copied from site/).
     langs = load_langs_registry(ROOT)
+    for lang in langs:
+        write_redirects(Path(OUT), lang)
     lang_codes = [lang["code"] for lang in langs]
-    write_chapters(OUT, langs)
     write_sitemap(OUT, ROOT, lang_codes)
     generated_at = datetime.now(UTC).strftime("%Y-%m-%d")
     write_llms_full(OUT, langs, generated_at)

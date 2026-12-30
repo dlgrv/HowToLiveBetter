@@ -4,9 +4,9 @@
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -50,17 +50,15 @@ def collect_urls(publish_dir: str, root: str, langs: list[str]) -> list[dict]:
 
     add("", "1.0")
     for code in langs:
-        add(f"{code}/", "0.9")
-        for page in (publish / code / "research").glob("*/index.html"):
-            slug = page.parent.name
-            if re.fullmatch(r"[a-z0-9-]+", slug):
-                add(f"{code}/research/{slug}/", "0.3")
         if code not in content_roots:
             continue
-        for source in (Path(root) / content_roots[code]).glob("[0-9][0-9]-*.md"):
-            if source.is_file():
-                route = f"{code}/chapters/{source.name[:2]}/"
-                add(route, "0.7", dates.get(source.relative_to(root).as_posix()))
+        # One page displays all chapters of this edition. Compare instants across time zones.
+        changes = (
+            date
+            for source in (Path(root) / content_roots[code]).glob("[0-9][0-9]-*.md")
+            if source.is_file() and (date := dates.get(source.relative_to(root).as_posix()))
+        )
+        add(f"{code}/", "0.9", max(changes, key=datetime.fromisoformat, default=None))
     return [entries[route] for route in sorted(entries)[:MAX_URLS]]
 
 

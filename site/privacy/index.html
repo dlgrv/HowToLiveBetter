@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="v2">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,23 +10,32 @@
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://book.dlgrv.com/privacy/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/v2.css?v=7">
-<link rel="stylesheet" href="../assets/account.css">
+<link rel="stylesheet" href="/assets/ui-v8/controls.css">
+<link rel="stylesheet" href="../assets/v2.css?v=8">
+<link rel="stylesheet" href="../assets/account.css?v=8">
+<script type="module" src="/assets/app.min.js?v=8"></script>
 <script>
-window.__HTLB_V2__ = 1;
-window.__HTLB_BASE__ = '../';
+window.PRIVACY_I18N = {
+  en: { back: 'Back to the book' },
+  ru: { back: 'К книге' },
+  zh: { back: '返回书籍' },
+  es: { back: 'De vuelta al libro' },
+  pt: { back: 'De volta ao livro' },
+  ar: { back: 'العودة إلى الكتاب' },
+  id: { back: 'Kembali ke buku' },
+};
 (function () {
-  try {
-    var s = localStorage.getItem('theme');
-    var d = s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    if (d) document.documentElement.classList.add('dark');
-  } catch (e) {}
+  var root = document.documentElement, mode;
+  try { mode = localStorage.getItem('theme'); } catch (e) {}
+  if (mode !== 'light' && mode !== 'dark') mode = 'system';
+  root.dataset.preference = mode;
+  root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
 })();
 </script>
 </head>
 <body class="login-page privacy-page">
   <header class="account-header">
-    <a class="login-back" id="privacy-back" href="../en/">Back to the book</a>
+    <noscript><a class="login-back" href="../en/">Back to the book</a></noscript>
   </header>
   <main class="login-main privacy-main">
     <h1>Privacy</h1>
@@ -71,21 +80,5 @@ window.__HTLB_BASE__ = '../';
       <p>To ask about your account or request deletion, open an issue on <a href="https://github.com/dlgrv/HowToLiveBetter/issues">github.com/dlgrv/HowToLiveBetter/issues</a>.</p>
     </section>
   </main>
-
-<script>
-(function () {
-  var lang = 'en';
-  try {
-    var p = new URLSearchParams(location.search);
-    var q = (p.get('lang') || '').toLowerCase();
-    var saved = (localStorage.getItem('htlb-lang') || '').toLowerCase();
-    var codes = ['en', 'ru', 'zh', 'es', 'pt', 'ar', 'id'];
-    if (codes.indexOf(q) >= 0) lang = q;
-    else if (codes.indexOf(saved) >= 0) lang = saved;
-  } catch (e) {}
-  var back = document.getElementById('privacy-back');
-  if (back) back.href = '../' + lang + '/';
-})();
-</script>
 </body>
 </html>

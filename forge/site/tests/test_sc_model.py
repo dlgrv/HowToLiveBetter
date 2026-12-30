@@ -1,4 +1,4 @@
-"""Python twin tests for the self-check scoring model."""
+"""Python twin tests for React's forge/site/glass/src/selfcheck-model.mjs."""
 
 from forge.site.sc_model import sc_score, sc_top
 
@@ -21,6 +21,15 @@ def test_score_counts_answered_only():
 
 def test_score_empty_when_no_answers():
     assert sc_score(E, {}) == []
+
+
+def test_score_sorts_sections_numerically_and_ignores_stale_answers():
+    entries = [{"id": "10-1", "sec": "10"}, *E]
+    answers = {"10-1": 1, "2-1": 0, "missing": 1}
+    assert sc_score(entries, answers) == [
+        {"sec": "2", "total": 1, "yes": 0},
+        {"sec": "10", "total": 1, "yes": 1},
+    ]
 
 
 def test_top_orders_ratio_then_cost():

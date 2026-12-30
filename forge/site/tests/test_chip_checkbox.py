@@ -1,9 +1,4 @@
-"""Chip-checkbox contract: filter chips render a check square in both skins.
-
-Pure CSS on .chip + [aria-pressed] (synced by syncControls), so the test
-only asserts both shipped stylesheets carry the ::before box, the checked
-rule, and the checkmark svg — enough to catch a dropped restyle.
-"""
+"""The router and locale pages share the chip and card disclosure styles."""
 
 import re
 from pathlib import Path
@@ -11,37 +6,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def _has_chip_checkbox(css: str) -> bool:
-    return (
-        ".chip::before" in css
-        and bool(re.search(r'\.chip\[aria-pressed="true"\]::before', css))
-        and "M20 6 9 17l-5-5" in css  # checkmark path
-        and "border-radius" in css
-    )
-
-
-def test_v2_skin_chips_have_checkbox():
+def test_filter_rows_leave_the_mark_to_glass_checkbox():
     css = (ROOT / "forge/v2.css").read_text(encoding="utf-8")
-    assert _has_chip_checkbox(css), "v2.css lost the chip checkbox styling"
-    assert re.search(r"\.chip::after,\.toggle::after\s*\{[^}]*background:var\(--bg\)", css)
-    assert '.chip[aria-pressed="true"]::after,.toggle:has(input:checked)::after' in css
+    assert not re.search(r"\.(?:chip|toggle)::(?:before|after)", css)
+    assert ".toggle input" not in css
+    # The label extends over the row, but the glass button still receives presses.
+    assert re.search(r"\.toggle label::after\s*\{[^}]*position:absolute;inset:0", css)
+    assert re.search(r"\.toggle \[role=checkbox\]\s*\{[^}]*z-index:1", css)
 
 
 def test_v2_filter_spacing_and_touch_targets():
     css = (ROOT / "forge/v2.css").read_text(encoding="utf-8")
     assert re.search(r"\.group\+\.group\s*\{[^}]*--ui-row-pad:var\(--sp-1\) 0", css)
-    for control in ("chip", "toggle", "reset"):
+    for control in ("toggle", "reset"):
         assert re.search(rf"\.{control}\s*\{{[^}}]*padding:var\(--ui-row-pad\)", css)
     assert "--group-gap:var(--sp-4)" in css
-    assert re.search(r"\.chip\s*\{[^}]*align-items:center", css)
+    assert re.search(r"\.toggle\s*\{[^}]*align-items:center", css)
+    assert "--tap-h:44px" in css
     assert re.search(
-        r"@media \(any-pointer:coarse\)\s*\{[^}]*\.chip,\.toggle,\.reset\)[^}]*min-height:44px", css
+        r"@media \(any-pointer:coarse\)\s*\{[^}]*\.toggle,\.reset\)[^}]*min-height:var\(--tap-h\)",
+        css,
     )
 
 
-def test_v1_skin_chips_have_checkbox():
+def test_router_links_shared_stylesheet():
     html = (ROOT / "site/index.html").read_text(encoding="utf-8")
-    assert _has_chip_checkbox(html), "site/index.html lost the chip checkbox styling"
+    assert '<link rel="stylesheet" href="assets/v2.css">' in html
+    assert (ROOT / "site/assets/v2.css").read_bytes() == (ROOT / "forge/v2.css").read_bytes()
 
 
 def _has_disclosure_markers(css: str) -> bool:
@@ -86,17 +77,17 @@ def test_v2_card_motion():
 
 def test_mobile_search_opens_on_focus_even_before_typing():
     css = (ROOT / "forge/v2.css").read_text(encoding="utf-8")
-    assert re.search(r"\.search input:focus\s*\{[^}]*width:calc\(100vw", css)
+    assert re.search(r"\.search-lens:focus-within\s*\{[^}]*width:calc\(100vw", css)
     assert ":focus-within:has(input:not(:placeholder-shown))" not in css
     assert ".search:focus-within + .nav-r" in css
 
 
 def test_filter_motion_keeps_original_results_in_the_list():
-    html = (ROOT / "site/index.html").read_text(encoding="utf-8")
-    filtering = html.split("function renderCard(", 1)[1].split("function spyTick(", 1)[0]
-    assert "cloneNode(" not in filtering
-    assert "appendChild(" not in filtering
-    assert "el.hidden = !ok" in filtering
+    cards = (ROOT / "forge/site/glass/src/cards.jsx").read_text(encoding="utf-8")
+    assert "cloneNode(" not in cards
+    assert "appendChild(" not in cards
+    assert "hidden={!visible}" in cards
+    assert "<Card key={e.id}" in cards
 
 
 def test_v2_filter_and_chapter_motion_is_optional():
@@ -104,12 +95,12 @@ def test_v2_filter_and_chapter_motion_is_optional():
     normal = css.split("@media (prefers-reduced-motion:no-preference){")[-1].split(
         "@media (prefers-reduced-motion:reduce){"
     )[0]
-    assert re.search(r"\.chip::after,\.toggle::after\s*\{[^}]*transition:[^}]*clip-path", normal)
+    assert re.search(r"\.toggle\s*\{[^}]*transition:color", normal)
     assert re.search(r"\.sec-links::before\s*\{[^}]*transition:[^}]*transform", normal)
     assert re.search(r"\.nav-r\s*\{[^}]*transition:[^}]*opacity", normal)
 
 
-def test_v1_skin_disclosure_and_useful():
-    html = (ROOT / "site/index.html").read_text(encoding="utf-8")
-    assert _has_disclosure_markers(html), "site/index.html lost the summary/expand carets"
-    assert _has_useful_bookmark(html), "site/index.html lost the useful bookmark icon"
+def test_locale_embeds_shared_stylesheet():
+    html = (ROOT / "site/ru/index.html").read_text(encoding="utf-8")
+    css = (ROOT / "forge/v2.css").read_text(encoding="utf-8")
+    assert f"<style>\n{css}\n</style>" in html

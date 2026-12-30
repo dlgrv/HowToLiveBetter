@@ -1,60 +1,28 @@
-
+// Session and ratings service shared by the book and account pages.
 (function () {
   'use strict';
 
-  function interactiveHostOk() {
-    var h = (typeof location !== 'undefined' && location.hostname) || '';
-    return (
-      h === 'book.dlgrv.com' ||
-      h === '127.0.0.1' ||
-      h === 'localhost' ||
-      h.endsWith('.book.dlgrv.com')
-    );
-  }
-
-  if (!interactiveHostOk()) {
-    document.documentElement.classList.add('votes-disabled');
-    function hideAccount() {
-      var acc = document.getElementById('account');
-      if (acc) acc.hidden = true;
-    }
+  const host = location.hostname;
+  const local = host === '127.0.0.1' || host === 'localhost';
+  if (!local && host !== 'book.dlgrv.com' && !host.endsWith('.book.dlgrv.com')) {
     window.HTLBInteractive = {
-      init: hideAccount,
-      ensureGuest: function () { return Promise.resolve(null); },
-      loginOAuth: function () {},
-      logout: function () {},
-      loginHref: function () { return '#'; },
-      initLoginPage: function () {
-        hideAccount();
-        location.replace('../en/');
-      },
-      initUsefulPage: function () { location.replace('../en/'); },
-      api: function () { return Promise.reject(new Error('interactive disabled')); },
+      enabled: false,
+      init: async () => {},
+      ensureGuest: async () => null,
+      signedIn: () => false,
+      loginHref: () => '#',
+      api: async () => { throw new Error('interactive disabled'); },
     };
-    addEventListener('htlb:ready', hideAccount);
-    if (document.readyState !== 'loading') hideAccount();
-    else document.addEventListener('DOMContentLoaded', hideAccount);
     return;
   }
 
-  var _host = (typeof location !== 'undefined' && location.hostname) || '';
-  var _local = _host === '127.0.0.1' || _host === 'localhost';
-  var API =
-    (_local && !(typeof window !== 'undefined' && window.__HTLB_API_FORCE__)
-      ? 'http://127.0.0.1:8090/api/htlb/v1'
-      : null) ||
-    (typeof window !== 'undefined' && window.__HTLB_API__) ||
-    'https://api.dlgrv.com/api/htlb/v1';
-  var PB =
-    (_local && !(typeof window !== 'undefined' && window.__HTLB_API_FORCE__)
-      ? 'http://127.0.0.1:8090'
-      : null) ||
-    (typeof window !== 'undefined' && window.__HTLB_PB__) ||
-    'https://api.dlgrv.com';
+  const preview = local && !window.__HTLB_API_FORCE__;
+  const API = preview ? 'http://127.0.0.1:8090/api/htlb/v1'
+    : window.__HTLB_API__ || 'https://api.dlgrv.com/api/htlb/v1';
+  const PB = preview ? 'http://127.0.0.1:8090' : window.__HTLB_PB__ || 'https://api.dlgrv.com';
   var SYNC_KEY = 'htlb_sync_token';
   var AUTH_KEY = 'htlb_auth_token';
   var AUTH_USER_KEY = 'htlb_auth_user';
-  var pendingTallies = new Map();
 
   function syncToken() {
     try {
@@ -77,7 +45,6 @@
     }
   }
   function setAuthToken(t) {
-    pendingTallies.clear();
     try {
       if (t) localStorage.setItem(AUTH_KEY, t);
       else {
@@ -252,126 +219,43 @@
     return ensureGuest();
   }
 
-  function renderVoteButton(btn, state) {
-    var n = Number(state && state.count) || 0;
-    var num = btn.querySelector('.htlb-vote-n');
-    if (num) num.textContent = String(n);
-    btn.setAttribute('aria-pressed', state && state.on ? 'true' : 'false');
-  }
-
-  function cardEl(entryId, root) {
-    return (
-      root ||
-      document.getElementById('e-' + entryId) ||
-      document.getElementById(entryId)
-    );
-  }
-
-  function renderVotes(entryId, state, root) {
-    var card = cardEl(entryId, root);
-    if (!card) return;
-    card.querySelectorAll('.htlb-vote').forEach(function (btn) {
-      var kind = btn.getAttribute('data-vote');
-      renderVoteButton(btn, { on: state.vote === kind, count: kind === 'like' ? state.likes : state.dislikes });
+  // A single render can mount several newly visible cards. Fetch their tallies
+  // together (the API accepts up to 50 IDs), without waiting for a scroll timer.
+  const pending = [];
+  function tally(id) {
+    return new Promise((resolve, reject) => {
+      pending.push({ id, resolve, reject });
+      if (pending.length === 1) queueMicrotask(fetchTallies);
     });
   }
 
-  function showVoteToast(text) {
-    var prev = document.getElementById('htlb-signin-toast');
-    if (prev) prev.remove();
-    var toast = document.createElement('div');
-    toast.id = 'htlb-signin-toast';
-    toast.className = 'htlb-signin-toast';
-    toast.setAttribute('role', 'status');
-    toast.setAttribute('aria-live', 'polite');
-    toast.textContent = text;
-    document.body.appendChild(toast);
-    window.setTimeout(function () {
-      if (toast.parentNode) toast.remove();
-    }, 3000);
-  }
-
-  function showRateLimitToast() {
-    var L = labels();
-    showVoteToast(L.voteRateLimited || 'Too many votes — try again later.');
-  }
-
-  async function setVote(entryId, vote) {
-    return usefulApi('/useful', {
-      method: 'POST',
-      body: { entryId: entryId, vote: vote },
-    });
-  }
-
-  async function fetchTallies(ids) {
-    var states = [];
-    var chunk = 50;
-    for (var i = 0; i < ids.length; i += chunk) {
-      var part = ids.slice(i, i + chunk);
-      var data = await usefulApi('/useful?entryIds=' + encodeURIComponent(part.join(',')));
-      states = states.concat((data && data.items) || []);
-    }
-    return states;
-  }
-
-  function renderVoteState(it) {
-    renderVotes(it.entryId, { vote: it.vote || '', likes: it.likes || 0, dislikes: it.dislikes || 0 });
-  }
-
-  async function hydrateUseful(ids) {
-    if (!ids) {
-      ids = Array.from(document.querySelectorAll('.htlb-vote[data-vote="like"]'), function (btn) {
-        return btn.dataset.entry;
-      });
-    }
-    ids.forEach(function (id) { pendingTallies.set(id, ids); });
+  async function fetchTallies() {
+    const batch = pending.splice(0, 50);
+    if (pending.length) queueMicrotask(fetchTallies);
+    const ids = batch.map(request => request.id);
     try {
-      var states = await fetchTallies(ids);
-      states.forEach(function (it) {
-        if (pendingTallies.get(it.entryId) === ids) renderVoteState(it);
-      });
-    } catch (e) {
-      console.warn('vote hydrate', e);
-    } finally {
-      ids.forEach(function (id) {
-        if (pendingTallies.get(id) === ids) pendingTallies.delete(id);
-      });
-    }
-  }
-
-  function currentVote(card) {
-    var likeBtn = card.querySelector('.htlb-vote[data-vote="like"]');
-    if (likeBtn && likeBtn.getAttribute('aria-pressed') === 'true') return 'like';
-    var disBtn = card.querySelector('.htlb-vote[data-vote="dislike"]');
-    if (disBtn && disBtn.getAttribute('aria-pressed') === 'true') return 'dislike';
-    return '';
-  }
-
-  function voteCount(card, kind) {
-    var el = card.querySelector('.htlb-vote[data-vote="' + kind + '"] .htlb-vote-n');
-    return Number(el && el.textContent) || 0;
-  }
-
-  async function onVoteClick(entryId, kind, root) {
-    var card = cardEl(entryId, root);
-    if (!card) return null;
-    var cur = currentVote(card);
-    var next = cur === kind ? '' : kind;
-    var previousLikes = voteCount(card, 'like');
-    var previousDislikes = voteCount(card, 'dislike');
-    var likes = previousLikes + (next === 'like' ? 1 : 0) - (cur === 'like' ? 1 : 0);
-    var dislikes = previousDislikes + (next === 'dislike' ? 1 : 0) - (cur === 'dislike' ? 1 : 0);
-    var user = authToken();
-    pendingTallies.delete(entryId);
-    renderVotes(entryId, { vote: next, likes: likes, dislikes: dislikes });
-    try {
-      var result = await setVote(entryId, next);
-      return user === authToken() ? result : null;
+      const data = await usefulApi('/useful?entryIds=' + encodeURIComponent(ids.join(',')));
+      const items = new Map(data.items.map(item => [item.entryId, item]));
+      for (const request of batch) request.resolve(items.get(request.id));
     } catch (err) {
-      if (user !== authToken()) return null;
-      renderVotes(entryId, { vote: cur, likes: previousLikes, dislikes: previousDislikes });
-      if (err.status !== 401) hydrateUseful([entryId]);
-      throw err;
+      for (const request of batch) request.reject(err);
+    }
+  }
+
+  async function vote(entryId, vote) {
+    const submit = () => usefulApi('/useful', {
+      method: 'POST', body: { entryId, vote },
+    });
+    if (authToken()) return submit();
+    await ensureGuest();
+    try {
+      return await submit();
+    } catch (err) {
+      // A guest token may have expired or been merged. Retry only once and
+      // never turn a signed-in reader's vote into a guest vote.
+      if (err.status !== 401 || authToken()) throw err;
+      await refreshGuest();
+      return submit();
     }
   }
 
@@ -390,430 +274,132 @@
     }
   }
 
-  var scRemote = null;
-  var scTimer = null;
+  let scRemote = null;
+  let scTimer = null;
 
-  async function scLoad() {
+  function scLoad() {
     if (scRemote) return scRemote;
-    try {
-      await ensureGuest();
-      var data = await api('/selfcheck');
-      scRemote = (data && data.answers) || {};
-    } catch (err) {
-      scRemote = {};
-    }
+    scRemote = ensureGuest().then(() => api('/selfcheck'))
+      .then(data => data?.answers || {}).catch(() => ({}));
     return scRemote;
   }
 
   function scSave(answers) {
-    if (scTimer) clearTimeout(scTimer);
-    scTimer = setTimeout(async function () {
+    scRemote = Promise.resolve(answers);
+    clearTimeout(scTimer);
+    scTimer = setTimeout(async () => {
       try {
         await ensureGuest();
         await api('/selfcheck', { method: 'PUT', body: { answers: answers } });
       } catch (err) {
-
+        // Local answers stay available offline.
       }
     }, 1200);
   }
 
-  function loginState(provider, message, cancel) {
-    var status = document.getElementById('login-status');
-    if (!status) return;
-    status.textContent = message || '';
-    status.dataset.tone = provider ? 'busy' : message ? 'error' : 'idle';
-    document.querySelectorAll('.login-actions button').forEach(function (button) {
-      button.disabled = !!provider;
-      button.setAttribute('aria-busy', String(button.id === 'login-' + provider));
-    });
-    var stop = document.getElementById('login-cancel');
-    stop.hidden = !cancel;
-    stop.onclick = cancel || null;
-    if (cancel) stop.focus({ preventScroll: true });
+  const subscribers = new Set();
+  let account = { signedIn: !!authToken(), name: authDisplayName(authUser()), ready: false };
+  let initialization;
+
+  function subscribe(listener) {
+    subscribers.add(listener);
+    return () => subscribers.delete(listener);
   }
 
-  function loadPocketBase() {
-    if (window.PocketBase) return Promise.resolve(window.PocketBase);
-    return new Promise(function (resolve, reject) {
-      var script = document.createElement('script');
-      script.src = siteBase() + 'assets/pocketbase.umd.js';
-      script.onload = function () { resolve(window.PocketBase); };
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
+  function publish(ready) {
+    account = { signedIn: !!authToken(), name: authDisplayName(authUser()), ready };
+    for (const listener of subscribers) listener();
   }
 
-  async function loginOAuth(provider, t) {
-    if (provider !== 'google' && provider !== 'github') throw new Error('unsupported provider');
-    t = t || LOGIN_I18N[window.__HTLB_LANG__];
-    var popup = window.open('about:blank', 'htlb_oauth',
-      'width=600,height=700,left=' + (screen.width - 600) / 2 + ',top=' + (screen.height - 700) / 2);
-    if (!popup) {
-      loginState(null, t.blocked);
-      return;
+  function init() {
+    // The menu can show cached details immediately. Votes wait for refresh,
+    // but a failed guest session must still let the reader retry on click.
+    if (!initialization) {
+      initialization = (async () => {
+        if (authToken()) await refreshAuthUser();
+        if (!authToken()) await ensureGuest().catch(err => console.warn('guest session', err));
+        publish(true);
+      })();
     }
-
-    var pb;
-    var cancelled = false;
-    var button = document.getElementById('login-' + provider);
-    function cancel() {
-      cancelled = true;
-      if (pb) pb.cancelRequest('sign-in');
-      popup.close();
-      loginState(null);
-      button.focus({ preventScroll: true });
-    }
-    loginState(provider, t.working, cancel);
-    try {
-      var PocketBase = await loadPocketBase();
-      if (cancelled) return;
-      pb = new PocketBase(PB);
-      var auth = await pb.collection('users').authWithOAuth2({
-        provider: provider,
-        requestKey: 'sign-in',
-        urlCallback: function (url) { if (!cancelled) popup.location = url; },
-      });
-      if (cancelled) return;
-      popup.close();
-      loginState(provider, t.working);
-      setAuthToken(auth.token);
-      if (auth.record) setAuthUser(auth.record);
-      await mergeGuest().catch(function (err) { console.warn('merge after sign-in', err); });
-      await refreshAuthUser();
-      if (!authToken()) throw new Error('session unavailable');
-      dispatchEvent(new CustomEvent('htlb:auth', { detail: { ok: true } }));
-      renderAccountMenu();
-    } catch (err) {
-      if (cancelled) return;
-      popup.close();
-      loginState(null, t.error);
-      button.focus({ preventScroll: true });
-      dispatchEvent(new CustomEvent('htlb:auth', { detail: { ok: false, error: String(err) } }));
-    }
+    return initialization;
   }
 
-  function logout() {
+  async function logout() {
     setAuthToken('');
-    renderAccountMenu();
+    scRemote = null;
+    clearTimeout(scTimer);
+    publish(false);
+    await refreshGuest().catch(err => console.warn('guest refresh after logout', err));
+    publish(true);
+  }
 
-    refreshGuest()
-      .catch(function (e) {
-        console.warn('guest refresh after logout', e);
-      })
-      .finally(function () {
-        hydrateUseful().catch(function () {});
+  async function finishLogin(auth) {
+    if (!auth?.token) throw new Error('session unavailable');
+    setAuthToken(auth.token);
+    setAuthUser(auth.record || (auth.email && { email: auth.email }));
+    await mergeGuest().catch(err => console.warn('merge after sign-in', err));
+    await refreshAuthUser();
+    publish(true);
+    if (!authToken()) throw new Error('session unavailable');
+  }
+
+  async function loginOAuth(provider, { signal, onFinishing } = {}) {
+    if (provider !== 'google' && provider !== 'github') throw new Error('unsupported provider');
+    if (signal?.aborted) return false;
+    const popup = window.open('about:blank', 'htlb_oauth',
+      'width=600,height=700,left=' + (screen.width - 600) / 2 + ',top=' + (screen.height - 700) / 2);
+    if (!popup) throw Object.assign(new Error('popup blocked'), { code: 'blocked' });
+
+    let pb;
+    function cancel() {
+      pb?.cancelRequest('sign-in');
+      popup.close();
+    }
+    signal?.addEventListener('abort', cancel);
+    let auth;
+    try {
+      if (!window.PocketBase) await import('./pocketbase.umd.js');
+      if (signal?.aborted) return false;
+      pb = new window.PocketBase(PB);
+      auth = await pb.collection('users').authWithOAuth2({
+        provider,
+        requestKey: 'sign-in',
+        urlCallback(url) { if (!signal?.aborted) popup.location = url; },
       });
+    } catch (err) {
+      if (signal?.aborted) return false;
+      throw err;
+    } finally {
+      signal?.removeEventListener('abort', cancel);
+      if (!signal?.aborted) popup.close();
+    }
+    if (signal?.aborted) return false;
+    onFinishing?.();
+    await finishLogin(auth);
+    return true;
+  }
+
+  async function devEnabled() {
+    if (!local) return false;
+    return api('/dev/status').then(status => !!status?.enabled).catch(() => false);
   }
 
   async function loginDev() {
-    var data = await api('/dev/login', { method: 'POST', body: {} });
-    if (!data || !data.token) throw new Error('dev login: no token');
-    setAuthToken(data.token);
-    if (data.email) setAuthUser({ email: data.email, name: '', username: '' });
-    try {
-      await mergeGuest();
-    } catch (e) {
-      console.warn('merge after dev login', e);
-    }
-    await refreshAuthUser();
-    dispatchEvent(new CustomEvent('htlb:auth', { detail: { ok: true, dev: true } }));
-    renderAccountMenu();
-    await hydrateUseful().catch(function () {});
-  }
-
-  function isLocalPreview() {
-    return _local;
-  }
-
-  function labels() {
-    var t = typeof T === 'function' ? T() : {};
-    return {
-      aria: t.accountAria || 'Account',
-      signIn: t.accountSignIn || 'Sign in',
-      logout: t.accountLogout || 'Log out',
-      signedIn: t.accountSignedIn || 'Signed in',
-      hint: t.accountHint || 'Sign in to keep your ratings and find them on any device.',
-      likeLabel: t.likeLabel || 'Like',
-      dislikeLabel: t.dislikeLabel || 'Dislike',
-      ratings: t.accountRatings || 'My ratings',
-      voteRateLimited: t.voteRateLimited || 'Too many votes — try again later.',
-    };
+    const data = await api('/dev/login', { method: 'POST', body: {} });
+    await finishLogin(data);
   }
 
   function siteBase() {
-    return (typeof window !== 'undefined' && window.__HTLB_BASE__) || '';
+    return window.__HTLB_BASE__ || '';
   }
 
   function usefulHref() {
-    return siteBase() + 'useful/?lang=' + document.documentElement.lang.split('-')[0];
+    const lang = (window.__HTLB_LANG__ || 'en').split('-')[0];
+    return siteBase() + 'useful/?lang=' + lang;
   }
 
   function loginHref() {
     return siteBase() + 'login/?next=' + encodeURIComponent(location.href);
-  }
-
-  function menuButton(text, icon, onClick) {
-    var paths = {
-      enter: 'M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5',
-      exit: 'M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5',
-      ratings: 'M7 10v11M14 10h5.8a2 2 0 0 1 2 2.5l-2.3 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2a2 2 0 0 0 2-1L12 2c2 0 3.6 1.8 3 4Z',
-    };
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'menuitem');
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[icon] + '"/></svg>';
-    b.append(text);
-    b.addEventListener('click', function () {
-      var trigger = document.getElementById('account-btn');
-      trigger.click();
-      trigger.focus({ preventScroll: true });
-      onClick();
-    });
-    return b;
-  }
-
-  function safeNextUrl() {
-    var next = new URLSearchParams(location.search).get('next');
-    if (!next) return null;
-    try {
-      var url = new URL(next, location.origin);
-      if (url.origin === location.origin && url.protocol === location.protocol &&
-          url.pathname !== location.pathname) return url;
-    } catch (e) {}
-    return null;
-  }
-
-  function accountLanguage(strings, next) {
-    var saved;
-    try { saved = localStorage.getItem('htlb-lang'); } catch (e) {}
-    var candidates = [
-      next && next.pathname.split('/')[1], next && next.searchParams.get('lang'),
-      new URLSearchParams(location.search).get('lang'), saved, navigator.language.slice(0, 2),
-    ];
-    var lang = candidates.map(function (l) { return (l || '').toLowerCase(); })
-      .find(function (l) { return Object.hasOwn(strings, l); }) || 'en';
-    window.__HTLB_LANG__ = lang;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    var t = strings[lang];
-    document.title = t.title + ' · HowToLiveBetter';
-    document.querySelector('h1').textContent = t.title;
-    var back = document.querySelector('.login-back');
-    back.textContent = t.back;
-    back.href = next && next.pathname.split('/')[1] === lang ? next.href : siteBase() + lang + '/';
-    var privacy = document.getElementById('privacy-link');
-    privacy.textContent = t.privacyLink;
-    privacy.href = siteBase() + 'privacy/?lang=' + lang;
-    return t;
-  }
-
-  function initLoginPage(strings) {
-    var next = safeNextUrl();
-    var t = accountLanguage(strings, next);
-    function redirect() {
-      location.replace(next ? next.href : document.getElementById('login-back').href);
-    }
-    if (authToken()) {
-      redirect();
-      return;
-    }
-    document.getElementById('login-hint').textContent = t.hint;
-    document.getElementById('login-cancel').textContent = t.cancel;
-    ['google', 'github'].forEach(function (provider) {
-      document.getElementById('login-' + provider + '-label').textContent = t[provider];
-      document.getElementById('login-' + provider).onclick = function () { loginOAuth(provider, t); };
-    });
-    ensureGuest().catch(function (e) { console.warn('htlb login init', e); });
-    if (isLocalPreview()) ensureDevLoginButton();
-    addEventListener('htlb:auth', function (ev) {
-      if (ev.detail.ok) redirect();
-    });
-  }
-
-  function ensureDevLoginButton() {
-    var actions = document.querySelector('.login-actions');
-    api('/dev/status').then(function (st) {
-      if (!st || !st.enabled) return;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.id = 'login-dev';
-      b.className = 'login-provider';
-      b.textContent = 'Dev sign-in';
-      b.disabled = !!actions.querySelector(':disabled');
-      b.onclick = function () {
-        loginState('dev', 'Dev sign-in…');
-        loginDev().catch(function () { loginState(null, 'Dev sign-in failed'); });
-      };
-      actions.appendChild(b);
-    }).catch(function () {});
-  }
-
-  function entryId(e) {
-    return e.id || String(e.sec) + '-' + String(e.n);
-  }
-
-  function enhanceCards() {
-    var cards = window.CARDS;
-    if (!cards || !cards.length) return;
-    window.HTLBInteractive.enhanceNearby = enhanceNearby;
-    enhanceNearby(cards.filter(function (card) { return card.vis; }));
-  }
-
-  function enhanceNearby(cards) {
-    var ids = [];
-    cards.forEach(function (card) {
-      var e = card.e;
-      var el = card.el;
-      if (!el || el.querySelector('.htlb-actions')) return;
-      var id = entryId(e);
-      e.id = id;
-      var bar = document.createElement('div');
-      bar.className = 'htlb-actions';
-      var L = labels();
-      var votes = document.createElement('div');
-      votes.className = 'htlb-votes';
-      votes.setAttribute('role', 'group');
-      votes.setAttribute('aria-label', (L.likeLabel || 'Like') + ' / ' + (L.dislikeLabel || 'Dislike'));
-      [['like', L.likeLabel || 'Like'], ['dislike', L.dislikeLabel || 'Dislike']].forEach(function (pair) {
-        var kind = pair[0];
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'htlb-vote' + (kind === 'dislike' ? ' htlb-vote-dislike' : '');
-        btn.dataset.entry = id;
-        btn.dataset.vote = kind;
-        btn.setAttribute('aria-pressed', 'false');
-        if (pair[1]) btn.setAttribute('aria-label', pair[1]);
-        var num = document.createElement('span');
-        num.className = 'htlb-vote-n';
-        num.setAttribute('aria-hidden', 'true');
-        btn.appendChild(num);
-        renderVoteButton(btn, { on: false, count: 0 });
-        btn.addEventListener('click', function () {
-
-          if (votes.dataset.busy === '1') return;
-          votes.dataset.busy = '1';
-          votes.querySelectorAll('.htlb-vote').forEach(function (b) { b.disabled = true; });
-
-          var attempt = function () {
-            var ready = authToken() ? Promise.resolve() : ensureGuest();
-            return ready.then(function () { return onVoteClick(id, kind, el); });
-          };
-          attempt()
-            .catch(function (err) {
-              // stale/merged guest token: drop it, mint a fresh one, retry once
-              if (err && err.status === 401 && !authToken()) {
-                setSyncToken('');
-                return attempt();
-              }
-              throw err;
-            })
-            .then(function (r) {
-              if (r) renderVotes(id, { vote: r.vote || '', likes: r.likes || 0, dislikes: r.dislikes || 0 });
-            })
-            .catch(function (err) {
-              if (err && err.status === 429) {
-                showRateLimitToast();
-                return;
-              }
-              console.warn(err);
-            })
-            .finally(function () {
-              votes.dataset.busy = '';
-              votes.querySelectorAll('.htlb-vote').forEach(function (b) { b.disabled = false; });
-            });
-        });
-        votes.appendChild(btn);
-      });
-      bar.appendChild(votes);
-
-      var src = el.querySelector('details.src') || el.querySelector('.src');
-      if (src && src.parentNode) src.parentNode.insertBefore(bar, src.nextSibling);
-      else el.appendChild(bar);
-      ids.push(id);
-    });
-    if (ids.length) hydrateUseful(ids);
-  }
-
-  function updateAccountName(note) {
-    var name = authDisplayName(authUser());
-    note.textContent = name || labels().signedIn;
-    if (name) note.dataset.initial = name.split(/\s+/).slice(0, 2).map(function (word) {
-      return Array.from(word)[0];
-    }).join('');
-    else delete note.dataset.initial;
-  }
-
-  function renderAccountMenu() {
-    var acc = document.getElementById('account');
-    var menu = document.getElementById('account-menu');
-    var btn = document.getElementById('account-btn');
-    if (!acc || !menu) return;
-
-    var L = labels();
-    var signedIn = !!authToken();
-    acc.dataset.signedIn = signedIn ? '1' : '0';
-    if (btn) {
-      var label = signedIn ? L.aria : L.signIn;
-      btn.setAttribute('aria-label', label);
-      btn.setAttribute('title', label);
-      btn.setAttribute('aria-haspopup', 'menu');
-    }
-
-    menu.innerHTML = '';
-    if (signedIn) {
-      var note = document.createElement('span');
-      note.className = 'account-note';
-      note.id = 'htlb-account-who';
-      updateAccountName(note);
-      menu.appendChild(note);
-      menu.appendChild(
-        menuButton(L.ratings, 'ratings', function () {
-          location.assign(usefulHref());
-        })
-      );
-      menu.appendChild(menuButton(L.logout, 'exit', logout));
-      return;
-    }
-
-    if (L.hint) {
-      var hint = document.createElement('span');
-      hint.className = 'account-note';
-      hint.textContent = L.hint;
-      menu.appendChild(hint);
-    }
-    menu.appendChild(
-      menuButton(L.signIn, 'enter', function () {
-        location.assign(loginHref());
-      })
-    );
-    if (isLocalPreview()) {
-      api('/dev/status')
-        .then(function (st) {
-          if (!st || !st.enabled) return;
-          if (authToken() || !menu.isConnected) return;
-          menu.appendChild(
-            menuButton('Dev sign-in', 'enter', function () {
-              loginDev().catch(function (err) {
-                console.warn('dev login', err);
-              });
-            })
-          );
-        })
-        .catch(function () {});
-    }
-  }
-
-  async function init() {
-    renderAccountMenu();
-    if (authToken()) {
-      await refreshAuthUser();
-      if (authToken()) updateAccountName(document.getElementById('htlb-account-who'));
-      else if (document.getElementById('htlb-account-who')) renderAccountMenu();
-    }
-    if (!authToken()) {
-      await ensureGuest().catch(function (e) { console.warn('htlb interactive init', e); });
-    }
-    enhanceCards();
   }
 
   function padSec(sec) {
@@ -889,118 +475,28 @@
     return titles;
   }
 
-  function initUsefulPage(strings, readmes) {
-    var t = accountLanguage(strings);
-    if (!authToken()) {
-      location.replace(loginHref());
-      return;
-    }
-    var lang = document.documentElement.lang;
-    var status = document.getElementById('useful-status');
-    var list = document.getElementById('useful-list');
-    var empty = document.getElementById('useful-empty');
-    var retry = document.getElementById('useful-retry');
-    var filters = document.querySelector('.useful-filters');
-    var buttons = filters.querySelectorAll('button');
-    retry.textContent = t.retry;
-    retry.onclick = load;
-
-    function filter(vote) {
-      buttons.forEach(function (button) {
-        button.setAttribute('aria-pressed', String(button.dataset.filter === vote));
-      });
-      var visible = 0;
-      for (var row of list.children) {
-        row.hidden = vote !== 'all' && row.dataset.vote !== vote;
-        if (!row.hidden) visible++;
+  async function loadUseful(lang, readmes) {
+    const token = authToken();
+    try {
+      const { items } = await usefulApi('/useful/mine');
+      const titles = await resolveUsefulTitles(items.map(item => item.entryId), lang, readmes);
+      return { items, titles };
+    } catch (err) {
+      if (err.status === 401 && token === authToken()) {
+        setAuthToken('');
+        publish(false);
       }
-      list.hidden = !visible;
-      empty.textContent = list.children.length ? t.none : t.empty;
-      empty.hidden = !!visible;
+      throw err;
     }
-
-    function render(items, titles) {
-      var counts = { all: items.length, like: 0, dislike: 0 };
-      var rows = document.createDocumentFragment();
-      items.forEach(function (item) {
-        var id = item.entryId;
-        var vote = item.vote;
-        counts[vote]++;
-        var row = document.createElement('li');
-        row.dataset.vote = vote;
-        var mark = document.createElement('span');
-        mark.className = 'useful-mark';
-        mark.dataset.vote = vote;
-        mark.setAttribute('role', 'img');
-        mark.setAttribute('aria-label', t[vote]);
-        var link = document.createElement('a');
-        link.href = siteBase() + lang + '/#e-' + id;
-        link.textContent = titles[id] || id;
-        row.append(mark, link);
-        rows.appendChild(row);
-      });
-      list.replaceChildren(rows);
-      filters.hidden = !items.length;
-      buttons.forEach(function (button) {
-        var vote = button.dataset.filter;
-        button.textContent = t[vote];
-        var count = document.createElement('span');
-        count.id = 'count-' + vote;
-        count.textContent = counts[vote];
-        button.setAttribute('aria-label', t[vote]);
-        button.setAttribute('aria-describedby', count.id);
-        button.appendChild(count);
-        button.onclick = function () { filter(vote); };
-      });
-      filter('all');
-    }
-
-    async function load() {
-      retry.hidden = true;
-      list.hidden = false;
-      list.setAttribute('aria-busy', 'true');
-      status.textContent = t.loading;
-      try {
-        var data = await usefulApi('/useful/mine');
-        var ids = data.items.map(function (item) { return item.entryId; });
-        var titles = await resolveUsefulTitles(ids, lang, readmes);
-        render(data.items, titles);
-        status.textContent = '';
-      } catch (err) {
-        if (err.status === 401) {
-          setAuthToken('');
-          location.replace(loginHref());
-          return;
-        }
-        list.hidden = true;
-        status.textContent = t.error;
-        retry.hidden = false;
-      } finally {
-        list.setAttribute('aria-busy', 'false');
-      }
-    }
-    load();
   }
 
   window.HTLBInteractive = {
-    init: init,
-    ensureGuest: ensureGuest,
-    loginOAuth: loginOAuth,
-    loginDev: loginDev,
-    logout: logout,
-    loginHref: loginHref,
-    usefulHref: usefulHref,
-    initLoginPage: initLoginPage,
-    initUsefulPage: initUsefulPage,
-    api: api,
+    enabled: true,
+    init, api, ensureGuest, subscribe,
+    account: () => account,
+    signedIn: () => !!authToken(),
+    loginOAuth, devEnabled, loginDev, logout, loginHref,
+    tally, vote, usefulHref, loadUseful,
     selfcheck: { load: scLoad, save: scSave },
   };
-
-  addEventListener('htlb:ready', function () {
-    init();
-  });
-
-  if (window.CARDS && window.CARDS.length) {
-    init();
-  }
 })();

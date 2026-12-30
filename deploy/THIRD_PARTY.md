@@ -1,5 +1,14 @@
 # Third-party components
 
+## Web UI
+
+- [React](https://github.com/facebook/react): `react` and `react-dom` 19.3.1, `scheduler` 0.28.0 (MIT). See the [lockfile](../forge/site/glass/package-lock.json).
+- [Liquid Glass](https://github.com/bilalgursen/liquid-glass/tree/64e81488d06060c6e5d3a4625a25d8fcf31afc0b/src/components/liquid-glass) ([MIT](../forge/site/glass/src/vendor/liquid-glass/LICENSE)), vendored with its original source notices and [SHA-256 manifest](../forge/site/glass/src/vendor/liquid-glass.lock.json).
+- Liquid Glass widgets use `@ui-sdk/core` and `@ui-sdk/react` 0.1.0-beta.13 (Apache-2.0), bundled in `app.min.js` with the license text.
+- Tailwind CSS 4.3.3 (MIT) generates the scoped utilities in `ui-v8/controls.css`, which includes its license.
+
+The generated JS includes the MIT notices for React, Liquid Glass and its frosted material. The browser loads these assets locally, not from a CDN.
+
 ## PocketBase
 
 - **Project:** [github.com/pocketbase/pocketbase](https://github.com/pocketbase/pocketbase)

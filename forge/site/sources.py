@@ -1,4 +1,4 @@
-"""Twin of splitSources / srcCount in site/index.html.
+"""Twin of splitSources in glass/src/model.js.
 
 Keep this algorithm in sync with the JS helpers — badge count must equal
 the expanded source list length.

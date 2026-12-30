@@ -24,6 +24,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 from translate.lib.config import default_root
 from translate.lib.config import load_langs as load_langs_registry
@@ -69,7 +70,6 @@ TW_RE = {
     "twitter:description": re.compile(r'<meta name="twitter:description" content="[^"]*">'),
 }
 LD_RE = re.compile(r'<script type="application/ld\+json">\s*.*?\s*</script>', re.DOTALL)
-STYLE_RE = re.compile(r"<style>.*?</style>", re.DOTALL)
 LANGS_BLOCK_RE = re.compile(
     r"<script>\s*/\* HTLB_LANGS_BEGIN \*/.*?/\* HTLB_LANGS_END \*/\s*</script>",
     re.DOTALL,
@@ -240,7 +240,8 @@ def hub_content(page, langs, lang, router=False):
         n = int(number)
         title = chapter_title(path.read_text(encoding="utf-8")).removeprefix(f"{n}. ")
         links.append(
-            f'      <a class="sec-link" data-v="{n}" href="/{code}/chapters/{number}/">'
+            f'      <a class="sec-link" data-v="{n}" id="sec-{n}" '
+            f'href="/{quote(path.relative_to(ROOT).as_posix())}">'
             f'<span class="sec-no">{n}.</span> <span>{esc_attr(title)}</span></a>'
         )
     chapters = "\n".join(links)
@@ -257,6 +258,10 @@ def hub_content(page, langs, lang, router=False):
             f'<div class="lang-menu">{languages}</div>\n      ',
         ),
         (r'<nav class="sec-links" .*?</nav>', rail),
+        (
+            r'<a id="privacy-link" .*?</a>',
+            f'<a id="privacy-link" href="/privacy/">{esc_attr(i18n_str(block, "privacyLink"))}</a>',
+        ),
         (r"<h1>.*?</h1>\s*<p>.*?</p>\s*<p>.*?</p>", intro),
     ):
         page, count = re.subn(pattern, lambda _, html=content: html, page, flags=re.DOTALL)
@@ -384,20 +389,15 @@ def build_locale_page(src: str, bootstrap_tpl: str, v2css: str, lang_meta: dict)
     lang = lang_meta["code"]
     page = src.replace(
         bootstrap_tpl,
-        (
-            f"<script>window.__HTLB_LANG__='{lang}';window.__HTLB_BASE__='../';"
-            "window.__HTLB_V2__=1;document.documentElement.classList.add('v2');</script>"
-        ),
+        f"<script>window.__HTLB_LANG__='{lang}';window.__HTLB_BASE__='../';</script>",
     )
     # Locale pages live in site/{lang}/; content is fetched from the flat Pages root.
     page = page.replace('href="README', 'href="../README').replace('href="book/', 'href="../book/')
     page = page.replace('src="assets/interactive.js', 'src="../assets/interactive.js')
-    # Skin is inlined (forge/v2.css); drop the router stylesheet link so it is not
-    # resolved as site/{lang}/assets/v2.css.
-    page = STYLESHEET_V2_RE.sub("", page, count=1)
-    if not STYLE_RE.search(page):
-        sys.exit("site/index.html: <style> block not found")
-    page = STYLE_RE.sub(lambda _: "<style>\n" + v2css + "\n</style>", page, count=1)
+    # Locale pages inline the same stylesheet that the router links to.
+    page, count = STYLESHEET_V2_RE.subn(lambda _: "<style>\n" + v2css + "\n</style>\n", page)
+    if count != 1:
+        sys.exit("site/index.html: expected one assets/v2.css link")
     return apply_lang_head(page, src, lang_meta, lang + "/")
 
 

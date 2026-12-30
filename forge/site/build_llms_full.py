@@ -77,12 +77,11 @@ def _title(body: str, fallback: str) -> str:
     return heading[1].strip() if heading else fallback
 
 
-def _chapter_link(root: Path, code: str, chapter: dict) -> str:
+def _chapter_link(page: str | None, chapter: dict) -> str:
     number = chapter["url"].rsplit("/", 1)[1][:2]
     title = _title(chapter["body"], f"Chapter {number}")
-    html = f"{code}/chapters/{number}/"
-    if (root / html / "index.html").is_file():
-        title = f"[{title}]({HOST}/{html})"
+    if page:
+        title = f"[{title}]({page}#sec-{int(number)})"
     return f"{title} · [Markdown]({quote(chapter['url'], safe=':/')})"
 
 
@@ -97,7 +96,7 @@ def _render_index(root: Path, langs: list[dict], sections: list[dict]) -> str:
         "Legal and benefits guidance generally applies to mainland China. Translations are unofficial;",
         "check the Chinese original for disputed figures or policy details.",
         "",
-        "Cite canonical HTML chapters at `/{lang}/chapters/NN/`. Use Markdown for the source text.",
+        "Cite sections at `/{lang}/#sec-1`, `/{lang}/#sec-2`, etc. Use Markdown for the source text.",
         "Each language's README includes a table of contents and glossary.",
         "",
         "## Languages and search",
@@ -107,8 +106,9 @@ def _render_index(root: Path, langs: list[dict], sections: list[dict]) -> str:
     for lang in langs:
         code = lang["code"]
         label = lang.get("menuLabel", code)
-        if (root / code / "index.html").is_file():
-            label = f"[{label}]({HOST}/{code}/)"
+        page = f"{HOST}/{code}/" if (root / code / "index.html").is_file() else None
+        if page:
+            label = f"[{label}]({page})"
         content = f"{HOST}/{lang['contentRoot']}"
         chapters = [s for s in sections if s["url"].rsplit("/", 1)[0] == content]
         items = sum(len(re.findall(r"^### \d+\. ", s["body"], re.MULTILINE)) for s in chapters)
@@ -116,9 +116,9 @@ def _render_index(root: Path, langs: list[dict], sections: list[dict]) -> str:
         if (root / lang["readme"]).is_file():
             line += f" · [README]({HOST}/{quote(lang['readme'])})"
         if lang == primary:
-            primary_links = [_chapter_link(root, code, chapter) for chapter in chapters]
+            primary_links = [_chapter_link(page, chapter) for chapter in chapters]
         elif chapters:
-            line += f" · {_chapter_link(root, code, chapters[0])}"
+            line += f" · {_chapter_link(page, chapters[0])}"
         lines.append(line)
 
     primary_label = primary.get("menuLabel", primary["code"])

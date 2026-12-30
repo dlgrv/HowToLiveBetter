@@ -1,8 +1,4 @@
-"""Twin of resume-reading helpers in site/index.html.
-
-Keep algorithms in sync with the JS block marked
-「resume reading position (sessionStorage)」.
-"""
+"""Twin of resume-reading helpers in glass/src/position.js."""
 
 from __future__ import annotations
 

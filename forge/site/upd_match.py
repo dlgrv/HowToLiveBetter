@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Python twin of the site's updMatch() — keep both in sync.
 
-The JS original lives inline in site/index.html (near the filter state block)
+The JS original lives in glass/src/model.js
 and is contract-tested by site/assets/updates_flag.test.mjs.
 """
 

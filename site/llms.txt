@@ -7,6 +7,6 @@
 - [Languages and search](https://book.dlgrv.com/)
 - [English table of contents and glossary](https://book.dlgrv.com/README.md): Links to individual Markdown chapters.
 - [Full book in Markdown](https://book.dlgrv.com/llms-full.txt): All languages in one file.
-- [Sitemap](https://book.dlgrv.com/sitemap.xml): Canonical HTML chapters.
+- [Sitemap](https://book.dlgrv.com/sitemap.xml): Canonical language pages.
 - [Source repository](https://github.com/dlgrv/HowToLiveBetter)
 - [Chinese original by Liu Yuhang](https://github.com/eternity4719/HowToLiveBetter): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

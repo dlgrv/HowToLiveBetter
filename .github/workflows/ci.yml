@@ -66,7 +66,14 @@ jobs:
         run: |
           .venv/bin/python3 forge/site/pages_artifact.py
           test -f .publish/en/index.html
-          test -f .publish/en/chapters/01/index.html
+          grep -q 'id="sec-1"' .publish/en/index.html
+          grep -q 'url=/en/#sec-1"' .publish/en/chapters/01/index.html
+          .venv/bin/python3 - <<'PY'
+          from pathlib import Path
+          from deploy.book.publish import validate
+          validate(Path('.publish'))
+          PY
+          test -f .publish/book/en/01-*.md
           test -f .publish/README.md
           test -f .publish/updates.json
           test -d .publish/book

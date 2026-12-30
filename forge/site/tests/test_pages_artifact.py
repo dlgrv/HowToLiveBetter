@@ -7,6 +7,15 @@ def test_stages_research_with_book_and_removes_stale_files(tmp_path, monkeypatch
     site = tmp_path / "site"
     site.mkdir()
     (site / "index.html").write_text("<html></html>")
+    assets = {
+        "app.min.js": "export {};",
+        "ui-v8/controls.css": ".toggle { display: flex; }",
+        "ui-v8/glass-layer.js": "export {};",
+    }
+    (site / "assets/ui-v8").mkdir(parents=True)
+    for asset, content in assets.items():
+        (site / "assets" / asset).write_text(content)
+    (site / "assets/interactive.test.mjs").write_text("// test only")
     langs = tmp_path / "translate"
     langs.mkdir()
     (langs / "langs.json").write_text(
@@ -28,6 +37,14 @@ def test_stages_research_with_book_and_removes_stale_files(tmp_path, monkeypatch
 
     assert pages_artifact.main() == 0
     assert (out / "book/id/07-example.md").is_file()
+    redirect = (out / "id/chapters/07/index.html").read_text()
+    assert 'content="0;url=/id/#sec-7"' in redirect
+    assert "#advice-7-" in redirect
+    assert "#e-7-" in redirect
+    assert "/chapters/" not in (out / "sitemap.xml").read_text()
     assert (out / "docs/research/id/guide.md").read_text() == "# Indonesia"
     assert (out / "README.id.md").is_file()
     assert not (out / "stale.md").exists()
+    for asset, content in assets.items():
+        assert (out / "assets" / asset).read_text() == content
+    assert not (out / "assets/interactive.test.mjs").exists()

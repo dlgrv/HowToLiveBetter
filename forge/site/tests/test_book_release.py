@@ -10,15 +10,22 @@ def release(tmp_path):
     old.mkdir(parents=True)
     (root / "current").symlink_to(old)
     site = tmp_path / "new"
-    files = ["README.md", "assets/v2.css", "assets/interactive.js", "book/chapter.md"]
+    files = [
+        "README.md",
+        "assets/v2.css",
+        "assets/interactive.js",
+        "assets/app.min.js",
+        "assets/ui-v8/controls.css",
+        "assets/ui-v8/glass-layer.js",
+        "book/chapter.md",
+    ]
     key = "7f63dd172bcfa3b6a981f13a38e03eaf"
     site.mkdir()
     (site / f"{key}.txt").write_text(key)
-    routes = ["/"]
-    for lang in ["en", "ru", "zh", "es", "pt", "ar", "id"]:
-        routes.append(f"/{lang}/")
-        routes.extend(f"/{lang}/chapters/{n:02}/" for n in range(1, 36))
+    routes = ("/", "/ar/", "/en/", "/es/", "/id/", "/pt/", "/ru/", "/zh/")
     files.extend(route[1:] + "index.html" for route in routes)
+    for route in routes[1:]:
+        files.extend(f"{route[1:]}chapters/{n:02}/index.html" for n in range(1, 36))
     for name in files:
         file = site / name
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -34,12 +41,17 @@ def release(tmp_path):
     [
         ("symlink", "unsafe"),
         ("missing", "incomplete"),
+        ("missing-redirect", "incomplete"),
         ("empty-history", "history"),
         ("stale", "main changed"),
         ("race", "current changed"),
         ("partial-map", "sitemap"),
+        ("extra-route", "sitemap"),
         ("no-key", "IndexNow"),
         ("empty-css", "incomplete"),
+        ("empty-app", "incomplete"),
+        ("empty-controls", "incomplete"),
+        ("empty-glass", "incomplete"),
     ],
 )
 def test_bad_release_leaves_current_intact(release, defect, reason):
@@ -50,17 +62,29 @@ def test_bad_release_leaves_current_intact(release, defect, reason):
     if defect == "symlink":
         (site / "extra").symlink_to(old)
     if defect == "missing":
-        (site / "ru/chapters/01/index.html").unlink()
+        (site / "ru/index.html").unlink()
     if defect == "empty-history":
         (site / "updates.json").write_text('{"items": {}}')
     if defect == "partial-map":
         (site / "sitemap.xml").write_text(
             "<urlset><url><loc>https://book.dlgrv.com/</loc></url></urlset>"
         )
+    if defect == "missing-redirect":
+        (site / "ru/chapters/01/index.html").unlink()
+    if defect == "extra-route":
+        sitemap = site / "sitemap.xml"
+        extra = "<url><loc>https://book.dlgrv.com/ru/chapters/01/</loc></url>"
+        sitemap.write_text(sitemap.read_text().replace("</urlset>", extra + "</urlset>"))
     if defect == "no-key":
         next(site.glob("*.txt")).unlink()
-    if defect == "empty-css":
-        (site / "assets/v2.css").write_bytes(b"")
+    empty_assets = {
+        "empty-app": "app.min.js",
+        "empty-controls": "ui-v8/controls.css",
+        "empty-glass": "ui-v8/glass-layer.js",
+        "empty-css": "v2.css",
+    }
+    if defect in empty_assets:
+        (site / "assets" / empty_assets[defect]).write_bytes(b"")
     if defect == "race":
         (root / "current").unlink()
         (root / "current").symlink_to(root / "releases/other")

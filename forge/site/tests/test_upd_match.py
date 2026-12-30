@@ -1,8 +1,18 @@
 """Python twin of the site updMatch() predicate (forge/site/upd_match.py)."""
 
-from forge.site.upd_match import upd_match
+import re
+from pathlib import Path
+
+from forge.site.upd_match import UPD_DAY_MS, upd_match
 
 NOW = 1_800_000_000_000  # fixed epoch ms
+
+
+def test_day_length_matches_site_model():
+    model = (Path(__file__).parents[1] / "glass/src/model.js").read_text(encoding="utf-8")
+    milliseconds = re.search(r"const UPD_DAY_MS\s*=\s*([\d_]+);", model)
+    assert milliseconds
+    assert int(milliseconds[1]) == UPD_DAY_MS
 
 
 def test_changed_within_window():
