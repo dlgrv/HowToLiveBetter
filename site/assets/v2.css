@@ -107,7 +107,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,a
 
 /* The shader needs space outside the pill for its shadow, not a sideways scroll. */
 html:has([data-glass-host]){overflow-x:clip}
-[data-glass-host]{--glass-tint:var(--bg)}
 html [data-glass-ready]:is(button,a){transition-property:color,opacity,translate}
 
 /* UI kit: native action controls, including the no-WebGL fallback. */
@@ -134,24 +133,22 @@ html [data-glass-ready]:is(button,a){transition-property:color,opacity,translate
   font:400 var(--fs-ui)/1.4 var(--sans);color:var(--ink);
 }
 html.dark :is(.nav,.toolbar-popup,.sidebar,.login-page){
-  color-scheme:dark;--glass:rgb(44 44 44/.9);--rail:rgb(31 31 31/.96);
+  color-scheme:dark;--glass:rgb(40 40 40/.95);--rail:rgb(31 31 31/.96);
   --rim:inset 0 1px 1px #ffffff12,0 0 0 1px #ffffff14,0 3px 12px #0003;
 }
 .nav::before{content:"";position:absolute;inset:0 0 -12px;color:var(--bg);background:linear-gradient(currentColor 25%,color-mix(in srgb,currentColor 85%,transparent) 65%,transparent);z-index:-1}
 .nav-in{display:flex;align-items:center;height:100%;padding:var(--sp-2) var(--sp-2) var(--sp-1);gap:var(--sp-2)}
 .nav-in>*{pointer-events:auto}
-.nav-r::before,.nav .menu-btn,.search-lens,.lang-menu,.sidebar{
+.nav-r:not([data-glass-host]),.lang-menu,.sidebar:not([data-glass-host]){
   background:var(--glass);box-shadow:var(--rim);border-radius:var(--pill);
   -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
 }
-.nav-r::before{content:"";position:absolute;inset:0;z-index:-1}
-.nav-r[data-glass-ready]::before{content:none}
-.nav-r{border-radius:var(--pill)}
-.nav-r{isolation:isolate;display:flex;align-items:center;position:relative;margin-inline-start:auto}
+.nav-r{display:flex;align-items:center;position:relative;margin-inline-start:auto;padding:0;height:var(--tap-h)}
+html.dark :is(.nav-r,.nav .menu-btn,.search-lens,.useful-filters){background-color:var(--glass)}
 /* The flex slot stays put; only the lens expands over the adjacent actions. */
 .search{position:relative;flex:1;min-width:0;display:flex;color:var(--mut);container-type:inline-size}
 /* GlassInput's droplet is always on the right. Keep RTL text in the field. */
-.search-lens{direction:ltr;flex:none;width:100%;min-height:var(--tap-h);border:0}
+.search-lens{direction:ltr;flex:none;width:100%;min-height:var(--tap-h)}
 [dir=rtl] .search input{direction:rtl}
 .search input{padding:0;border:0;color:inherit;appearance:none}
 .search input::placeholder{color:var(--mut);opacity:1}
@@ -175,12 +172,12 @@ html.dark :is(.nav,.toolbar-popup,.sidebar,.login-page){
   .search kbd{display:grid;place-items:center;width:22px;height:22px;background:var(--wash);border-radius:6px;font:500 var(--fs-ui)/1 var(--sans)}
 }
 button,input,kbd,summary{font-family:var(--sans);font-size:var(--fs-ui)}
-.icon-btn,.lang-dd>summary{display:grid;place-items:center;flex:none;width:var(--icon-btn);height:var(--icon-btn);padding:0;border:0;border-radius:var(--pill);background:none;color:var(--ink);cursor:pointer;list-style:none}
+.icon-btn,.lang-dd>summary{display:grid;place-items:center;flex:none;width:var(--icon-btn);height:var(--icon-btn);padding:0;border-radius:var(--pill);color:var(--ink);cursor:pointer;list-style:none}
 .nav summary::-webkit-details-marker{display:none}
 .icon-btn svg{width:var(--icon);height:var(--icon);stroke-width:1.75}
 .nav .menu-btn{width:var(--tap-h);height:var(--tap-h)}
 .nav .menu-btn[aria-expanded=true] svg rect{fill:var(--selected)}
-.nav-r :is(.icon-btn,summary){height:var(--tap-h);border:var(--sp-1) solid transparent;background-clip:padding-box;outline-offset:-3px}
+.nav-r :is(.icon-btn,summary){height:var(--tap-h);background:none;box-shadow:none;backdrop-filter:none;border:var(--sp-1) solid transparent;background-clip:padding-box;outline-offset:-3px}
 .nav details[open]>summary,.nav-r .icon-btn[aria-expanded=true]{background-color:var(--selected)}
 .compact-btn svg{grid-area:1/1}
 html:not(.compact) .ico-full{opacity:0;transform:scale(.9,1.5)}
@@ -269,10 +266,10 @@ html.compact .card-expand{display:flex;align-items:baseline;gap:var(--sp-2)}
 .sidebar{
   position:fixed;inset:var(--sp-3) auto var(--sp-3) var(--sp-3);z-index:25;
   width:calc(var(--side-w-open) - var(--sp-6));padding:var(--sp-3) var(--sp-1);
-  border-radius:22px;background:var(--rail);--glass-tint:var(--rail);
+  border-radius:22px;
 }
 /* The lens casts its shadow outside the rail. Only the inset list clips and scrolls. */
-.sidebar[data-glass-ready]{
+.sidebar[data-glass-host]{
   --mut:color-mix(in srgb,var(--ink) 72%,var(--bg));
   --faint:var(--mut);
   --line-soft:color-mix(in srgb,var(--ink) 32%,transparent);
@@ -517,7 +514,7 @@ h1,h2,h3{text-wrap:wrap}
 @media (prefers-reduced-motion:no-preference){
   :root{--theme:.22s cubic-bezier(.4,0,.2,1);--surface:background-color var(--theme),box-shadow var(--theme)}
   .card:not(.in-range){--theme:0s;--control-fade:0s}
-  .book-enter,.doc-head,.stat:not(:has(.skel-stat)),.empty:not([hidden]){animation:ink-in .18s ease-out}
+  .book-enter,.stat:not(:has(.skel-stat)),.empty:not([hidden]){animation:ink-in .18s ease-out}
   .card mark{animation:mark-in .14s ease-out}
   #cnt>span{animation:ink-in .14s ease-out}
   .htlb-actions{animation:ink-in .16s ease-out}
@@ -534,7 +531,7 @@ h1,h2,h3{text-wrap:wrap}
   .sidebar :where(.side-title,.gt,small,.sec-no,i,.hint),.search input,.search input::placeholder,.foot,.foot-legal{transition:color var(--theme)}
   .sidebar,.nav{transition:transform var(--slide),opacity .24s ease-out,var(--surface),color var(--theme)}
   .nav::before{transition:translate var(--slide),color var(--theme)}
-  .nav-r::before,.search-lens:not([data-glass-ready]),.search kbd,.sec-link.all i{transition:var(--surface),color var(--theme)}
+  .search-lens:not([data-glass-ready]),.search kbd,.sec-link.all i{transition:var(--surface),color var(--theme)}
   .search{transition:color var(--theme)}
   @media (min-width:1100px){
     .search{transition:translate var(--slide),width var(--slide),color var(--theme)}
@@ -591,7 +588,7 @@ h1,h2,h3{text-wrap:wrap}
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){
   html :is(.nav,.toolbar-popup,.sidebar,.login-page),html.dark :is(.nav,.toolbar-popup,.sidebar,.login-page){--glass:var(--bg);--rail:var(--bg)}
   .nav::before{background:var(--bg)}
-  .nav-r::before,.nav .menu-btn,.search-lens,.lang-menu,.sidebar{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .nav-r,.nav .menu-btn,.search-lens,.lang-menu,.sidebar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   .nav-r,.nav .menu-btn,.search-lens,.lang-menu,.sidebar{outline:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){

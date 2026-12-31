@@ -44,6 +44,7 @@ def test_kit_keeps_features_and_optional_webgl_separate():
                 assert module in {
                     "controls/Checkbox",
                     "glass-button",
+                    "glass-button-group",
                     "glass-card",
                     "glass-dropdown-menu",
                     "glass-input",

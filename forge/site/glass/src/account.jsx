@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ActionButton, Button, ProviderIcon, useTheme } from './ui/index.js';
+import { ActionButton, Button, ButtonGroup, ButtonGroupItem, ProviderIcon, useTheme } from './ui/index.js';
 
 function Login({ api, t, destination }) {
   const [dev, setDev] = useState(false);
@@ -62,7 +62,7 @@ function Login({ api, t, destination }) {
     <p className="login-hint" id="login-hint">{t.hint}</p>
     <div className="login-actions" role="group" aria-labelledby="login-title">
       {providers.map(provider => (
-        <ActionButton key={provider} primary={provider === 'github'} id={`login-${provider}`} className="login-provider"
+        <ActionButton key={provider} id={`login-${provider}`} className="login-provider"
           disabled={!!pending} aria-busy={pending?.provider === provider}
           onClick={event => { void signIn(provider, event.currentTarget); }}>
           {provider !== 'dev' && <span className="login-provider-icon" aria-hidden="true"><ProviderIcon name={provider} /></span>}
@@ -73,7 +73,7 @@ function Login({ api, t, destination }) {
     <div className="login-feedback">
       <p className="login-status" id="login-status" role="status"
         data-tone={pending ? 'busy' : error ? 'error' : 'idle'}>{pending ? t.working : error}</p>
-      {pending?.cancellable && <Button glass id="login-cancel" ref={cancel} onClick={stop}>{t.cancel}</Button>}
+      {pending?.cancellable && <ActionButton id="login-cancel" ref={cancel} onClick={stop}>{t.cancel}</ActionButton>}
     </div>
   </>;
 }
@@ -81,7 +81,15 @@ function Login({ api, t, destination }) {
 function Ratings({ api, lang, t }) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState(() => {
+    const saved = history.state?.ratingsFilter;
+    return saved === 'like' || saved === 'dislike' ? saved : 'all';
+  });
+
+  function selectFilter(vote) {
+    setFilter(vote);
+    history.replaceState({ ...history.state, ratingsFilter: vote }, '');
+  }
 
   useEffect(() => {
     if (!api.signedIn()) {
@@ -110,16 +118,16 @@ function Ratings({ api, lang, t }) {
   const visible = filter === 'all' ? items : items.filter(item => item.vote === filter);
   return <>
     <h1 id="useful-title">{t.title}</h1>
-    {items.length > 0 && <div className="useful-filters" role="group" aria-labelledby="useful-title">
+    {items.length > 0 && <ButtonGroup className="useful-filters" size="lg" aria-labelledby="useful-title">
       {Object.entries(counts).map(([vote, count]) => (
-        <Button key={vote} glass data-filter={vote} aria-pressed={filter === vote}
-          aria-label={t[vote]} aria-describedby={`count-${vote}`} onClick={() => setFilter(vote)}>
+        <ButtonGroupItem key={vote} data-filter={vote} aria-pressed={filter === vote}
+          aria-label={t[vote]} aria-describedby={`count-${vote}`} onClick={() => selectFilter(vote)}>
           {t[vote]}<span id={`count-${vote}`}>{count}</span>
-        </Button>
+        </ButtonGroupItem>
       ))}
-    </div>}
+    </ButtonGroup>}
     <p id="useful-status" role="status">{!result ? t.loading : error ? t.error : ''}</p>
-    {error && <Button glass id="useful-retry" onClick={retry}>{t.retry}</Button>}
+    {error && <ActionButton id="useful-retry" onClick={retry}>{t.retry}</ActionButton>}
     <ul className="useful-list" id="useful-list" aria-busy={!result} hidden={!!result && !visible.length}>
       {visible.map(({ entryId, vote }) => (
         <li key={entryId} data-vote={vote}>
@@ -132,62 +140,26 @@ function Ratings({ api, lang, t }) {
   </>;
 }
 
-function safeNext(value) {
-  if (!value) return null;
-  try {
-    const url = new URL(value, location.origin);
-    if (url.origin === location.origin && url.protocol === location.protocol &&
-        url.pathname !== location.pathname) return url;
-  } catch { /* Malformed next: use the public book instead. */ }
-  return null;
-}
-
-function accountLanguage(strings, query, next) {
-  let saved;
-  try { saved = localStorage.getItem('htlb-lang'); } catch { /* Storage may be disabled. */ }
-  const candidates = [next?.pathname.split('/')[1], next?.searchParams.get('lang'),
-    query.get('lang'), saved, navigator.language.slice(0, 2)];
-  return candidates.map(code => code?.toLowerCase()).find(code => Object.hasOwn(strings, code)) || 'en';
-}
-
-function AccountPage({ page, strings }) {
+export default function Account() {
+  useTheme();
   const api = window.HTLBInteractive;
-  const query = new URLSearchParams(location.search);
-  const next = page === 'login' ? safeNext(query.get('next')) : null;
-  const lang = accountLanguage(strings, query, next);
-  const t = strings[lang];
-  const back = next?.pathname.split('/')[1] === lang ? next.href : `../${lang}/`;
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const { page, lang, dir, back, t, destination } = window.__HTLB_ACCOUNT__;
   const disabled = page !== 'privacy' && !api?.enabled;
   useLayoutEffect(() => {
     if (disabled) location.replace('../en/');
-    if (page === 'privacy') return; // The policy itself is in English.
-    window.__HTLB_LANG__ = lang;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = dir;
-    document.title = `${t.title} · HowToLiveBetter`;
-  }, [disabled, page, lang, dir, t]);
+  }, [disabled]);
   if (disabled) return null;
 
-  const header = createPortal(
-    <Button glass asChild>
-      <a id={`${page}-back`} className="login-back" href={back} lang={lang} dir={dir}>{t.back}</a>
-    </Button>, document.querySelector('.account-header'));
+  const header = <Button glass asChild>
+    <a id={`${page}-back`} className="login-back" href={back} lang={lang} dir={dir}>{t.back}</a>
+  </Button>;
   if (page === 'privacy') return header;
   return <>
     {header}
     {createPortal(page === 'login'
-      ? <Login api={api} t={t} destination={next?.href || back} />
+      ? <Login api={api} t={t} destination={destination} />
       : <Ratings api={api} lang={lang} t={t} />, document.querySelector('.login-main'))}
     {createPortal(<a id="privacy-link" href={`../privacy/?lang=${lang}`}>{t.privacyLink}</a>,
       document.querySelector('.foot-legal'))}
   </>;
-}
-
-export default function Account() {
-  useTheme();
-  if (window.LOGIN_I18N) return <AccountPage page="login" strings={window.LOGIN_I18N} />;
-  if (window.USEFUL_I18N) return <AccountPage page="useful" strings={window.USEFUL_I18N} />;
-  if (window.PRIVACY_I18N) return <AccountPage page="privacy" strings={window.PRIVACY_I18N} />;
-  return null;
 }

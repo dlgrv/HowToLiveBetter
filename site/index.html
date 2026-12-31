@@ -117,7 +117,9 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
   if (mode !== 'light' && mode !== 'dark') mode = 'system';
   root.dataset.preference = mode;
   root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
-  try { if (localStorage.getItem('htlb-side') === 'collapsed') root.classList.add('side-collapsed'); } catch (e) {}
+  var side;
+  try { side = localStorage.getItem('htlb-side'); } catch (e) {}
+  root.classList.toggle('side-collapsed', side !== 'open');
   try { if (localStorage.getItem('htlb-compact') === '1') root.classList.add('compact'); } catch (e) {}
 })();
 </script>
@@ -135,20 +137,29 @@ if (window.__HTLB_LANG__){
   window.__HTLB_README__ = {controller, response};
 }
 </script>
-<link rel="stylesheet" href="/assets/ui-v8/controls.css">
+<link rel="stylesheet" href="/assets/ui-v8/controls.css?v=11">
 <link rel="stylesheet" href="assets/v2.css">
 </head>
 <body>
 <div id="book">
+  <script>
+    {
+      const shell = document.currentScript.parentElement;
+      shell.dataset.starting = window.__HTLB_LANG__ ? 'locale' : 'router';
+      document.addEventListener('DOMContentLoaded', () => { delete shell.dataset.starting; });
+    }
+  </script>
   <style>
-    /* Static navigation until the interactive book mounts. */
-    #book{display:flex;flex-direction:column;--column-shift:0px;--side-w:0px}
-    .resuming .doc-head{visibility:visible}
+    #book[data-starting=router],#book[data-starting] :is(.nav,#sidebar,.foot-legal){display:none}
+    #book:not([data-starting]){display:flex;flex-direction:column;--column-shift:0px;--side-w:0px}
+    .resuming #book:not([data-starting]) .doc-head{visibility:visible}
+    #book .skel{display:none}
+    .resuming #book[data-starting=locale] .skel{display:block}
     .nav{position:relative}
     .nav-in{justify-content:flex-end}
     #lang .lang-menu{inset-inline:auto 0}
     @media (min-width:1100px){[dir=rtl] #lang .lang-menu{inset-inline:0 auto}}
-    main.content{padding:1rem}
+    #book:not([data-starting]) main.content{padding:1rem}
     .content>.doc{padding-block-end:0}
     .doc-head,.doc .foot-legal{margin:0}
     #sidebar{order:1;position:static;transform:none;opacity:1;width:calc(100% - 2rem);max-width:var(--measure);margin:0 auto 1rem;padding:.5rem}
@@ -211,6 +222,17 @@ if (window.__HTLB_LANG__){
 </aside>
 <main class="content">
   <div class="doc">
+    <div class="skel" aria-hidden="true">
+      <div class="skel-sec">
+        <div class="skel-h"><i class="skel-bar" style="width:42%"></i><i class="skel-bar skel-bar-sm" style="width:3.5rem"></i></div>
+        <div class="skel-card">
+          <i class="skel-bar" style="width:72%"></i>
+          <i class="skel-bar skel-bar-body"></i><i class="skel-bar skel-bar-body" style="width:88%"></i>
+          <div><i class="skel-bar skel-bar-sm" style="width:5rem;margin-block:var(--sp-3) var(--sp-2)"></i><i class="skel-bar skel-bar-body" style="width:92%"></i></div>
+          <div><i class="skel-bar skel-bar-sm" style="width:5rem;margin-block:var(--sp-3) var(--sp-2)"></i><i class="skel-bar skel-bar-body" style="width:78%"></i></div>
+        </div>
+      </div>
+    </div>
     <div class="doc-head">
       <h1>The Best-Value Life Guide</h1>
       <p>Every recommendation answers two questions: what it costs — and what it buys back.</p>
@@ -508,6 +530,6 @@ window.I18N = {
 </script>
 <script>window.__HTLB_API__=window.__HTLB_API__||'https://api.dlgrv.com/api/htlb/v1';window.__HTLB_PB__=window.__HTLB_PB__||'https://api.dlgrv.com';</script>
 <script src="assets/interactive.js?v=8"></script>
-<script type="module" src="/assets/app.min.js?v=9"></script>
+<script type="module" src="/assets/app.min.js?v=12"></script>
 </body>
 </html>

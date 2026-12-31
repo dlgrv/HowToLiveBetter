@@ -207,7 +207,7 @@ export function searchTerms(q){
   return q.toLowerCase().split(/\s+/).filter(Boolean);
 }
 
-export function matchedIds(sections, state){
+export function matchedIds(sections, state, updates){
   const terms = searchTerms(state.q);
   const active = ENTRY_DIMS.filter(d => state[d].size);
   const ids = new Set();
@@ -215,7 +215,7 @@ export function matchedIds(sections, state){
     if (active.some(d => !state[d].has(e[d]))) continue;
     if (state.dispute && !e.dispute) continue;
     if (state.todo && !e.todo) continue;
-    if (state.upd.size && !updMatch(e, state.upd, state.days)) continue;
+    if (state.upd.size && !updMatch({ upd: updates?.[e.id] }, state.upd, state.days)) continue;
     if (state.sit.size && !sitMatch(e, state.sit)) continue;
     if (!terms.every(t => e.hay.includes(t))) continue;
     ids.add(e.id);

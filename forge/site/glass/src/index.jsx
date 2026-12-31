@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActionButton, Surface, Tooltip, afterMotion, desktop, reducedMotion, savePreference, useMedia, useTooltip,
+  ActionButton, Panel, Tooltip, afterMotion, desktop, reducedMotion, savePreference, useMedia, useTooltip,
 } from './ui/index.js';
 import { Diagnostics } from './diagnostics.jsx';
 import { Toolbar } from './toolbar.jsx';
 import { Sidebar } from './sidebar.jsx';
-import { Book } from './cards.jsx';
+import { Book, Updates } from './cards.jsx';
 import { SelfCheck } from './selfcheck.jsx';
 import { usePosition } from './position.js';
 import { initialState, matchedIds, parseGlossary, parseReadme, writeUrl } from './model.js';
@@ -29,12 +29,13 @@ async function loadBook(controller, readme) {
   const md = await text(languages.readmes[lang], readme).finally(() => clearTimeout(timeout));
   const files = [...new Set(Array.from(md.matchAll(/\]\((book\/[^)]+\.md)\)/g), m => m[1]))].sort();
   if (!files.length) throw new Error('empty');
-  const updates = fetch(base + 'updates.json', options)
-    .then(res => res.ok ? res.json() : null).catch(() => null);
   // Parse each chapter as it arrives. Promise.all preserves the sorted file order.
   let parseMs = 0;
   const chapters = await Promise.all(files.map(async file => {
-    const chapter = await text(file);
+    const chapter = await text(file).catch(error => {
+      if (!(error instanceof TypeError) || controller.signal.aborted) throw error;
+      return text(file);
+    });
     const start = diagnostics && performance.now();
     const parsed = parseReadme(chapter);
     if (diagnostics) parseMs += performance.now() - start;
@@ -45,9 +46,26 @@ async function loadBook(controller, readme) {
   if (!sections.length) throw new Error('empty');
   const glossary = parseGlossary(md);
   if (diagnostics) parseMs += performance.now() - start;
-  const items = (await updates)?.items;
-  if (items) for (const { entries } of sections) for (const e of entries) e.upd = items[e.id] || null;
   return { sections, fileCount: files.length, glossary, parseMs };
+}
+
+function useUpdates() {
+  const [items, setItems] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    let active = true;
+    fetch(base + 'updates.json', { cache: 'no-cache', signal: controller.signal })
+      .then(res => res.ok ? res.json() : null).catch(() => null)
+      .then(feed => {
+        if (!active) return;
+        const entries = Object.entries(feed?.items || {});
+        setItems(Object.fromEntries(entries.map(([id, item]) => [id.replace(/^0/, ''), item])));
+      })
+      .finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, []);
+  return items;
 }
 
 function useBook() {
@@ -116,9 +134,6 @@ function Introduction({ total, count, loading, error }) {
   </div>;
 }
 
-// A new optics object tells the glass renderer to redraw the whole sidebar.
-const sidebarOptics = { frostEdge: 0.35, shadowFlush: true };
-
 function SidebarPanel({ open, drawer, children }) {
   // Keep the lens until the slide out finishes, including mid-slide reversals.
   const [closing, setClosing] = useState(open);
@@ -127,14 +142,8 @@ function SidebarPanel({ open, drawer, children }) {
     const slide = document.getElementById('sidebar').getAnimations().find(a => a.transitionProperty === 'transform');
     return afterMotion(slide ? [slide] : [], () => setClosing(false));
   }, [open]);
-  // Shade the rim independently of viewport height; a full-height lens otherwise
-  // reserves nearly another screen of canvas for its shadow.
-  const glass = (open || closing) && {
-    bar: true, restHeight: 84, blur: 13, tint: 0.62, flash: 0,
-    except: '.nav,.backdrop,.pop', optics: sidebarOptics,
-  };
-  return <Surface as="aside" glass={glass} className={drawer ? 'sidebar open' : 'sidebar'}
-    id="sidebar" data-nosnippet="" inert={!open}>{children}</Surface>;
+  return <Panel role="complementary" active={open || closing} className={drawer ? 'sidebar open' : 'sidebar'}
+    surface="liquid" tint={0.85} blur={12} id="sidebar" data-nosnippet="" inert={!open}>{children}</Panel>;
 }
 
 export default function Index({ fallback }) {
@@ -150,8 +159,11 @@ export default function Index({ fallback }) {
   const wide = useMedia(desktop);
   const open = wide ? !collapsed : drawer;
   const started = diagnostics && performance.now();
-  const matching = useMemo(() => matchedIds(sections, state), [sections, state]);
-  const position = usePosition({ sections, state, matching, lang, compact });
+  const updates = useUpdates();
+  const freshness = state.upd.size ? updates : undefined;
+  const matching = useMemo(() => matchedIds(sections, state, freshness), [sections, state, freshness]);
+  const waiting = !!sections.length && freshness === null;
+  const position = usePosition({ sections, state, matching, lang, compact, waiting });
   const total = sections.reduce((n, section) => n + section.entries.length, 0);
   const checking = state.mode === 'selfcheck' && total > 0;
   const pendingJump = useRef(null);
@@ -245,16 +257,19 @@ export default function Index({ fallback }) {
     <main className="content">
       <div className="doc">
         {resuming && bars}
-        <Introduction total={total} count={matching.size} loading={loading} error={error} />
+        <Introduction total={total} count={matching.size} loading={loading || waiting} error={error} />
         <div className="load-slot">
           {!resuming && bars}
-          <div id="list" hidden={checking} aria-busy={loading} className={entering ? 'book-enter' : undefined}
+          <div id="list" hidden={checking} aria-busy={loading || waiting} className={entering ? 'book-enter' : undefined}
             onClick={showTerm} onKeyDown={e => { if (e.key === 'Enter') showTerm(e); }}>
             {error && <div className="status" id="status" role="alert">{t.errLoad(error.message)}</div>}
-            {!!total && !matching.size && <div className="empty" id="empty">{t.empty}
+            {!!total && !matching.size && <div className="empty" id={waiting ? 'pending-updates' : 'empty'}>
+              {waiting ? t.loading : t.empty}
               <div><ActionButton id="reset2" onClick={reset}>{t.reset}</ActionButton></div>
             </div>}
-            {!!sections.length && <Cards query={state.q} {...{ sections, t, matching, compact, glossary, lang }} />}
+            {!!sections.length && !waiting && <Updates value={updates}>
+              <Cards query={state.q} {...{ sections, t, matching, compact, glossary, lang }} />
+            </Updates>}
           </div>
         </div>
         {checking && <SelfCheck sections={sections} t={t} lang={lang} onExit={onExit} />}

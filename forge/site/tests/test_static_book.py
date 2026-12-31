@@ -8,7 +8,7 @@ from forge.site import pages_artifact
 
 ROOT = Path(default_root())
 HOST = "https://book.dlgrv.com"
-CONTROLS = '<link rel="stylesheet" href="/assets/ui-v8/controls.css">'
+CONTROLS = '<link rel="stylesheet" href="/assets/ui-v8/controls.css?v=11">'
 
 
 def test_controls_styles_precede_the_page_skin():

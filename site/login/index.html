@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · HowToLiveBetter</title>
+<meta name="description" content="Sign in to keep your ratings and find them on any device.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/ui-v8/controls.css">
-<link rel="stylesheet" href="../assets/v2.css?v=8">
-<link rel="stylesheet" href="../assets/account.css?v=8">
-<script type="module" src="/assets/app.min.js?v=8"></script>
+<link rel="stylesheet" href="/assets/ui-v8/controls.css?v=11">
+<link rel="stylesheet" href="../assets/v2.css?v=10">
+<link rel="stylesheet" href="../assets/account.css?v=10">
+<script type="module" src="/assets/app.min.js?v=12"></script>
 <script>
 window.__HTLB_BASE__ = '../';
 (function () {
@@ -24,12 +25,6 @@ window.__HTLB_BASE__ = '../';
 </script>
 </head>
 <body class="login-page">
-  <header class="account-header">
-    <noscript><a class="login-back" href="../en/">Back to the book</a></noscript>
-  </header>
-  <main class="login-main login-panel"></main>
-  <p class="foot-legal"><noscript><a href="../privacy/">Privacy</a></noscript></p>
-
 <script>
 window.__HTLB_API__ = 'https://api.dlgrv.com/api/htlb/v1';
 window.__HTLB_PB__ = 'https://api.dlgrv.com';
@@ -128,6 +123,43 @@ window.LOGIN_I18N = {
   }
 };
 </script>
+  <header class="account-header">
+    <a class="login-back" href="../en/">Back to the book</a>
+    <script data-account-init>
+{
+  const link = document.currentScript.previousElementSibling;
+  const strings = window.LOGIN_I18N || window.USEFUL_I18N || window.PRIVACY_I18N;
+  const query = new URLSearchParams(location.search);
+  const target = window.LOGIN_I18N && query.get('next');
+  let next, saved;
+  if (target) {
+    try {
+      const url = new URL(target, location.origin);
+      if (url.origin === location.origin && url.protocol === location.protocol &&
+          url.pathname !== location.pathname) next = url;
+    } catch {}
+  }
+  try { saved = localStorage.getItem('htlb-lang'); } catch {}
+  const pathLang = next?.pathname.split('/')[1];
+  const candidates = [pathLang, next?.searchParams.get('lang'), query.get('lang'), saved, navigator.language.slice(0, 2)];
+  const lang = candidates.map(code => code?.toLowerCase()).find(code => Object.hasOwn(strings, code)) || 'en';
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const back = pathLang === lang ? next.href : `../${lang}/`;
+  const t = strings[lang];
+  Object.assign(link, { lang, dir, href: back, textContent: t.back });
+  if (!window.PRIVACY_I18N) {
+    window.__HTLB_LANG__ = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dir;
+    document.title = `${t.title} · HowToLiveBetter`;
+  }
+  const page = window.LOGIN_I18N ? 'login' : window.USEFUL_I18N ? 'useful' : 'privacy';
+  window.__HTLB_ACCOUNT__ = { page, lang, dir, back, t, destination: next?.href || back };
+}
+</script>
+  </header>
+  <main class="login-main login-panel"></main>
+  <p class="foot-legal"><noscript><a href="../privacy/">Privacy</a></noscript></p>
 <script src="../assets/interactive.js?v=8"></script>
 </body>
 </html>

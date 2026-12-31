@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import {
-  ChoiceMenu, Icon, IconButton, Menu, MenuLink, Search, Surface, desktop, phone, savePreference, useMedia, useMenus, useTheme,
+  ButtonGroup, ButtonGroupItem, ChoiceMenu, Icon, IconButton, Menu, MenuLink, ProviderIcon, Search,
+  desktop, phone, savePreference, useMedia, useMenus, useTheme,
 } from './ui/index.js';
 import { plainClick } from './model.js';
 import { AccountMenu, useAccount } from './votes.jsx';
@@ -74,7 +75,7 @@ const Actions = memo(function Actions({ t, lang, languages, compact, toggleCompa
   }, [close, input]);
 
   return (
-    <Surface className="nav-r" glass={{ bar: true }}>
+    <ButtonGroup className="nav-r" aria-label={t.title}>
       <Menu menus={menus} className="lang-dd" id="lang" label={t.ddTitle}
         listProps={{ className: 'editions', dir: 'ltr' }} trigger={<>
           <span id="lang-label">{languages.shortLabels[lang] || lang.toUpperCase()}</span>
@@ -87,21 +88,24 @@ const Actions = memo(function Actions({ t, lang, languages, compact, toggleCompa
           </MenuLink>
         ))}
       </Menu>
-      <IconButton className="compact-btn" id="compact" aria-pressed={compact} label={compactLabel} onClick={toggleCompact}>
+      <ButtonGroupItem className="icon-btn compact-btn" id="compact" aria-pressed={compact}
+        title={compactLabel} aria-label={compactLabel} onClick={toggleCompact}>
         <Icon className="ico-compact" name="compact" />
         <Icon className="ico-full" name="full" />
-      </IconButton>
+      </ButtonGroupItem>
       <ThemeMenu menus={menus} t={t} />
-      <a className="icon-btn ic-gh" href="https://github.com/dlgrv/HowToLiveBetter" target="_blank"
-         rel="noopener" title={t.ghTitle} aria-label="GitHub">
-        <Icon name="github" />
-      </a>
+      <ButtonGroupItem asChild>
+        <a className="icon-btn ic-gh" href="https://github.com/dlgrv/HowToLiveBetter" target="_blank"
+           rel="noopener" title={t.ghTitle} aria-label="GitHub">
+          <ProviderIcon name="github" />
+        </a>
+      </ButtonGroupItem>
       <Menu menus={menus} actions id="account" className="account-dd" label={accountLabel}
         panelClass="account-menu" listProps={{ className: 'account-actions' }} trigger={<Icon name="account" />}
         data-signed-in={signedIn ? '1' : '0'} hidden={!window.HTLBInteractive?.enabled}>
         <AccountMenu t={t} />
       </Menu>
-    </Surface>
+    </ButtonGroup>
   );
 });
 
