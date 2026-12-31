@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -56,10 +57,89 @@ def validate(site):
     return keys[0].stem, pages
 
 
-def publish(root, site, sha, previous, tip):
+JOURNAL = ".htlb-cutover.json"
+RELEASE = re.compile(r"[0-9]{8}T[0-9]{6}Z(?:-[a-f0-9]{40})?")
+
+
+def sync_dir(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def check_https(site):
+    for route in ("/", "/en/"):
+        response = subprocess.check_output(
+            [
+                "curl",
+                "-qfsS",
+                "--noproxy",
+                "*",
+                "--resolve",
+                f"{HOST}:443:127.0.0.1",
+                "--max-time",
+                "10",
+                "--write-out",
+                "%{http_code}",
+                ORIGIN + route,
+            ],
+            timeout=15,
+        )
+        if response != (site / route[1:] / "index.html").read_bytes() + b"200":
+            raise ValueError(f"unexpected local HTTPS response for {route}")
+
+
+def current_name(root):
+    link = root / "current"
+    target = link.resolve()
+    releases = root / "releases"
+    if (
+        releases.is_symlink()
+        or not link.is_symlink()
+        or target.parent != releases
+        or not target.is_dir()
+    ):
+        raise ValueError("current changed or invalid")
+    return target.name
+
+
+def recover(root):
+    # The timer serializes this with publish(). Never overwrite a manual switch.
+    journal = root / JOURNAL
+    if journal.is_symlink():
+        raise ValueError("unsafe cutover journal")
+    if not journal.exists():
+        return
+    previous, candidate = json.loads(journal.read_bytes())
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", previous) or not RELEASE.fullmatch(candidate):
+        raise ValueError("invalid cutover journal")
+    target = root / "releases" / previous
+    current = current_name(root)
+    if target.is_symlink() or not target.is_dir() or current not in (candidate, previous):
+        raise ValueError("unexpected release during recovery")
+    if current == candidate:
+        with TemporaryDirectory(dir=root) as temp:
+            link = Path(temp) / "restore"
+            link.symlink_to(target)
+            link.replace(root / "current")
+        sync_dir(root)
+        print(f"Rolled back book to {previous}", flush=True)
+    journal.unlink()
+    sync_dir(root)
+
+
+def publish(root, site, sha, previous, tip, probe=None):
     releases = root / "releases"
     current = root / "current"
-    if not re.fullmatch("[0-9a-f]{40}", sha) or releases.is_symlink() or site.is_symlink():
+    journal = root / JOURNAL
+    if (
+        not re.fullmatch("[0-9a-f]{40}", sha)
+        or not re.fullmatch(r"[A-Za-z0-9_-]+", previous)
+        or releases.is_symlink()
+        or site.is_symlink()
+    ):
         raise ValueError("unsafe release path")
     name = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-") + sha
     with TemporaryDirectory(dir=releases) as temp:
@@ -70,10 +150,27 @@ def publish(root, site, sha, previous, tip):
         link.symlink_to(releases / name)
         if tip() != sha:
             raise ValueError("main changed during build")
-        if current.resolve() != releases / previous or not current.is_symlink():
+        if current_name(root) != previous:
             raise ValueError("current changed during build")
         stage.rename(releases / name)
-        link.replace(current)
+        sync_dir(releases)
+        intent = Path(temp) / "intent"
+        with intent.open("x") as f:
+            json.dump([previous, name], f)
+            f.flush()
+            os.fsync(f.fileno())
+        journal.hardlink_to(intent)
+        sync_dir(root)
+        try:
+            link.replace(current)
+            sync_dir(root)
+            if probe:
+                probe(releases / name)
+        except Exception:
+            recover(root)
+            raise
+        journal.unlink()
+        sync_dir(root)
     print(f"Published {name}, previous {previous}", flush=True)
     return key, pages
 
@@ -127,17 +224,21 @@ def prune(root, previous):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["plan"]:
-        active = (ROOT / "current").resolve(strict=True)
-        if active.parent != ROOT / "releases" or not re.fullmatch(
-            r"\d{8}T\d{6}Z(?:-[a-f0-9]{40})?", active.name
-        ):
+    if sys.argv[1:] == ["recover"]:
+        recover(ROOT)
+    elif len(sys.argv) == 3 and sys.argv[1] == "validate":
+        validate(Path(sys.argv[2]))
+    elif sys.argv[1:] == ["plan"]:
+        active = current_name(ROOT)
+        if not RELEASE.fullmatch(active):
             sys.exit("Unexpected current release")
         revision = main_sha()
-        if pending(active.name, revision):
-            print(revision, active.name, REMOTE)
+        if pending(active, revision):
+            print(revision, active, REMOTE)
     else:
         _, output, revision, old_name = sys.argv
-        result = publish(ROOT, Path(output), revision, old_name, main_sha)
+        if not RELEASE.fullmatch(old_name):
+            sys.exit("Unexpected previous release")
+        result = publish(ROOT, Path(output), revision, old_name, main_sha, check_https)
         notify(ROOT / "releases" / old_name, *result)
         prune(ROOT, old_name)

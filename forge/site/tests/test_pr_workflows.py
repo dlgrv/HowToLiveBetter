@@ -14,11 +14,18 @@ def workflow(name):
     return config
 
 
-def test_static_ci_runs_only_on_prs_and_keeps_api_checks():
+def test_hosted_ci_checks_prs_but_only_main_pushes_upload_releases():
     ci = workflow("ci.yml")
-    assert set(ci["on"]) == {"pull_request"}
-    assert ci["on"]["pull_request"]["branches"] == ["main"]
-    assert {"test", "quality", "api"} <= ci["jobs"].keys()
+    assert ci["on"] == {event: {"branches": ["main"]} for event in ("pull_request", "push")}
+    assert set(ci["jobs"]) == {"test", "quality", "api"}
+    assert not (WORKFLOWS / "deploy-api.yml").exists()
+    for job, kind in (("test", "site"), ("api", "api")):
+        steps = ci["jobs"][job]["steps"]
+        (upload,) = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact@")]
+        assert upload["if"] == "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+        assert upload["with"]["name"] == kind + "-${{ github.sha }}-${{ github.run_attempt }}"
+        assert upload["with"]["if-no-files-found"] == "error"
+    assert "npm run build" in str(ci["jobs"]["test"])
 
 
 @pytest.mark.parametrize("name", ["ci.yml", "ebooks.yml"])

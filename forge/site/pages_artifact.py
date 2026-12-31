@@ -96,7 +96,7 @@ def main() -> int:
     # Per-item add/change feed for the site "fresh" chips (needs full git history).
     write_updates(OUT, ROOT)
 
-    # IndexNow key: must be served from the docroot root (deploy-book.sh pings
+    # IndexNow key: must be served from the docroot root (the publisher pings
     # keyLocation=https://book.dlgrv.com/<key>.txt).
     for key_file in sorted(glob.glob(os.path.join(ROOT, "deploy", "indexnow", "*.txt"))):
         shutil.copy2(key_file, os.path.join(OUT, os.path.basename(key_file)))
