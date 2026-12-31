@@ -1,11 +1,15 @@
 name: test
-# Unit + integration tests for the translation pipeline.
+# Verify PRs and publish immutable build inputs only from main. No VPS access.
 
 on:
   pull_request:
     branches: [main]
-    paths-ignore:
-      - 'README*.md'
+  push:
+    branches: [main]
+
+concurrency:
+  group: htlb-test-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -30,6 +34,7 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
       - name: Commit message style
+        if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -97,6 +102,15 @@ jobs:
           grep -vE '^\s*(#|$)' docs/.retranslate-pending || true
           exit 0
 
+      - name: Upload verified book
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: site-${{ github.sha }}-${{ github.run_attempt }}
+          path: .publish/
+          if-no-files-found: error
+          retention-days: 5
+
   quality:
     runs-on: ubuntu-latest
     env:
@@ -133,5 +147,18 @@ jobs:
         run: cd .. && make api-lint
       - name: Test
         run: cd .. && make api-test
-      - name: Build
-        run: CGO_ENABLED=0 go build -o /tmp/htlb-api ./cmd/htlb-api
+      - name: Build Linux API and record source identities
+        working-directory: .
+        run: |
+          make api-build
+          git rev-parse HEAD HEAD:api HEAD:api/internal/migrations HEAD:api/go.mod HEAD:api/go.sum > api/bin/revision
+      - name: Upload verified API
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: api-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            api/bin/htlb-api
+            api/bin/revision
+          if-no-files-found: error
+          retention-days: 5

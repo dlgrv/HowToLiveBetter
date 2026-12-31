@@ -112,6 +112,69 @@ def test_release_is_atomic_and_preserves_previous(release):
     assert old.is_dir()
 
 
+@pytest.mark.parametrize("last_response", [b"content200", b"different200", b"content302"])
+def test_verify_local_https_or_rollback(release, monkeypatch, last_response):
+    from deploy.book import publish as book
+
+    root, site, old = release
+    sha = "b" * 40
+    urls = []
+
+    def curl(args, *, timeout):
+        assert args[0] == "curl"
+        assert args[args.index("--resolve") + 1] == "book.dlgrv.com:443:127.0.0.1"
+        assert args[args.index("--noproxy") + 1] == "*"
+        assert timeout > 0
+        urls.append(args[-1])
+        assert book.current_name(root).endswith(sha)
+        assert (root / book.JOURNAL).is_file()
+        return b"content200" if len(urls) == 1 else last_response
+
+    monkeypatch.setattr(book.subprocess, "check_output", curl)
+    if last_response == b"content200":
+        book.publish(root, site, sha, old.name, lambda: sha, book.check_https)
+        assert book.current_name(root).endswith(sha)
+    else:
+        with pytest.raises(ValueError, match="unexpected local HTTPS"):
+            book.publish(root, site, sha, old.name, lambda: sha, book.check_https)
+        assert book.current_name(root) == old.name
+    assert urls == ["https://book.dlgrv.com/", "https://book.dlgrv.com/en/"]
+    assert not (root / book.JOURNAL).exists()
+
+
+def test_recover_interrupted_book_switch(release):
+    from deploy.book import publish as book
+
+    root, site, old = release
+    sha = "b" * 40
+
+    def interrupt(_site):
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        book.publish(root, site, sha, old.name, lambda: sha, interrupt)
+    assert book.current_name(root).endswith(sha)
+    assert (root / book.JOURNAL).exists()
+    book.recover(root)
+    book.recover(root)
+    assert book.current_name(root) == old.name
+    assert not (root / book.JOURNAL).exists()
+
+
+def test_recover_preserves_manual_switch_and_rejects_unsafe_target(release):
+    from deploy.book import publish as book
+
+    root, _, old = release
+    journal = root / book.JOURNAL
+    (old.parent / "manual").mkdir()
+    for target in ("../outside", "missing", "manual"):
+        journal.write_text(json.dumps([target, "20261228T131000Z-" + "b" * 40]))
+        with pytest.raises(ValueError, match=r"journal|recovery"):
+            book.recover(root)
+        assert book.current_name(root) == old.name
+        assert journal.exists()
+
+
 def test_timer_only_builds_changed_main():
     from deploy.book.publish import pending
 

@@ -47,7 +47,7 @@ GitHub compare `eternity4719:main...main`: `behind_by` = upstream commits not ye
 
 **Publish path:** digest → `translate/runs/active/<lang>/<NN>/` → assemble → verify → `book/<lang>/`.
 
-Local preview: `make serve` → http://127.0.0.1:8000/en/. Deploy: GitHub Actions Pages job after workflow `test` succeeds on `main`.
+Local preview: `make serve` → http://127.0.0.1:8000/en/. Deploy: [hosted builds and VPS delivery](docs/pipeline/deploy-book-api.md); Pages serves only the redirect.
 ## Locales
 
 - Registry: [translate/langs.json](translate/langs.json)
@@ -76,7 +76,7 @@ Full checklist: [docs/pipeline/add-chapter.md](docs/pipeline/add-chapter.md). Su
 - **Tool output contracts:** `--json` → structured stdout. Exit codes: 0=pass, 1=FAIL, 2=WARN.
 - **Commit policy:** publication only through MR + squash-merge to `main`. No direct pushes.
 - **Commit messages:** English Conventional Commits only — enforced by `.githooks/commit-msg` and CI on PRs. Run `make hooks` once after clone.
-- **Code quality stack** (config in `pyproject.toml` / `.yamllint.yaml`): **Ruff** (Python lint+format), **djlint** (`forge/og/*.html`, lint `site/index.html`), **yamllint**, **shellcheck** (`translate/llm/translate-wave.sh`). Commands: `make format`, `make lint`. Requires Python **≥3.11** venv and `shellcheck` on PATH. `.githooks/pre-commit` runs `make lint` + `make check-content`; `.githooks/pre-push` runs `make test` + `make check-content`, except a push that only changes root `README*.md` (same skip as the `test` and `ebooks` workflows; Pages deploys only after `test` succeeds). Full GitHub replica: `make ci` before push if hooks are not installed.
+- **Code quality stack** (config in `pyproject.toml` / `.yamllint.yaml`): **Ruff** (Python lint+format), **djlint** (`forge/og/*.html`, lint `site/index.html`), **yamllint**, **shellcheck** (`translate/llm/translate-wave.sh`). Commands: `make format`, `make lint`. Requires Python **≥3.11** venv and `shellcheck` on PATH. `.githooks/pre-commit` runs `make lint` + `make check-content`; `.githooks/pre-push` runs `make test` + `make check-content`, except a push that only changes root `README*.md` (hosted `test` also checks README changes because they ship with the site). Full GitHub replica: `make ci` before push if hooks are not installed.
 - **Repair issue locator:** `translate/steps/repair/verify_issues.py` maps verify HARD fails to unit IDs (used by `repair_wave --dry-locate`); not the chapter verify gate (`translate/steps/verify/verify.py`).
 ### Commit messages
 

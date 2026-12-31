@@ -6,22 +6,18 @@ Ops checklist for the interactive book stack (fork dlgrv). Product decisions liv
 
 | Host | Role |
 |------|------|
-| `https://book.dlgrv.com` | Static book (nginx → `/var/www/book.dlgrv.com`) |
+| `https://book.dlgrv.com` | Static book (nginx → `/var/www/book.dlgrv.com/current`) |
 | `https://book.dlgrv.com/login/` | Sign-in page (Google/GitHub); `?next=` returns to the book URL after OAuth |
 | `https://api.dlgrv.com` | `htlb-api` (Go + PocketBase) behind nginx → `127.0.0.1:8090` |
 | `https://dlgrv.github.io/HowToLiveBetter/` | Permanent redirect → `book.dlgrv.com` (deep links preserved via 404.html JS) |
 
-DNS (Cloudflare, grey cloud / DNS only): `book` and `api` A → dlgrv `178.104.217.93`.
-
-SSH host alias: `dlgrv` (see `~/.ssh/config`).
-
-Nginx vhosts and TLS certificates for `book.dlgrv.com` and `api.dlgrv.com` are owned by `dlgrv/dlgrv-infra` (private): `stacks/nginx/`, `hosts/vps/`. This repo keeps no copies.
+Cloudflare DNS-only records for `book` and `api` point at the VPS (SSH alias `dlgrv`). The private `dlgrv/dlgrv-infra` repository owns nginx and TLS (`stacks/nginx/`, `hosts/vps/`), as well as the [delivery worker and operator guide](https://github.com/dlgrv/dlgrv-infra/tree/main/stacks/htlb-api).
 
 ## Repo layout
 
 - [`api/`](../../api/) — Go module (`htlb-api`), custom routes `/api/htlb/v1`
-- [`deploy/`](../../deploy/) — systemd unit, deploy scripts, THIRD_PARTY
-- Book: [`deploy/book/`](../../deploy/book/) on the VPS. API: `deploy-api.yml`; PR checks: `ci.yml` and `ebooks.yml`.
+- [`deploy/`](../../deploy/) — API service definition, book publisher, IndexNow helper and third-party notices
+- [GitHub Actions](../../.github/workflows/ci.yml) — checks and release builds. Ebook publishing and the GitHub Pages redirect are independent.
 
 ## Local API
 
@@ -47,88 +43,45 @@ Env (see `deploy/htlb-api.env.example`):
 
 ## OAuth (manual, once)
 
-1. GitHub OAuth App + Google Cloud OAuth client  
-2. Redirect URI: `https://api.dlgrv.com/api/oauth2-redirect`  
-3. Enable only Google + GitHub in PocketBase admin (`/_/`); disable password auth  
+1. GitHub OAuth App + Google Cloud OAuth client
+2. Redirect URI: `https://api.dlgrv.com/api/oauth2-redirect`
+3. Enable only Google + GitHub in PocketBase admin (`/_/`); disable password auth
 4. Keep `/_/` publicly reachable in the vhost (config in `dlgrv/dlgrv-infra`) — OAuth completion loads `/_/#/auth/oauth2-*` in the popup (admin actions still need a superuser)
 
-## API secrets (GitHub Environment `production`)
+Provision the first PocketBase superuser and OAuth credentials securely on the host. Keep `/etc/htlb-api.env`, OAuth client secrets and encryption keys out of Git and release artifacts.
 
-- `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_USER`
-- Never commit OAuth client secrets or encryption keys
+## Release flow
 
-## Book releases
+1. Open a PR to `main`. The `test` workflow runs checks and builds on standard GitHub-hosted `ubuntu-latest` runners. PRs cannot publish production releases.
+2. Squash-merge a green PR. The push to `main` runs the workflow again. It uploads `site-<sha>-<attempt>` (contents of `.publish/`) and `api-<sha>-<attempt>` (Linux `htlb-api`). The workflow does not connect over SSH or need production credentials.
+3. On `dlgrv`, `htlb-delivery.timer` runs `htlb-delivery.service` every two minutes. The worker checks the current `main` revision and successful push run, verifies the matching artifacts and publishes on the host. A green GitHub check alone does not prove publication.
 
-`htlb-book-ci.timer` polls the public `main` ref two minutes after each run. A matching SHA in the active release name skips the build. GitHub Actions checks pull requests on hosted runners with read-only repository access. No PR event or artifact reaches the VPS. The private runner pool, API deployment and ebook publishing are independent.
+The worker is installed at `/opt/htlb-delivery/delivery.py`; its state is in `/var/lib/htlb-delivery`. Keep the old `htlb-book-ci.timer` disabled. Do not run the legacy SSH/rsync scripts alongside the worker. For installation and updates follow the [private operator guide](https://github.com/dlgrv/dlgrv-infra/tree/main/stacks/htlb-api).
 
-The installed controller starts Docker and drops privileges for Git and publication. The build uses a full single-branch clone, a pinned local image, UID 65042, no network, no secrets and no production mounts. It runs tests, lint, link and content checks, then stages the site. `deployer` checks the output, sitemap, history, remote SHA and current release before replacing `current` atomically. IndexNow is best effort. The five newest automatic releases and the previous release are retained; legacy directories are not pruned.
+**Book.** Install the reviewed [publisher](../../deploy/book/publish.py) and [IndexNow helper](../../deploy/scripts/indexnow.py) separately in `/opt/htlb-book-ci`, not from a downloaded build. The publisher runs as `deployer`, validates the site, sitemap, history, remote SHA and current release, then replaces `current` atomically. IndexNow is best effort. The five newest automatic releases and the previous release are retained; legacy directories are not pruned.
 
-### Install or update
+**API.** Keep `htlb-api.service` running as `htlb` with its existing working directory `/opt/htlb-api` and writable `pb_data`. Back up PocketBase privately before switching binaries. Require API changes and migrations to remain compatible with the previous binary. Plan incompatible migrations separately with a maintenance window and a tested recovery procedure.
 
-Use a reviewed checkout of merged `main`. Never run host scripts out of the build checkout. Reserve UID/GID 65042 for this container and the anonymous Git clone. The host needs Docker, systemd, Git, Python 3.11+, curl and util-linux. The existing `current` symlink must point to a timestamped directory in `releases/` under the book docroot. Stop the timer and wait for any running build before replacing the controller. Reinstall after reviewing changes to the controller, image dependencies, or IndexNow helper; normal content and site changes need no intervention.
-
-```bash
-git archive HEAD deploy/book deploy/scripts/indexnow.py | ssh dlgrv '
-  set -eu
-  install -d -m 0755 /opt/htlb-book-ci
-  cd /opt/htlb-book-ci
-  tar --no-same-owner -xf -
-  docker build -t htlb-book-ci:1 deploy/book
-  docker image inspect htlb-book-ci:1 --format "{{.Id}}" > image.id
-  install -m 0644 deploy/book/htlb-book-ci.* /etc/systemd/system/
-  systemctl daemon-reload
-  systemctl enable --now htlb-book-ci.timer'
-ssh dlgrv 'systemctl list-timers htlb-book-ci.timer; journalctl -u htlb-book-ci.service -n 25; readlink /var/www/book.dlgrv.com/current'
-```
-
-Compare the active SHA with `git ls-remote origin refs/heads/main` and verify the public site. A failed check leaves the old site live; the next poll retries. For emergency manual publication, stop the timer, wait for the service to finish, then use `make pages-artifact` and `deploy/scripts/deploy-book.sh` with the deployer's SSH credentials. Restarting the timer restores `main`.
-
-## Manual API deployment
-
-Use `deployer` + `~/.ssh/htlb_deployer` → `178.104.217.93`. Book docroot is writable by `deployer`. API: `deployer` has NOPASSWD `systemctl` / `ln` / `chown` / `tar`; after each API release keep `/opt/htlb-api` as `root:htlb` `755` and `pb_data` as `htlb:htlb` (otherwise systemd fails with `status=200/CHDIR`).
+## Verify production
 
 ```bash
-# ssh/rsync as deployer with the deploy key
-WRAP=$(mktemp -d)
-printf '%s\n' '#!/bin/bash' 'exec /usr/bin/ssh -i "$HOME/.ssh/htlb_deployer" -o IdentitiesOnly=yes -o BatchMode=yes "$@"' >"$WRAP/ssh"
-chmod +x "$WRAP/ssh"
-export PATH="$WRAP:$PATH" RSYNC_RSH="$WRAP/ssh"
-export DEPLOY_USER=deployer DEPLOY_HOST=178.104.217.93
-
-make api-build
-bash deploy/scripts/deploy-api.sh
+git ls-remote origin refs/heads/main
+ssh dlgrv 'systemctl list-timers htlb-delivery.timer; systemctl show htlb-delivery.service -p Result; journalctl -u htlb-delivery.service -n 25 --no-pager'
+ssh dlgrv 'readlink /var/www/book.dlgrv.com/current; readlink /opt/htlb-api/htlb-api; systemctl is-active htlb-api.service'
+curl -fsS https://book.dlgrv.com/en/ -o /dev/null
+curl -fsS https://api.dlgrv.com/api/htlb/v1/health
 ```
 
-## Deploy order (API)
+Compare the book release SHA and delivery journal with `main` and the successful GitHub run. Check that API health returns `ok: true`, the book loads and legacy chapter URLs resolve. Verify the GitHub Pages redirect after changes to the redirect site.
 
-1. `go test` / lint green  
-2. `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build`  
-3. Backup `pb_data` on server  
-4. Rsync binary → `/opt/htlb-api/htlb-api`  
-5. `systemctl restart htlb-api`  
-6. Smoke: `GET /api/htlb/v1/health`, guest session, 401 on bookmarks without token  
-7. On failure: restore previous binary + restart  
+## Failure and rollback
 
-## Rollback (book)
+- For a failed build, fix the cause in a PR. For expired artifacts, re-run the **whole** current `main` push workflow so both artifacts have the same attempt number.
+- Before manual recovery, stop `htlb-delivery.timer` and wait for `htlb-delivery.service` to finish. Do not interrupt a switch or start a second worker. Check the journal and active links. Prefer a revert PR for a bad published release.
+- For the book, verify the previous release's `index.html` and atomically restore its `current` link as `deployer`. Verify HTTPS.
+- For the API, roll back **only the binary** and check health. Never overwrite live `pb_data` with a pre-release snapshot: guest sessions, bookmarks and account changes might have been written since. If the old binary cannot read the new schema, preserve all data and backups and follow the private recovery guide before taking further action.
+- Resume the timer only after reconciling the running release with `main`; otherwise polling can reapply the bad revision.
 
-Stop `htlb-book-ci.timer` and wait for `htlb-book-ci.service` to finish. Read the previous release name from the `Published` journal entry. As `deployer` in `/var/www/book.dlgrv.com`, set `previous` to that name, verify `releases/$previous/index.html`, then run `ln -s "$PWD/releases/$previous" current.rollback && mv -Tf current.rollback current`. Verify HTTPS. Keep the timer stopped until the fix or revert is merged; then start it again.
+## Backup policy
 
-## Backup
-
-Nightly: `htlb-api` `CreateBackup` or copy `pb_data` (include WAL); encrypt (`age`); off-host copy; restore drill quarterly.
-
-## Cutover checklist (2026-10)
-
-Live:
-
-- `https://book.dlgrv.com/en/` — static book
-- `https://api.dlgrv.com/api/htlb/v1/health` — API
-- Guest: `POST /guest/session`, `X-HTLB-Sync` on `/bookmarks`
-- GitHub Pages serves the redirect only
-
-Still manual:
-
-- GitHub Environment `production` secrets: `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_USER=deploy`
-- OAuth Google + GitHub client IDs/secrets in `/etc/htlb-api.env`, then `systemctl restart htlb-api`
-- PocketBase first superuser: `ssh dlgrv` → `/opt/htlb-api/htlb-api superuser upsert EMAIL PASS` (admin UI `/_/` — public shell, auth-gated)
-- Confirm github.io serves the redirect to `book.dlgrv.com` (deep links preserved) after next Pages deploy on `main`
+Pre-release snapshots are not off-host backups. Schedule nightly PocketBase backups (`CreateBackup` or an offline copy of all `pb_data`, including WAL), encrypt them, keep an off-host copy and drill restores quarterly in isolation.
