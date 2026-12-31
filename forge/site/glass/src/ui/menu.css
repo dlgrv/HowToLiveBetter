@@ -1,0 +1,79 @@
+/* The toolbar already has a lens. Keep each trigger's canvas mounted for
+   the opening and closing animation (aria-controls lasts through exit). */
+.nav-r [data-glass-anchor]:not([aria-controls]) > canvas { visibility: hidden; }
+@media (hover: hover) {
+  .nav-r [data-glass-anchor]:hover > canvas { visibility: inherit; }
+}
+
+/* Local highlight above the lens, below the label. Keep the last position during fade-out. */
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav-r[data-glass-ready] .icon-btn { position: relative; isolation: isolate; }
+  :where(:is(button,a)[data-glass-ready], .nav-r[data-glass-ready] .icon-btn)::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    border-radius: inherit; opacity: 0; transition: opacity .18s ease-out;
+    background: radial-gradient(circle 28px at var(--glint-at, 50% 50%), #fff9, #bcdcff38 46%, transparent);
+    mask-image: radial-gradient(circle 32px at var(--glint-at, 50% 50%), black, transparent);
+  }
+  /* Include the toolbar buttons' transparent border so the glow reaches the lens edge. */
+  .nav-r[data-glass-ready] .icon-btn::after { inset: calc(-1 * var(--sp-1)); }
+  :is(button,a)[data-glint]:hover::after { opacity: 1; transition-duration: .09s; }
+  html.dark :is(button,a)[data-glint]:hover::after { opacity: .55; }
+}
+
+/* Inline select: keep the SDK label accessible without repeating the group heading. */
+.compact-select { display: inline-block; vertical-align: middle; margin-inline-start: var(--sp-1); }
+.compact-select > div { width: 4rem; gap: 0; }
+.compact-select [data-slot=select-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.compact-select button {
+  height: var(--control-h); padding-inline: var(--sp-3) var(--sp-2);
+  font-variant-numeric: tabular-nums; border: 1px solid var(--line);
+}
+.compact-select button svg { width: 14px; height: 14px; }
+@media (pointer: coarse) { .compact-select button { height: var(--tap-h); } }
+[data-slot=select-content] { font: 500 14px/1 system-ui, sans-serif; }
+[data-slot=select-content][data-glass-off] { color: var(--ink); }
+[data-slot=select-list] { max-height: calc(var(--available-height, 100dvh) - 14px); overscroll-behavior: contain; }
+[data-slot=select-item] {
+  justify-content: center; height: var(--tap-h); padding: 0; font-variant-numeric: tabular-nums;
+}
+[data-slot=select-item][aria-selected=true] { background: color-mix(in srgb, currentColor 12%, transparent); }
+
+/* The native popover border would outline the final box before the glass
+   reaches it. The kit supplies its own border in the no-WebGL fallback. */
+.toolbar-popup, [data-slot=select-content] { border: 0; padding: 6px; }
+/* Scroll the rows, not the glass or its shadow. */
+.toolbar-popup :is(.editions,.account-actions,.choices) {
+  max-height: min(calc(100dvh - 76px), calc(var(--available-height, 100dvh) - 14px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 16px;
+}
+/* The rows rise into place. Match the glass list's clipping on our inner scroller. */
+.toolbar-popup:is([data-starting-style],[data-glass-arriving]) :is(.editions,.account-actions,.choices) {
+  overflow: hidden;
+}
+.toolbar-popup.language-menu { width: 11rem; }
+.toolbar-popup .editions a { outline-offset: -3px; transition-property: scale, background-color, color; }
+.toolbar-popup.account-menu { width: min(18rem, 100vw - 1rem); overflow-wrap: anywhere; }
+.toolbar-popup.choice-menu { width: max-content; max-width: calc(100vw - 1rem); }
+.toolbar-popup [role=menuitem] { min-height: var(--tap-h); height: auto; white-space: normal; }
+.choice-check { margin-inline-start: auto; }
+.choices [aria-current=false] .choice-check { visibility: hidden; }
+[dir=rtl] .account-menu [role=menuitem] svg { scale: -1 1; }
+.account-note {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3); line-height: var(--lh-ui); text-wrap: pretty;
+}
+.account-actions [role=menuitem] { --glass-i: 1; }
+.account-actions [role=menuitem]+[role=menuitem] { --glass-i: 2; }
+#htlb-account-who { font-weight: 600; }
+#htlb-account-who[data-initial]::before {
+  content: attr(data-initial); flex: none; display: grid; place-items: center;
+  width: var(--control-h); height: var(--control-h); border-radius: 50%; background: var(--wash);
+  font-size: var(--sp-4); text-transform: uppercase;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  html :is(.toolbar-popup,[data-slot=select-content])[data-glass-popup][data-glass-off] {
+    background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}

@@ -27,12 +27,19 @@ def validate(site):
     for path in site.rglob("*"):
         if path.is_symlink() or not (path.is_file() or path.is_dir()):
             raise ValueError(f"unsafe path: {path}")
-    required = ["README.md", "assets/v2.css", "assets/interactive.js"]
-    routes = ["/"]
-    for lang in ["ar", "en", "es", "id", "pt", "ru", "zh"]:
-        routes.append(f"/{lang}/")
-        routes.extend(f"/{lang}/chapters/{n:02}/" for n in range(1, 36))
+    required = [
+        "README.md",
+        "assets/v2.css",
+        "assets/interactive.js",
+        "assets/app.min.js",
+        "assets/ui-v8/controls.css",
+        "assets/ui-v8/glass-layer.js",
+    ]
+    routes = ("/", "/ar/", "/en/", "/es/", "/id/", "/pt/", "/ru/", "/zh/")
     required.extend(route[1:] + "index.html" for route in routes)
+    # Legacy bookmarks must resolve, but redirects are not canonical sitemap entries.
+    for route in routes[1:]:
+        required.extend(f"{route[1:]}chapters/{n:02}/index.html" for n in range(1, 36))
     if not any((site / "book").glob("*.md")) or any(
         not (site / name).is_file() or not (site / name).stat().st_size for name in required
     ):
@@ -44,8 +51,8 @@ def validate(site):
     if len(keys) != 1 or keys[0].read_text().strip() != keys[0].stem:
         raise ValueError("invalid IndexNow key")
     pages = manifest(site)
-    if any(ORIGIN + route not in pages for route in routes):
-        raise ValueError("incomplete sitemap")
+    if pages.keys() != {ORIGIN + route for route in routes}:
+        raise ValueError("unexpected sitemap routes")
     return keys[0].stem, pages
 
 

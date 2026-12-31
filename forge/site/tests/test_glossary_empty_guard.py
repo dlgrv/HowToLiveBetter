@@ -14,12 +14,12 @@ from pathlib import Path
 from translate.lib.config import default_root
 
 ROOT = Path(default_root())
-INDEX = ROOT / "site" / "index.html"
+MODEL = ROOT / "forge" / "site" / "glass" / "src" / "model.js"
 
 
 class TestGlossaryEmptyGuard(unittest.TestCase):
     def test_empty_parts_sets_gloss_re_null(self):
-        text = INDEX.read_text(encoding="utf-8")
+        text = MODEL.read_text(encoding="utf-8")
         self.assertRegex(
             text,
             r"GLOSS_RE\s*=\s*parts\.length\s*\?\s*new RegExp\(parts\.join\('\|'\),\s*'g'\)\s*:\s*null",
@@ -27,7 +27,7 @@ class TestGlossaryEmptyGuard(unittest.TestCase):
         )
 
     def test_not_unconditional_empty_regexp(self):
-        text = INDEX.read_text(encoding="utf-8")
+        text = MODEL.read_text(encoding="utf-8")
         # The old hang: GLOSS_RE = new RegExp(parts.join('|'), 'g') with no parts.length guard.
         bad = re.search(
             r"GLOSS_RE\s*=\s*new RegExp\(parts\.join\('\|'\),\s*'g'\)\s*;",

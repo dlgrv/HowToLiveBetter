@@ -1,12 +1,10 @@
-"""Tests for forge.site.reading_pos (twin of site/index.html resume helpers)."""
+"""Resume-reading model and browser behavior of the React index."""
 
 from __future__ import annotations
 
-import re
 import unittest
-from pathlib import Path
 
-from translate.lib.config import default_root
+import pytest
 
 from forge.site.reading_pos import (
     CardGeom,
@@ -18,9 +16,9 @@ from forge.site.reading_pos import (
     pos_nav_offset,
     resolve_restore_id,
 )
+from forge.site.tests import test_index_browser
 
-ROOT = Path(default_root())
-INDEX = ROOT / "site" / "index.html"
+index_page = test_index_browser.index_page
 
 
 class TestPosKey(unittest.TestCase):
@@ -152,63 +150,37 @@ class TestResolveRestore(unittest.TestCase):
         self.assertIsNone(parse_hash_id("#"))
 
 
-class TestIndexWiring(unittest.TestCase):
-    """Guardrails so site/index.html stays wired to the twin."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.text = INDEX.read_text(encoding="utf-8")
-
-    def test_scroll_restoration_manual(self):
-        self.assertIn("history.scrollRestoration = 'manual'", self.text)
-
-    def test_pos_key_prefix(self):
-        self.assertRegex(self.text, r"htlb-pos:'\s*\+\s*LANG|htlb-pos:' \+ LANG")
-
-    def test_clear_pos_in_to_top(self):
-        self.assertRegex(
-            self.text,
-            r"const toTop = \(\) => \{\s*clearPos\(\);",
-            "toTop must clear saved position (filter/reset)",
-        )
-
-    def test_restore_called_after_apply(self):
-        # restorePos after apply in boot; not only behind location.hash
-        self.assertIn("restorePos();", self.text)
-        self.assertNotRegex(
-            self.text,
-            r"if\s*\(\s*location\.hash\s*\)\s*\{[^}]*scrollIntoView",
-            "boot must use restorePos(), not a bare hash-only scrollIntoView",
-        )
-
-    def test_save_on_scroll(self):
-        self.assertRegex(
-            self.text,
-            r"requestAnimationFrame\(\(\)\s*=>\s*\{\s*ticking\s*=\s*false;\s*savePos\(\);",
-        )
-
-    def test_twin_comment(self):
-        self.assertIn("forge/site/reading_pos.py", self.text)
-
-    def test_hash_fallthrough_logic_present(self):
-        """Hidden/missing hash must not block sessionStorage restore."""
-        # After update: restorePos should consult resolve-equivalent paths
-        self.assertIn("function restorePos()", self.text)
-        m = re.search(
-            r"function restorePos\(\)\{(?P<body>.*?)\n\}",
-            self.text,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(m)
-        body = m.group("body")
-        self.assertIn("sessionStorage.getItem(posKey())", body)
-        # Must not return immediately on any truthy location.hash without
-        # checking visibility / falling through.
-        self.assertNotRegex(
-            body,
-            r"if\s*\(\s*location\.hash\s*\)\s*\{\s*scrollToEl\(document\.getElementById",
-            "hash path must check visibility or fall through to storage",
-        )
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+@pytest.mark.parametrize(("fragment", "expected"), [("e-1-3", "e-1-20"), ("e-1-8", "e-1-8")])
+def test_resume_respects_filters_and_clears_only_this_language(index_page, fragment, expected):
+    page = index_page
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""{
+        sessionStorage.setItem('htlb-pos:en', 'e-1-4');
+        sessionStorage.setItem('htlb-pos:ru', 'e-1-20');
+    }""")
+    chapter = "# 1. Test\n" + "\n".join(
+        f"### {n}. {'Hidden' if n == 3 else 'Match'}" for n in range(1, 41)
+    )
+    page.route("**/book/01.md", lambda route: route.fulfill(body=chapter))
+    page.route(
+        "http://localhost/ru/?q=match",
+        lambda route: route.fulfill(path=test_index_browser.ROOT / "site/ru/index.html"),
+    )
+    page.goto(f"http://localhost/ru/?q=match#{fragment}")
+    page.wait_for_function(
+        "id => Math.abs(document.getElementById(id)?.getBoundingClientRect().top - 76) <= 1",
+        arg=expected,
+        timeout=3500,
+    )
+    assert page.evaluate("history.scrollRestoration") == "manual"
+    assert not page.locator("#e-1-3").is_visible()
+    page.wait_for_function("id => sessionStorage.getItem('htlb-pos:ru') === id", arg=expected)
+    page.locator("#reset").click()
+    page.wait_for_function(
+        "!scrollY && !location.hash && sessionStorage.getItem('htlb-pos:ru') === null"
+    )
+    assert page.evaluate("sessionStorage.getItem('htlb-pos:en')") == "e-1-4"
 
 
 if __name__ == "__main__":

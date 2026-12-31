@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="v2">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,43 +8,33 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/v2.css?v=7">
-<link rel="stylesheet" href="../assets/account.css">
+<link rel="stylesheet" href="/assets/ui-v8/controls.css">
+<link rel="stylesheet" href="../assets/v2.css?v=8">
+<link rel="stylesheet" href="../assets/account.css?v=8">
+<script type="module" src="/assets/app.min.js?v=8"></script>
 <script>
-window.__HTLB_V2__ = 1;
 window.__HTLB_BASE__ = '../';
 (function () {
-  try {
-    var s = localStorage.getItem('theme');
-    var d = s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    if (d) document.documentElement.classList.add('dark');
-  } catch (e) {}
+  var root = document.documentElement, mode;
+  try { mode = localStorage.getItem('theme'); } catch (e) {}
+  if (mode !== 'light' && mode !== 'dark') mode = 'system';
+  root.dataset.preference = mode;
+  root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
 })();
 </script>
 </head>
 <body class="login-page useful-page">
   <header class="account-header">
-    <a class="login-back" id="useful-back" href="../en/">Back to the book</a>
+    <noscript><a class="login-back" href="../en/">Back to the book</a></noscript>
   </header>
-  <main class="login-main useful-main">
-    <h1 id="useful-title">My ratings</h1>
-    <div class="useful-filters" role="group" aria-labelledby="useful-title" hidden>
-      <button type="button" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" data-filter="like" aria-pressed="false">Like</button>
-      <button type="button" data-filter="dislike" aria-pressed="false">Dislike</button>
-    </div>
-    <p id="useful-status" role="status"></p>
-    <button type="button" id="useful-retry" hidden>Try again</button>
-    <ul class="useful-list" id="useful-list" aria-busy="true"></ul>
-    <p id="useful-empty" role="status" hidden></p>
-  </main>
-  <p class="foot-legal"><a id="privacy-link" href="../privacy/">Privacy</a></p>
+  <main class="login-main useful-main"></main>
+  <p class="foot-legal"><noscript><a href="../privacy/">Privacy</a></noscript></p>
 
 <script>
 window.__HTLB_API__ = 'https://api.dlgrv.com/api/htlb/v1';
 window.__HTLB_PB__ = 'https://api.dlgrv.com';
 
-var USEFUL_I18N = {
+window.USEFUL_I18N = {
   en: {
     title: 'My ratings',
     all: 'All',
@@ -138,13 +128,11 @@ var USEFUL_I18N = {
   }
 };
 
-var USEFUL_READMES = {
+window.USEFUL_READMES = {
   en: 'README.md', ru: 'README.ru.md', zh: 'README.zh.md',
   es: 'README.es.md', pt: 'README.pt.md', ar: 'README.ar.md', id: 'README.id.md'
 };
-
 </script>
-<script src="../assets/interactive.js?v=7"></script>
-<script>HTLBInteractive.initUsefulPage(USEFUL_I18N, USEFUL_READMES);</script>
+<script src="../assets/interactive.js?v=8"></script>
 </body>
 </html>

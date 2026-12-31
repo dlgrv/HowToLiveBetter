@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Python twin of the site's scScore()/scTop() — keep both in sync.
 
-The JS originals live inline in site/index.html (самопроверка section) and are
+The JS originals live in glass/src/selfcheck-model.mjs and are
 contract-tested by site/assets/selfcheck_flag.test.mjs.
 """
 

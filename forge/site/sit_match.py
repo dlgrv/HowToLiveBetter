@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Python twin of the site's sitMatch()/SITUATIONS — keep both in sync.
 
-The JS original lives inline in site/index.html; age chapter lists are a
+The JS original lives in glass/src/model.js; age chapter lists are a
 first draft (marked TUNE there) — change both files together.
 """
 

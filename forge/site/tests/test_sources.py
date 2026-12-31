@@ -1,4 +1,4 @@
-"""Regression tests for forge.site.sources (twin of site/index.html splitSources)."""
+"""Regression tests for forge.site.sources (twin of glass/src/model.js splitSources)."""
 
 from __future__ import annotations
 

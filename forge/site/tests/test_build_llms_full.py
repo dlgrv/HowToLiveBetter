@@ -10,7 +10,7 @@ LANGS = [
 
 
 def _make_publish(tmp_path):
-    pub = tmp_path / ".publish"
+    pub = tmp_path / "staged"
     (pub / "book" / "en").mkdir(parents=True)
     (pub / "book" / "ru").mkdir(parents=True)
     (pub / "README.md").write_text("# Book (en)")
@@ -98,16 +98,16 @@ def test_index_replaces_fallback_with_staged_counts_per_language(tmp_path):
     assert "https://book.dlgrv.com/ru/" not in text
 
 
-def test_index_pairs_canonical_html_with_real_markdown_paths(tmp_path):
+def test_index_pairs_section_anchors_with_real_markdown_paths(tmp_path):
     pub = _make_publish(tmp_path)
     (pub / "llms.txt").write_text("stale")
     (pub / "sitemap.xml").write_text("<urlset/>")
     research = pub / "docs/research/en"
     research.mkdir(parents=True)
     (research / "guide.md").write_text("# Useful guide")
-    for path in ["en/chapters/01", "en/chapters/99", "zh/chapters/01", "fr/chapters/07"]:
-        directory = pub / path
-        directory.mkdir(parents=True)
+    for code in ("en", "zh", "fr"):
+        directory = pub / code
+        directory.mkdir()
         (directory / "index.html").write_text("<html></html>")
     (pub / "translations").mkdir()
     (pub / "translations/07-La vie.md").write_text("# 7. La vie")
@@ -116,11 +116,13 @@ def test_index_pairs_canonical_html_with_real_markdown_paths(tmp_path):
     build_llms_full.write_llms_full(str(pub), [LANGS[0], LANGS[2], french], "2026-10-21")
 
     text = (pub / "llms.txt").read_text()
-    assert "[Chapter Ninety-Nine](https://book.dlgrv.com/en/chapters/99/)" in text
+    assert "/chapters/" not in text
+    assert "[Chapter One](https://book.dlgrv.com/en/#sec-1)" in text
+    assert "[Chapter Ninety-Nine](https://book.dlgrv.com/en/#sec-99)" in text
     assert "https://book.dlgrv.com/book/en/99-late.md" in text
-    assert "https://book.dlgrv.com/zh/chapters/01/" in text
+    assert "https://book.dlgrv.com/zh/#sec-1" in text
     assert "https://book.dlgrv.com/book/01-source.md" in text
-    assert "https://book.dlgrv.com/fr/chapters/07/" in text
+    assert "https://book.dlgrv.com/fr/#sec-7" in text
     assert "https://book.dlgrv.com/translations/07-La%20vie.md" in text
     assert "https://book.dlgrv.com/llms-full.txt" in text
     assert "https://book.dlgrv.com/sitemap.xml" in text

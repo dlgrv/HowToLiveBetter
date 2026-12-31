@@ -20,16 +20,9 @@ def publish(tmp_path):
     (tmp_path / "book/en").mkdir(parents=True)
     (tmp_path / "book/en/01-first.md").write_text("# First")
     (tmp_path / "book/01-第一章.md").write_text("# 第一章")
-    (tmp_path / "book/en/02-second.md").write_text("# Unpublished")
-    pub = tmp_path / ".publish"
-    for rel in (
-        "index.html",
-        "en/index.html",
-        "zh/index.html",
-        "en/chapters/01/index.html",
-        "zh/chapters/01/index.html",
-        "en/research/first-aid/index.html",
-    ):
+    (tmp_path / "book/en/02-second.md").write_text("# Second")
+    pub = tmp_path / "staged"
+    for rel in ("index.html", "en/index.html", "zh/index.html"):
         path = pub / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()
@@ -45,13 +38,8 @@ def test_only_staged_canonical_pages_in_sitemap(publish, tmp_path):
         "login/index.html",
         "en/privacy/index.html",
         "unknown/index.html",
-        "unknown/research/first-aid/index.html",
-        "en/chapters/index.html",
-        "en/chapters/1/index.html",
-        "en/chapters/03/index.html",
-        "en/research/index.html",
-        "en/research/notes.md/index.html",
-        "en/research/first-aid/draft/index.html",
+        "en/chapters/01/index.html",
+        "en/research/first-aid/index.html",
     ):
         path = publish / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -62,10 +50,7 @@ def test_only_staged_canonical_pages_in_sitemap(publish, tmp_path):
     assert [url.findtext(f"{NS}loc") for url in urls] == [
         "https://book.dlgrv.com/",
         "https://book.dlgrv.com/en/",
-        "https://book.dlgrv.com/en/chapters/01/",
-        "https://book.dlgrv.com/en/research/first-aid/",
         "https://book.dlgrv.com/zh/",
-        "https://book.dlgrv.com/zh/chapters/01/",
     ]
     assert count == len(urls)
     assert all(url.find(f"{NS}lastmod") is None for url in urls)
@@ -76,8 +61,6 @@ def test_priorities_by_url_kind(publish, tmp_path):
     assert {e["loc"]: e["priority"] for e in entries} == {
         "https://book.dlgrv.com/": "1.0",
         "https://book.dlgrv.com/en/": "0.9",
-        "https://book.dlgrv.com/en/chapters/01/": "0.7",
-        "https://book.dlgrv.com/en/research/first-aid/": "0.3",
     }
 
 
@@ -96,7 +79,8 @@ def history(publish, monkeypatch):
         subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
 
     git("init", "-q")
-    monkeypatch.setenv("GIT_COMMITTER_DATE", "2025-01-01T12:00:00+08:00")
+    # Later local clock time than the next commit, but an earlier instant.
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "2025-02-01T13:00:00+08:00")
     git("add", "book", "translate")
     git("commit", "-m", "Original chapters")
     (tmp_path / "book/en/01-first.md").write_text("# Updated")
@@ -115,13 +99,11 @@ def test_shallow_history_cannot_date_unchanged_chapters(publish, history):
     )
     entries = build_sitemap.collect_urls(str(publish), str(shallow), ["zh"])
     by_loc = {e["loc"]: e["lastmod"] for e in entries}
-    assert by_loc["https://book.dlgrv.com/zh/chapters/01/"] is None
+    assert by_loc["https://book.dlgrv.com/zh/"] is None
 
 
-def test_lastmod_only_from_latest_commit_to_matching_chapter(publish, history):
+def test_language_lastmod_uses_latest_committed_chapter_of_that_language(publish, history):
     (history / "book/en/03-new.md").touch()
-    (publish / "en/chapters/03").mkdir()
-    (publish / "en/chapters/03/index.html").touch()
 
     build_sitemap.write_sitemap(str(publish), str(history), ["en", "zh"])
     urls = ET.ElementTree(file=publish / "sitemap.xml").findall(f"{NS}url")
@@ -130,7 +112,6 @@ def test_lastmod_only_from_latest_commit_to_matching_chapter(publish, history):
         for url in urls
         if url.find(f"{NS}lastmod") is not None
     } == {
-        "https://book.dlgrv.com/en/chapters/01/": "2025-02-01T12:00:00+03:00",
-        "https://book.dlgrv.com/zh/chapters/01/": "2025-01-01T12:00:00+08:00",
+        "https://book.dlgrv.com/en/": "2025-02-01T12:00:00+03:00",
+        "https://book.dlgrv.com/zh/": "2025-02-01T13:00:00+08:00",
     }
-    assert any(url.findtext(f"{NS}loc") == "https://book.dlgrv.com/en/chapters/03/" for url in urls)

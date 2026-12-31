@@ -1,7 +1,7 @@
 .login-page{
   --ink:#1d1d1f;--mut:#626266;--accent:#ad430c;--error:#b62720;
   --book-face:ui-serif,"Iowan Old Style",var(--serif);
-  display:flex;flex-direction:column;min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;min-height:100vh;min-height:100svh;overflow-x:clip;
   padding:env(safe-area-inset-top) var(--sp-5) env(safe-area-inset-bottom);
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
@@ -10,23 +10,24 @@ html.dark .login-page{
 }
 .login-page:lang(ar),.login-page:lang(zh){--book-face:var(--serif)}
 .login-page :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.login-page button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;padding:0}
+.login-page button{appearance:none;cursor:pointer}
+.login-page button:where(:not(.ui-action)){border:0;background:none;color:inherit;padding:0}
 .account-header{padding-block:var(--sp-4)}
 .login-back{
-  display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;
+  display:inline-flex;align-items:center;gap:var(--sp-2);min-height:var(--tap-h);
   padding-inline:var(--sp-4) var(--sp-5);font-size:15px;font-weight:550;
-  background:var(--glass);box-shadow:var(--rim);border-radius:100px;
+  background:var(--glass);box-shadow:var(--rim);border-radius:var(--pill);
 }
 .login-back::before,.useful-list a::after{
   content:"";width:var(--chevron);height:var(--chevron);flex:none;
   border-inline-start:2px solid;border-bottom:2px solid;transform:rotate(45deg);
 }
-[dir=rtl] .login-back::before{transform:rotate(-45deg)}
+.login-back:dir(rtl)::before{transform:rotate(-45deg)}
 .login-main{width:min(100%,42rem);margin:clamp(12px,5vh,64px) auto var(--sp-8);overflow-wrap:anywhere}
 .login-main h1{margin:0;font:700 clamp(32px,5vw,42px)/1.15 var(--book-face);text-wrap:balance}
 .login-hint{margin:var(--sp-3) auto 0;color:var(--mut);font-size:17px;line-height:1.45;text-wrap:balance}
 .login-page .foot-legal{margin:auto auto 0;padding-block:var(--sp-4);font-size:13px}
-.login-page .foot-legal a{display:inline-flex;align-items:center;min-height:44px}
+.login-page .foot-legal a{display:inline-flex;align-items:center;min-height:var(--tap-h)}
 
 .login-panel{width:min(100%,22rem);margin:auto;text-align:center;padding-block:var(--sp-4)}
 .login-book{
@@ -37,12 +38,12 @@ html.dark .login-page{
 .login-actions{display:grid;gap:var(--sp-3);margin-top:var(--sp-7)}
 .login-actions .login-provider{
   display:flex;align-items:center;justify-content:center;gap:var(--sp-3);
-  min-height:52px;padding:var(--sp-3) var(--sp-5);border-radius:100px;
-  background:var(--pop-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent);
+  min-height:52px;padding-block:var(--sp-3);border:0;
+  background:var(--action-bg,var(--pop-bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent);
   font:600 var(--sp-4)/1.35 var(--sans);
 }
-.login-actions #login-github{background:var(--ink);color:var(--bg);box-shadow:none}
-.login-actions #login-dev{min-height:44px;background:var(--wash);box-shadow:none;font-size:var(--fs-ui)}
+.login-actions .ui-action[data-primary]{box-shadow:none}
+.login-actions #login-dev{min-height:var(--tap-h);background:var(--wash);box-shadow:none;font-size:var(--fs-ui)}
 .login-provider-icon{display:grid;place-items:center;flex:none}
 .login-provider:disabled{cursor:wait}
 .login-provider:disabled:not([aria-busy=true]){opacity:.48}
@@ -57,7 +58,7 @@ html.dark .login-page{
 }
 .login-status{margin:0;text-wrap:balance}
 .login-status[data-tone=error]{color:var(--error)}
-.login-feedback #login-cancel{min-height:44px;padding-inline:var(--sp-1);font-weight:600;color:var(--accent)}
+.login-feedback #login-cancel{min-height:var(--tap-h);padding-inline:var(--sp-3);border-radius:var(--pill);font-weight:600;color:var(--accent)}
 
 .useful-filters{
   display:flex;isolation:isolate;margin:var(--sp-6) 0 var(--sp-2);padding:3px;
@@ -65,11 +66,13 @@ html.dark .login-page{
 }
 .useful-filters button{
   display:flex;align-items:center;justify-content:center;gap:var(--sp-1);flex:1 1 auto;
-  padding:var(--sp-1) var(--sp-2);min-height:44px;border-radius:13px;
+  padding:var(--sp-1) var(--sp-2);min-height:var(--tap-h);border-radius:13px;
   font:550 var(--fs-ui)/1.25 var(--sans);text-wrap:balance;
 }
 .useful-filters button[aria-pressed=true]{background:var(--bg);box-shadow:var(--rim)}
 html.dark .useful-filters button[aria-pressed=true]{background:var(--line-soft)}
+.useful-filters button[aria-pressed=true][data-glass-ready]{outline:2px solid var(--accent);outline-offset:-2px}
+.useful-filters button[aria-pressed=true]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .useful-filters button span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut)}
 .useful-list{margin:0;padding:0;list-style:none}
 .useful-list li{position:relative;display:flex;gap:var(--sp-4);align-items:center}
@@ -87,8 +90,8 @@ html.dark .useful-filters button[aria-pressed=true]{background:var(--line-soft)}
 #useful-status,#useful-empty{color:var(--mut);margin:var(--sp-8) auto 0;text-align:center;text-wrap:balance;font-size:17px;line-height:1.45}
 #useful-status:empty{margin:0}
 .useful-main #useful-retry{
-  display:block;min-height:44px;margin:var(--sp-4) auto 0;padding-inline:var(--sp-5);
-  border-radius:100px;font-weight:600;background:var(--wash);
+  display:block;min-height:var(--tap-h);margin:var(--sp-4) auto 0;padding-inline:var(--sp-5);
+  border-radius:var(--pill);font-weight:600;background:var(--wash);
 }
 #useful-empty{max-width:19rem;margin-top:clamp(48px,16vh,144px)}
 #useful-empty::before{
@@ -97,7 +100,7 @@ html.dark .useful-filters button[aria-pressed=true]{background:var(--line-soft)}
 }
 .useful-list[aria-busy=true]::before{
   content:"";display:block;width:78%;height:var(--sp-3);margin:var(--sp-8) 0 var(--sp-11);
-  border-radius:100px;color:var(--wash);background:currentColor;
+  border-radius:var(--pill);color:var(--wash);background:currentColor;
   box-shadow:0 24px currentColor,0 72px currentColor,0 96px currentColor;
 }
 
@@ -121,7 +124,7 @@ html.dark .useful-filters button[aria-pressed=true]{background:var(--line-soft)}
 }
 @media (hover:hover){
   .login-back:hover,.useful-filters button[aria-pressed=false]:hover,.useful-main #useful-retry:hover{background-color:var(--selected)}
-  .login-provider:enabled:hover{opacity:.84}
+  .login-provider:enabled:not([data-glass-ready]):hover{opacity:.84}
   .useful-list a:hover,.login-feedback #login-cancel:hover{color:var(--accent);text-decoration:underline;text-underline-offset:.16em}
 }
 @media (prefers-reduced-motion:no-preference){

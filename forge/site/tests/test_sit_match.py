@@ -1,10 +1,22 @@
 """Python twin tests for the situation-chips predicate."""
 
+import ast
+import re
+from pathlib import Path
+
 from forge.site.sit_match import SITUATIONS, sit_match
 
 E_CH16 = {"sec": "16", "money": "多", "time": "中", "will": "些"}
 E_CH17 = {"sec": "17", "money": "0", "time": "少", "will": "否"}
 E_CH01 = {"sec": "01", "money": "0", "time": "少", "will": "否"}
+
+
+def test_age_chapters_match_site_model():
+    model = (Path(__file__).parents[1] / "glass/src/model.js").read_text(encoding="utf-8")
+    table = re.search(r"const SITUATIONS\s*=\s*\{(.*?)\n\};", model, re.DOTALL)
+    assert table
+    chapters = re.findall(r"'(\d+)'\s*:\s*(\[[^\]]*\])", table[1])
+    assert {age: ast.literal_eval(values) for age, values in chapters} == SITUATIONS["age"]
 
 
 def test_age_tags():
