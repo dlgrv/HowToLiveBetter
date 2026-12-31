@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { GlassLayer, followGlass } from '../vendor/liquid-glass/glass-layer';
+import { createContext, useEffect, useState } from 'react';
+import { followGlass } from '../vendor/liquid-glass/glass-layer';
 import { setRenderer } from './engine.js';
 import { reducedMotion } from './preferences.js';
 
@@ -138,11 +138,4 @@ export function GlassProvider({ children }) {
     };
   }, [graphics]);
   return <GraphicsContext value={graphics}>{children}</GraphicsContext>;
-}
-
-export function Glass({ bar, ...props }) {
-  if (!useContext(GraphicsContext)) return null;
-  return bar
-    ? <GlassLayer except=".nav" blur={7} tint={0.56} pull={false} swell={false} flash={0.7} {...props} />
-    : <GlassLayer surface="hybrid" {...props} />;
 }

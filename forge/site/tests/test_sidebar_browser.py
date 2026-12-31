@@ -15,6 +15,7 @@ def test_chapter_summary_follows_hover_and_keyboard_focus(index_page):
     page.route("**/book/01.md", lambda route: route.fulfill(body=chapter))
     page.goto("http://localhost/ru/")
     page.wait_for_selector("#sec-1")
+    page.click("#menu")
     link = page.locator('#f-sec a[data-v="1"]')
     tip = page.locator("#pop.sec-tip")
     link.hover(position={"x": 50, "y": 10})
@@ -45,6 +46,7 @@ def test_freshness_select_changes_period_and_filter_results(index_page, theme):
     page.route("**/updates.json", lambda route: route.fulfill(json=feed))
     page.goto("http://localhost/ru/")
     page.wait_for_selector("#sec-1")
+    page.click("#menu")
     trigger = page.get_by_role("combobox", name="Окно в днях")
     assert trigger.inner_text() == "30"
     trigger.click()
@@ -94,6 +96,7 @@ def test_filters_combine_survive_chapter_navigation_and_reset(index_page):
     page.route("**/book/01.md", lambda route: route.fulfill(body=chapter))
     page.goto("http://localhost/ru/")
     page.wait_for_selector("#sec-1")
+    page.click("#menu")
     grade = page.locator('[data-dim="grade"]')
     grade_a = grade.get_by_role("checkbox", name="Уровень A")
     grade_b = grade.get_by_role("checkbox", name="Уровень B")

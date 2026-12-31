@@ -3,6 +3,7 @@ import {
   GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger,
 } from '../vendor/liquid-glass/glass-dropdown-menu';
 import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from '../vendor/liquid-glass/glass-popover';
+import { GlassButtonGroupItem } from '../vendor/liquid-glass/glass-button-group';
 import { Icon } from './Icon.jsx';
 import { PopupOpening } from './layers.jsx';
 
@@ -24,9 +25,11 @@ export function Menu({ menus, id, label, title = label, trigger, actions, panelC
     <div {...props} id={id}>
       <Root modal={false} tempo="quick" from="top" open={menus.active === id}
         onOpenChange={open => menus.setActive(current => open ? id : current === id ? null : current)}>
-        <Trigger id={`${id}-btn`} className="icon-btn" title={title} aria-label={label}>
-          {trigger}
-        </Trigger>
+        <GlassButtonGroupItem asChild>
+          <Trigger id={`${id}-btn`} className="icon-btn" title={title} aria-label={label}>
+            {trigger}
+          </Trigger>
+        </GlassButtonGroupItem>
         <Content id={`${id}-menu`} className={`toolbar-popup ${panelClass || 'language-menu'}`}
           aria-label={label} sideOffset={8} align={actions ? 'end' : 'start'}>
           <div {...listProps}>{children}</div>

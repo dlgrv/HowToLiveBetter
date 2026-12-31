@@ -52,10 +52,11 @@
 .toolbar-popup:is([data-starting-style],[data-glass-arriving]) :is(.editions,.account-actions,.choices) {
   overflow: hidden;
 }
+.toolbar-popup { max-width: calc(100vw - 1rem); white-space: normal; overflow-wrap: anywhere; }
 .toolbar-popup.language-menu { width: 11rem; }
 .toolbar-popup .editions a { outline-offset: -3px; transition-property: scale, background-color, color; }
-.toolbar-popup.account-menu { width: min(18rem, 100vw - 1rem); overflow-wrap: anywhere; }
-.toolbar-popup.choice-menu { width: max-content; max-width: calc(100vw - 1rem); }
+.toolbar-popup.account-menu { width: 18rem; }
+.toolbar-popup.choice-menu { width: max-content; }
 .toolbar-popup [role=menuitem] { min-height: var(--tap-h); height: auto; white-space: normal; }
 .choice-check { margin-inline-start: auto; }
 .choices [aria-current=false] .choice-check { visibility: hidden; }

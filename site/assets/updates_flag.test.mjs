@@ -22,12 +22,12 @@ test('updMatch window arithmetic', () => {
 
 test('fresh chips use selected days and update kinds to filter IDs', t => {
   t.mock.method(Date, 'now', () => Date.parse('2026-10-26'));
-  const sections = [{entries: [
-    { id: '1-1', upd: { added: '2026-10-14', changed: '2026-10-25' } },
-    { id: '1-2', upd: { added: '2026-10-20' } },
-    { id: '1-3' },
-  ]}];
-  const ids = query => [...matchedIds(sections, initialState(query))];
+  const sections = [{entries: [{ id: '1-1' }, { id: '1-2' }, { id: '1-3' }]}];
+  const updates = {
+    '1-1': { added: '2026-10-14', changed: '2026-10-25' },
+    '1-2': { added: '2026-10-20' },
+  };
+  const ids = query => [...matchedIds(sections, initialState(query), updates)];
   assert.deepEqual(ids('?upd=added'), ['1-1', '1-2']);
   assert.deepEqual(ids('?upd=added&days=7'), ['1-2']);
   assert.deepEqual(ids('?upd=changed&days=7'), ['1-1']);

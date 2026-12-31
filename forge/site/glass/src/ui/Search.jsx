@@ -15,7 +15,7 @@ export function Search({ value, ...props }) {
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}>
     <GlassInput {...props} type="search" autoComplete="off" aria-keyshortcuts="/"
       className="search-lens w-full" start={<Icon name="search" />} value={value}
-      end={!small && !value && <kbd aria-hidden="true">/</kbd>}
+      end={!small && !value && <kbd aria-hidden="true"><Icon name="slash" /></kbd>}
       clearable={!small || focused} shake={false} />
   </div>;
 }

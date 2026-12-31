@@ -176,6 +176,7 @@ def test_resume_respects_filters_and_clears_only_this_language(index_page, fragm
     assert page.evaluate("history.scrollRestoration") == "manual"
     assert not page.locator("#e-1-3").is_visible()
     page.wait_for_function("id => sessionStorage.getItem('htlb-pos:ru') === id", arg=expected)
+    page.click("#menu")
     page.locator("#reset").click()
     page.wait_for_function(
         "!scrollY && !location.hash && sessionStorage.getItem('htlb-pos:ru') === null"

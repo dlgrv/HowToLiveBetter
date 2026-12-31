@@ -95,9 +95,9 @@ function useChapterMarker(currentSection, loaded) {
   }, [currentSection, loaded]);
 }
 
-export function usePosition({ sections, matching, lang, state, compact }) {
+export function usePosition({ sections, matching, lang, state, compact, waiting }) {
   const [currentSection, setCurrentSection] = useState('');
-  const loaded = sections.length > 0;
+  const loaded = sections.length > 0 && !waiting;
   const key = `htlb-pos:${lang}`;
   const selfcheck = state.mode === 'selfcheck';
 

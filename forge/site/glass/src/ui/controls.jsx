@@ -1,14 +1,15 @@
+import { useContext } from 'react';
 import { GlassButton } from '../vendor/liquid-glass/glass-button';
+import { GlassCard } from '../vendor/liquid-glass/glass-card';
 import { GlassSelect } from '../vendor/liquid-glass/glass-select';
 import { Checkbox as GlassCheckbox } from '../vendor/liquid-glass/controls/Checkbox';
-import { Glass } from './Glass.jsx';
+import { GraphicsContext } from './Glass.jsx';
 
-// A shared lens for the whole toolbar or sidebar, not one per list item.
-export function Surface({ as: Host = 'div', glass, children, ...props }) {
-  return <Host {...props} data-glass-host="">
-    {glass && <Glass {...glass} />}
-    {children}
-  </Host>;
+export function Panel({ active, ...props }) {
+  const graphics = useContext(GraphicsContext);
+  return <GraphicsContext value={active && graphics}>
+    <GlassCard {...props} />
+  </GraphicsContext>;
 }
 
 export function Button({ glass, ...props }) {

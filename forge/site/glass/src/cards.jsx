@@ -66,7 +66,10 @@ function richText(text, terms = noTerms, glossary) {
   return result;
 }
 
+export const Updates = createContext(null);
+
 function Badges({ e, t }) {
+  const changed = use(Updates)?.[e.id]?.changed;
   const ratio = { '极高': 3, '高': 2, '一般': 1 }[e.ratio];
   const lens = t.lens[e.lens] || e.lens;
   return <div className="badges">
@@ -79,7 +82,7 @@ function Badges({ e, t }) {
       <span key={d} className="badge plain">{t[d + 'L2'][e[d]] || e[d]}</span>)}
     {e.dispute && <span className="badge danger">{t.dispute}</span>}
     {e.todo && <span className="badge warn">{t.todo}</span>}
-    {e.upd?.changed && <span className="badge updb">{t.updBadge}</span>}
+    {changed && <span className="badge updb">{t.updBadge}</span>}
   </div>;
 }
 

@@ -401,6 +401,23 @@ def build_locale_page(src: str, bootstrap_tpl: str, v2css: str, lang_meta: dict)
     return apply_lang_head(page, src, lang_meta, lang + "/")
 
 
+def sync_account_init() -> None:
+    script = Path(__file__).with_name("account-init.js").read_text(encoding="utf-8")
+    for route in ("login", "useful", "privacy"):
+        path = Path(SITE) / route / "index.html"
+        html = path.read_text(encoding="utf-8")
+        updated, count = re.subn(
+            r"(<script data-account-init>).*?(</script>)",
+            lambda m: m[1] + "\n" + script + m[2],
+            html,
+            flags=re.DOTALL,
+        )
+        if count != 1:
+            sys.exit(f"{path}: expected one account initializer")
+        if updated != html:
+            write(str(path), updated)
+
+
 def main() -> int:
     if not os.path.isfile(INDEX_PATH):
         sys.exit(f"missing {INDEX_PATH}")
@@ -409,6 +426,7 @@ def main() -> int:
     meta = by_code(langs)
     codes = [entry["code"] for entry in langs]
     v2css = sync_v2_css()
+    sync_account_init()
 
     src = open(INDEX_PATH, encoding="utf-8").read()
     m = BOOTSTRAP_RE.search(src)

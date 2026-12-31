@@ -54,6 +54,7 @@ def test_index_links_use_ink_and_stay_distinct_without_color(index_page, theme, 
     page.route("**/book/01.md", lambda route: route.fulfill(body=chapter))
     page.goto("http://localhost/ru/")
     page.wait_for_selector(".card.in-range")
+    page.click("#menu")
     chapter_link = page.locator('#f-sec a[href="/ru/#sec-1"]')
     assert chapter_link.count() == 1
     chapter_link.hover()
@@ -89,8 +90,9 @@ def test_chapter_link_scrolls_in_place_but_keeps_native_modified_clicks(index_pa
     page.set_viewport_size({"width": width, "height": 760})
     page.goto("http://localhost/ru/")
     page.wait_for_selector("#sec-1")
-    if width == 375:
-        page.click("#menu")
+    assert page.locator("#menu").get_attribute("aria-expanded") == "false"
+    assert page.locator("#sidebar").evaluate("el => el.inert")
+    page.click("#menu")
     link = page.locator('#f-sec a[href="/ru/#sec-1"]')
     assert link.count() == 1
     assert link.locator("i").text_content() == page.locator("#tot").text_content()
@@ -125,6 +127,7 @@ def test_section_link_opens_a_filtered_out_section_and_survives_reload(index_pag
     page.wait_for_selector("section#sec-1")
     page.fill("#q", "nonexistentfilterterm")
     page.wait_for_selector("#empty")
+    page.click("#menu")
     page.locator('#f-sec a[href="/ru/#sec-1"]').click()
     page.wait_for_url("http://localhost/ru/#sec-1")
     assert page.locator("#q").input_value() == ""
@@ -151,6 +154,27 @@ def test_language_menu_links_keep_search_and_reading_position(index_page):
     page.locator('#lang-menu a[hreflang="en"]').press("Enter")
     page.wait_for_url("http://localhost/en/?q=test#e-1-1", timeout=2500)
     assert page.evaluate("localStorage.getItem('htlb-lang')") == "en"
+
+
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+@pytest.mark.parametrize("width", [1440, 375])
+def test_slow_app_keeps_intro_in_place_without_showing_static_chapters(index_page, width):
+    page = index_page
+    page.set_viewport_size({"width": width, "height": 900})
+    pending = hold_request(page, "**/assets/app.min.js*")
+    with page.expect_request("**/assets/app.min.js*"):
+        page.goto("http://localhost/ru/", wait_until="commit")
+    page.wait_for_function("document.readyState === 'interactive'")
+    intro = page.locator(".doc-head h1")
+    assert intro.is_visible()
+    before = intro.bounding_box()
+    assert page.locator("#f-sec a").count() == 35
+    assert not page.locator("#sidebar:visible, .nav:visible, .foot-legal:visible").count()
+
+    pending.pop().fulfill(path=ROOT / "site/assets/app.min.js")
+    page.wait_for_selector(".card.in-range")
+    assert intro.bounding_box() == pytest.approx(before, abs=1)
+    assert page.locator("#sidebar").evaluate("el => getComputedStyle(el).position") == "fixed"
 
 
 @pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
@@ -205,6 +229,20 @@ def graphics(request, index_page):
     return request.param
 
 
+def test_desktop_sidebar_remembers_explicit_choice(index_page):
+    page = index_page
+    page.emulate_media(reduced_motion="reduce")
+    page.goto("http://localhost/ru/")
+    menu = page.locator("#menu")
+    assert menu.get_attribute("aria-expanded") == "false"
+    for expanded in ("true", "false"):
+        menu.click()
+        assert menu.get_attribute("aria-expanded") == expanded
+        page.reload()
+        assert menu.get_attribute("aria-expanded") == expanded
+        assert page.locator("#sidebar").evaluate("el => el.inert") == (expanded == "false")
+
+
 @pytest.mark.parametrize("width", [1110, 1440])
 def test_desktop_sidebar_centers_search_and_book_without_shifting_card_styles(index_page, width):
     page = index_page
@@ -217,17 +255,25 @@ def test_desktop_sidebar_centers_search_and_book_without_shifting_card_styles(in
     card = page.locator(".card").first
     shift = "el => getComputedStyle(el).getPropertyValue('--column-shift')"
     inherited = card.evaluate(shift)
-    book_open, search_open = doc.bounding_box(), search.bounding_box()
-    page.click("#menu")
+    book_closed, search_closed = doc.bounding_box(), search.bounding_box()
     for item in (doc, search):
         box = item.bounding_box()
         assert box["x"] + box["width"] / 2 == pytest.approx(width / 2, abs=1)
-    assert card.evaluate(shift) == inherited
     page.click("#menu")
-    assert doc.bounding_box() == book_open
-    assert search.bounding_box() == search_open
+    assert card.evaluate(shift) == inherited
+    assert doc.bounding_box() != book_closed
+    assert search.bounding_box() != search_closed
+    page.click("#menu")
+    assert doc.bounding_box() == book_closed
+    assert search.bounding_box() == search_closed
 
 
+@pytest.fixture
+def open_sidebar(index_page):
+    index_page.add_init_script("localStorage.setItem('htlb-side', 'open')")
+
+
+@pytest.mark.usefixtures("open_sidebar")
 def test_glass_lighting_stays_fixed_when_mouse_moves_over_text(index_page, graphics):
     page = index_page
     page.goto("http://localhost/ru/")
@@ -244,7 +290,7 @@ def test_glass_lighting_stays_fixed_when_mouse_moves_over_text(index_page, graph
         """() => {
             const images = lensImages();
             if (images.every((image, i) => image === window.initialLight?.[i]))
-                return performance.now() - window.stableSince >= 300;
+                return performance.now() - window.stableSince >= 750;
             window.initialLight = images;
             window.stableSince = performance.now();
             return false;
@@ -323,6 +369,7 @@ def test_glint_recovers_without_crossing_the_button_edge(index_page, graphics):
     page.wait_for_selector("#account-menu[data-open]")
 
 
+@pytest.mark.usefixtures("open_sidebar")
 def test_sidebar_glass_stays_put_while_scrolling_and_releases_on_close(index_page, graphics):
     page = index_page
     page.set_viewport_size({"width": 1280, "height": 540})
@@ -413,7 +460,8 @@ def test_only_open_menu_has_a_stationary_glass_layer(index_page, graphics):
     trigger.click()
     page.wait_for_selector("#lang-menu[data-ending-style] [data-glass-hold]", state="attached")
     assert trigger.get_attribute("aria-expanded") == "false"
-    trigger.click()
+    page.mouse.down()
+    page.mouse.up()
     lens.wait_for()
     assert canvas.evaluate("el => el.isConnected")
     page.locator("#lang-menu a").last.focus()
@@ -422,6 +470,7 @@ def test_only_open_menu_has_a_stationary_glass_layer(index_page, graphics):
     assert trigger.evaluate("el => el === document.activeElement")
 
 
+@pytest.mark.usefixtures("open_sidebar")
 def test_open_menu_and_checkbox_survive_renderer_changes(index_page, graphics):
     page = index_page
     errors = []
@@ -474,7 +523,9 @@ def test_mobile_search_glass_follows_focus(index_page, graphics):
         page.evaluate("dir => document.documentElement.dir = dir", direction)
         lens.locator("canvas:first-child").wait_for()
         start = lens.bounding_box()["width"]
-        assert start == field.bounding_box()["width"]
+        assert field.bounding_box()["width"] == pytest.approx(
+            lens.evaluate("el => el.clientWidth"), abs=0.5
+        )
         assert lens.evaluate("el => getComputedStyle(el).backdropFilter === 'none'")
         field.click()
         page.wait_for_selector(".nav-r", state="hidden")
@@ -484,7 +535,7 @@ def test_mobile_search_glass_follows_focus(index_page, graphics):
         # The kit reserves space inside the lens for its icon and clear button.
         box, text = lens.bounding_box(), field.bounding_box()
         assert 0 <= box["x"] <= width - box["width"]
-        assert text["height"] == box["height"]
+        assert text["height"] == lens.evaluate("el => el.clientHeight")
         assert text["x"] > box["x"]
         assert text["width"] > start
         assert text["x"] + text["width"] < box["x"] + box["width"]
@@ -497,6 +548,7 @@ def test_mobile_search_glass_follows_focus(index_page, graphics):
         assert lens.locator("canvas").count() == 1
 
 
+@pytest.mark.usefixtures("open_sidebar")
 def test_glass_tooltips_release_canvas_and_description(index_page, graphics):
     page = index_page
     readme = "[1](book/01.md)\n## Как читать цифры\n| HR | Hazard ratio |\n## End"
@@ -581,34 +633,31 @@ def test_graphics_fallback_keeps_search_usable(index_page, graphics):
 def test_shared_actions_keep_native_controls_and_contrast_without_glass(account_page, theme):
     page = account_page
     page.emulate_media(color_scheme=theme, reduced_motion="reduce")
-    for path, primary, secondary in [
-        ("ru/", "sc-yes", "sc-no"),
-        ("login/?lang=ru", "login-github", "login-google"),
-    ]:
-        page.goto(f"http://localhost/{path}")
-        if primary == "sc-yes":
-            page.click("#selfcheck-btn")
-        page.wait_for_selector(f"#{primary}")
-        for name in (primary, secondary):
-            control = page.locator(f"button.ui-action[type=button][data-glass-host]#{name}")
-            assert control.get_attribute("data-primary") == ("" if name == primary else None)
-            assert control.evaluate("el => el.offsetHeight") >= (
-                52 if name.startswith("login") else 44
-            )
-            assert control.evaluate("""el => {
-                const style = getComputedStyle(el);
-                return style.color !== style.backgroundColor &&
-                    !el.querySelector('canvas') && !el.closest('[inert]');
-            }""")
-        ink = page.locator(f"#{secondary}").evaluate("el => getComputedStyle(el).color")
-        assert (
-            page.locator(f"#{primary}").evaluate("el => getComputedStyle(el).backgroundColor")
-            == ink
-        )
-        if primary == "sc-yes":
-            assert page.locator("#sc-back").is_disabled()
-            assert page.locator("#theme-btn").get_attribute("aria-label") == "Тема"
-            assert page.locator('#theme-btn svg[aria-hidden="true"]').count() == 1
+
+    def action_colors(name, min_height, primary=False):
+        control = page.locator(f"button.ui-action[type=button][data-glass-host]#{name}")
+        assert control.get_attribute("data-primary") == ("" if primary else None)
+        assert control.evaluate("el => el.offsetHeight") >= min_height
+        assert control.evaluate("el => !el.querySelector('canvas') && !el.closest('[inert]')")
+        ink, background = control.evaluate("""el => {
+            const style = getComputedStyle(el);
+            return [style.color, style.backgroundColor];
+        }""")
+        assert ink != background
+        return ink, background
+
+    page.goto("http://localhost/ru/")
+    page.click("#menu")
+    page.click("#selfcheck-btn")
+    _, yes_background = action_colors("sc-yes", 44, primary=True)
+    no_ink, _ = action_colors("sc-no", 44)
+    assert yes_background == no_ink
+    assert page.locator("#sc-back").is_disabled()
+    assert page.locator("#theme-btn").get_attribute("aria-label") == "Тема"
+    assert page.locator('#theme-btn svg[aria-hidden="true"]').count() == 1
+
+    page.goto("http://localhost/login/?lang=ru")
+    assert action_colors("login-github", 52) == action_colors("login-google", 52)
 
 
 def test_theme_menu_follows_system_and_remembers_choice(index_page):
@@ -657,6 +706,7 @@ def test_theme_before_app_load(index_page, saved, mode):
     page.add_init_script(f"localStorage.theme = '{saved}'")
     page.route("**/assets/app.min.js*", lambda route: route.abort())
     page.goto("http://localhost/ru/")
+    assert page.locator("#f-sec a:visible").count() == 35
     assert page.locator("html").get_attribute("data-preference") == mode
     assert page.evaluate("document.documentElement.classList.contains('dark')") == (
         mode == "system"
@@ -683,6 +733,7 @@ def test_switching_menus_preserves_selfcheck_and_restores_focus(index_page):
     page = index_page
     page.goto("http://localhost/ru/")
     page.wait_for_selector(".card")
+    page.click("#menu")
     page.click("#selfcheck-btn")
     page.wait_for_selector("#sc-yes")
     page.click("#lang-btn")
@@ -704,6 +755,7 @@ def test_filter_checkboxes_toggle_independently_and_reset(index_page):
     page.emulate_media(reduced_motion="reduce")
     page.goto("http://localhost/ru/")
     page.wait_for_selector(".card")
+    page.click("#menu")
     dispute = page.locator("#f-dispute").get_by_role("checkbox")
     todo = page.locator("#f-todo").get_by_role("checkbox")
     page.locator("#f-dispute label").click()
@@ -726,6 +778,7 @@ def test_selfcheck_result_opens_advice_outside_search(index_page):
     page.goto("http://localhost/ru/")
     page.fill("#q", "second")
     page.wait_for_url("**/?q=second")
+    page.click("#menu")
     page.click("#selfcheck-btn")
     page.click("#sc-yes")
     page.click("#sc-back")
@@ -794,6 +847,35 @@ def test_catalog_starts_once_in_head_and_chapters_keep_file_order(index_page):
         ]
 
 
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+@pytest.mark.parametrize("failure", ["transient", "persistent", "http"])
+def test_only_retry_a_disconnected_chapter_once(index_page, failure):
+    page = index_page
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.route("**/README.ru.md", lambda r: r.fulfill(body="[1](book/01.md) [2](book/02.md)"))
+
+    def second(route):
+        if failure == "http":
+            route.fulfill(status=404)
+        elif failure == "persistent" or requests.count(route.request.url) == 1:
+            route.abort("connectionreset")
+        else:
+            route.fulfill(body="# 2. Two\n### 1. Second")
+
+    page.route("**/book/02.md", second)
+    page.goto("http://localhost/ru/")
+    if failure == "transient":
+        page.wait_for_selector("#e-2-1", state="attached")
+        assert page.locator("#e-1-1").count() == 1
+    else:
+        page.wait_for_selector("#status[role=alert]")
+        assert not page.locator("[aria-busy=true],.skel-bar").count()
+    assert requests.count("http://localhost/README.ru.md") == 1
+    assert requests.count("http://localhost/book/01.md") == 1
+    assert requests.count("http://localhost/book/02.md") == (1 if failure == "http" else 2)
+
+
 @pytest.mark.parametrize("failure", ["http", "network"])
 def test_early_catalog_failure_shows_error_and_reload_recovers(index_page, failure):
     page = index_page
@@ -845,6 +927,46 @@ def test_update_badges_load_without_waiting_for_chapters(index_page):
     assert events.index(("start", "http://localhost/updates.json")) < events.index(
         ("end", "http://localhost/book/01.md")
     )
+
+
+def test_late_updates_add_badges_without_blocking_or_replacing_the_book(index_page):
+    page = index_page
+    pending = hold_request(page, "**/updates.json")
+    with page.expect_request("**/updates.json"):
+        page.goto("http://localhost/ru/#e-1-20")
+    page.wait_for_selector("#e-1-20.in-range")
+    page.wait_for_selector("#skel", state="detached")
+    assert not page.locator("[aria-busy=true], .updb").count()
+    page.evaluate("window.targetCard = document.getElementById('e-1-20')")
+    pending.pop().fulfill(json={"items": {"01-20": {"changed": "2026-10-25"}}})
+    page.wait_for_selector("#e-1-20 .updb")
+    assert page.evaluate("targetCard.isConnected")
+    assert page.locator("#e-1-20").bounding_box()["y"] == pytest.approx(76, abs=1)
+
+
+@pytest.mark.parametrize("timeout", [False, True])
+def test_freshness_waits_only_for_filtered_results_and_can_reset(index_page, timeout):
+    page = index_page
+    page.clock.install()
+    page.add_init_script("Date.now = () => Date.parse('2026-10-26')")
+    page.route("**/ru/?upd=changed", lambda r: r.fulfill(path=ROOT / "site/ru/index.html"))
+    pending = hold_request(page, "**/updates.json")
+    with page.expect_request("**/updates.json"):
+        page.goto("http://localhost/ru/?upd=changed#e-1-2")
+    page.wait_for_selector("#list[aria-busy=true] #pending-updates")
+    assert not page.locator("#empty, #cnt:visible").count()
+    if timeout:
+        page.clock.fast_forward(10000)
+        page.wait_for_selector("#empty")
+        page.click("#reset2")
+        page.wait_for_selector("#e-1-1")
+    else:
+        items = {f"01-{n}": {"changed": "2026-10-25"} for n in (2, 3, 4)}
+        pending.pop().fulfill(json={"items": items})
+        page.wait_for_selector("#e-1-2.in-range")
+        assert page.locator("#cnt").inner_text() == "3"
+        assert page.locator("#e-1-2").bounding_box()["y"] == pytest.approx(76, abs=1)
+    assert not page.locator("#status, #pending-updates, [aria-busy=true]").count()
 
 
 def on_book_render(page, script):
@@ -943,6 +1065,7 @@ def test_glossary_matches_whole_latin_terms_and_skips_links(index_page):
     assert page.locator(".card mark abbr.term").count() == 4
 
 
+@pytest.mark.usefixtures("open_sidebar")
 def test_filter_reversal_resumes_fade_on_original_card(index_page):
     page = index_page
     page.set_viewport_size({"width": 1280, "height": 1200})
@@ -1167,6 +1290,7 @@ def test_restore_yields_to_manual_scroll(index_page):
 
 
 @pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+@pytest.mark.usefixtures("open_sidebar")
 def test_loading_crossfades_book_and_contents_without_moving_counts(index_page):
     page = index_page
     pending = hold_request(page, "**/README.ru.md")
@@ -1232,7 +1356,17 @@ def test_resume_keeps_the_page_and_loading_bars_in_place(index_page, width, dest
     """,
     )
     pending = hold_request(page, "**/README.ru.md")
-    page.goto("http://localhost/ru/" + destination)
+    module = hold_request(page, "**/assets/app.min.js*")
+    with page.expect_request("**/assets/app.min.js*"):
+        page.goto("http://localhost/ru/" + destination, wait_until="commit")
+    page.wait_for_function("document.readyState === 'interactive'")
+    first_bar = page.locator(".doc > .skel .skel-bar").first
+    assert first_bar.is_visible()
+    assert not page.locator(".doc-head:visible, #sidebar:visible").count()
+    before = first_bar.bounding_box()
+    module.pop().fulfill(path=ROOT / "site/assets/app.min.js")
+    page.wait_for_load_state()
+    assert page.locator("#skel .skel-bar").first.bounding_box() == pytest.approx(before, abs=1)
     slot = page.locator(".doc .load-slot")
     start = slot.bounding_box()["y"]
     bar = page.wait_for_selector("#skel .skel-bar").bounding_box()["y"]
@@ -1427,6 +1561,89 @@ def test_login_busy_cancel_retry_and_return(account_page, motion):
     page.wait_for_selector("#account[data-signed-in='1']")
 
 
+@pytest.mark.parametrize(
+    ("route", "query", "lang", "back"),
+    [
+        ("login", "lang=ar&next=/ru/%3Fq%3Dtest%23e-1-2", "ru", "/ru/?q=test#e-1-2"),
+        ("login", "lang=ru&next=/useful/%3Flang%3Dar", "ar", "/ar/"),
+        ("login", "next=https://example.org/ar/", "ru", "/ru/"),
+        ("useful", "lang=ar", "ar", "/ar/"),
+        ("privacy", "lang=ru", "ru", "/ru/"),
+    ],
+)
+def test_account_keeps_a_book_link_when_the_app_fails(account_page, route, query, lang, back):
+    page = account_page
+    page.route(
+        "http://localhost/privacy/**", lambda r: r.fulfill(path=ROOT / "site/privacy/index.html")
+    )
+    page.add_init_script("localStorage.setItem('htlb-lang', 'ru')")
+    if route == "useful":
+        page.add_init_script("localStorage.setItem('htlb_auth_token','reader')")
+        page.route("**/useful/mine", lambda r: r.fulfill(json={"items": []}))
+    pending = hold_request(page, "**/assets/app.min.js*", times=1)
+    with page.expect_request("**/assets/app.min.js*"):
+        page.goto(f"http://localhost/{route}/?{query}", wait_until="commit")
+    page.wait_for_function("document.readyState === 'interactive'")
+    link = page.locator(".account-header a")
+
+    def check_link():
+        assert link.is_visible()
+        assert link.inner_text() == ("К книге" if lang == "ru" else "العودة إلى الكتاب")
+        assert link.get_attribute("lang") == lang
+        assert link.get_attribute("dir") == ("rtl" if lang == "ar" else "ltr")
+        assert link.evaluate("a => a.href") == "http://localhost" + back
+
+    check_link()
+    before = link.bounding_box()
+    pending.pop().abort()
+    page.wait_for_load_state()
+    check_link()
+    page.reload()
+    page.wait_for_selector(f"#{route}-back[data-glass-host]")
+    check_link()
+    assert link.bounding_box() == pytest.approx(before, abs=1)
+
+
+def test_login_back_keeps_focus_through_app_and_renderer_startup(account_page, graphics):
+    page = account_page
+    app = hold_request(page, "**/assets/app.min.js*")
+    renderer = hold_request(page, "**/ui-v8/glass-layer.js")
+    with page.expect_request("**/assets/app.min.js*"):
+        page.goto("http://localhost/login/?lang=ar", wait_until="commit")
+    link = page.locator(".login-back")
+    link.focus()
+    before = link.bounding_box()
+    with page.expect_request("**/ui-v8/glass-layer.js"):
+        app.pop().fulfill(path=ROOT / "site/assets/app.min.js")
+    page.wait_for_selector("#login-back:focus")
+    assert link.bounding_box() == pytest.approx(before, abs=1)
+    renderer.pop().fulfill(path=ROOT / "site/assets/ui-v8/glass-layer.js")
+    page.wait_for_selector(f"#login-back:focus[data-glass-ready][data-glass-tone={graphics}]")
+    assert link.bounding_box() == pytest.approx(before, abs=1)
+
+
+def test_ratings_back_restores_only_the_previous_visits_filter(account_page):
+    page = account_page
+    page.add_init_script("localStorage.setItem('htlb_auth_token','reader')")
+    items = [{"entryId": f"1-{n}", "vote": "dislike" if n % 2 else "like"} for n in range(1, 7)]
+    page.route("**/useful/mine", lambda r: r.fulfill(json={"items": items}))
+    url = "http://localhost/useful/?lang=ru"
+    page.goto(url)
+    page.click("[data-filter=dislike]")
+    links = page.locator(".useful-list a")
+    before = links.all_inner_texts()
+    assert len(before) == 3
+    links.first.click()
+    page.wait_for_selector("#e-1-1.in-range")
+    page.go_back()
+    page.wait_for_selector("[data-filter=dislike][aria-pressed=true]")
+    assert links.all_inner_texts() == before
+    page.goto("http://localhost/ru/")
+    page.goto(url)
+    page.wait_for_selector("[data-filter=all][aria-pressed=true]")
+    assert links.count() == 6
+
+
 def test_login_from_private_list_keeps_its_language_and_a_public_way_back(account_page):
     page = account_page
     page.goto("http://localhost/useful/?lang=ar")
@@ -1482,6 +1699,38 @@ def test_account_ratings_uses_book_locale_not_regional_html_tag(account_page, la
     assert page.evaluate("HTLBInteractive.usefulHref()") == f"../useful/?lang={lang}"
 
 
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+@pytest.mark.parametrize("signed_in", [False, True], ids=["guest", "long-name"])
+def test_account_menu_wraps_without_scrollbars(account_page, signed_in):
+    page = account_page
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 390, "height": 844})
+    if signed_in:
+        name = "Reader" * 18
+        page.add_init_script(
+            "window.delayProfile = true; localStorage.setItem('htlb_auth_token', 'reader')"
+        )
+        page.route("**/auth-refresh", lambda r: r.fulfill(json={"record": {"name": name}}))
+    page.goto("http://localhost/ru/")
+    page.click("#account-btn")
+    menu = page.locator("#account-menu[data-open]")
+    if signed_in:
+        menu.get_by_text(name, exact=True).wait_for()
+    else:
+        menu.locator(".account-note").wait_for()
+    for width in (390, 280):
+        page.set_viewport_size({"width": width, "height": 844})
+        page.wait_for_function("""() => {
+            const {left, right} = document.querySelector('#account-menu').getBoundingClientRect();
+            return left >= 0 && right <= innerWidth;
+        }""")
+        assert menu.locator(".account-actions").evaluate("""rows => {
+            const note = rows.querySelector('.account-note');
+            return rows.scrollHeight <= rows.clientHeight &&
+                [rows, note].every(e => e.scrollWidth <= e.clientWidth);
+        }""")
+
+
 def test_account_menu_logout_and_ratings_language(account_page):
     page = account_page
     page.add_init_script("localStorage.setItem('htlb_auth_token','reader')")
@@ -1535,3 +1784,37 @@ def test_ratings_loading_error_retry_and_vote_labels(account_page):
     page.wait_for_selector("#useful-empty")
     assert not page.locator("#useful-list").is_visible()
     assert page.locator("#useful-back").is_visible()
+
+
+@pytest.mark.parametrize(
+    ("lang", "direction", "theme"), [("ru", "ArrowRight", "dark"), ("ar", "ArrowLeft", "light")]
+)
+def test_ratings_glass_toolbar_on_small_screens(account_page, lang, direction, theme):
+    page = account_page
+    page.set_viewport_size({"width": 320, "height": 720})
+    page.emulate_media(color_scheme=theme, reduced_motion="reduce")
+    page.add_init_script("localStorage.setItem('htlb_auth_token','reader')")
+    items = [{"entryId": f"1-{n}", "vote": "like"} for n in range(1, 7)]
+    page.route("**/useful/mine", lambda r: r.fulfill(json={"items": items}))
+    page.goto(f"http://localhost/useful/?lang={lang}")
+    toolbar = page.locator('.useful-filters[role="toolbar"][data-glass-host]')
+    toolbar.wait_for()
+    assert toolbar.locator("button span").all_text_contents() == ["6", "6", "0"]
+    assert toolbar.locator("button").evaluate_all("""buttons => buttons.every(b =>
+        b.clientWidth >= b.scrollWidth && b.clientHeight >= 44 &&
+        b.getBoundingClientRect().left >= 0 && b.getBoundingClientRect().right <= innerWidth)""")
+    assert page.locator(
+        ".useful-mark"
+    ).first.evaluate("""el =>
+        getComputedStyle(el).color === getComputedStyle(document.querySelector('#useful-status')).color""")
+    toolbar.locator('[data-filter="all"]').press(direction)
+    page.keyboard.press("Enter")
+    assert (
+        toolbar.locator('[aria-pressed="true"]:focus-visible').get_attribute("data-filter")
+        == "like"
+    )
+    assert page.locator(".useful-list li").count() == 6
+    page.keyboard.press(direction)
+    page.keyboard.press("Space")
+    assert page.locator("#useful-empty").is_visible()
+    assert not page.locator("#useful-list").is_visible()
