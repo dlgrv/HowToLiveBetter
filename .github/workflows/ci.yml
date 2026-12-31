@@ -61,6 +61,12 @@ jobs:
         run: .venv/bin/python3 forge/ops/check_links.py
       - name: Content check
         run: .venv/bin/python3 forge/ops/check_content.py
+      - name: Build React, CSS and lazy WebGL bundles
+        working-directory: forge/site/glass
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check:vendor
+          npm run build
       - name: Build pages
         run: |
           .venv/bin/python3 forge/site/build_pages.py
@@ -76,7 +82,13 @@ jobs:
           .venv/bin/python3 - <<'PY'
           from pathlib import Path
           from deploy.book.publish import validate
-          validate(Path('.publish'))
+          root = Path('.publish')
+          validate(root)
+          for p in root.rglob('*'):
+              if not p.name.startswith('.'):
+                  continue
+              if p.name not in ('.nojekyll', '.gitkeep') or not p.is_file() or p.stat().st_size:
+                  raise ValueError('Unexpected hidden content in release')
           PY
           test -f .publish/book/en/01-*.md
           test -f .publish/README.md
@@ -108,6 +120,7 @@ jobs:
         with:
           name: site-${{ github.sha }}-${{ github.run_attempt }}
           path: .publish/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 5
 

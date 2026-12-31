@@ -1,4 +1,4 @@
-// Pages serves the checked-in bundle. After npm ci the build is offline.
+// Hosted CI rebuilds the book bundles. After npm ci the build is offline.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';

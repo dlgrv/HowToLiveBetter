@@ -226,6 +226,8 @@ def prune(root, previous):
 if __name__ == "__main__":
     if sys.argv[1:] == ["recover"]:
         recover(ROOT)
+    elif len(sys.argv) == 3 and sys.argv[1] == "validate":
+        validate(Path(sys.argv[2]))
     elif sys.argv[1:] == ["plan"]:
         active = current_name(ROOT)
         if not RELEASE.fullmatch(active):
