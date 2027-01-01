@@ -1,6 +1,7 @@
 package pow_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/dlgrv/HowToLiveBetter/api/internal/pow"
@@ -14,19 +15,22 @@ func TestSolveVerifyRoundTrip(t *testing.T) {
 	}
 }
 
-func TestInvalidSolutionRejected(t *testing.T) {
-	id := pow.Issue()
-	if err := pow.Verify(id, "not-a-solution", 12); err == nil {
-		t.Fatal("bad nonce must be rejected")
+func TestVerifyFixedProof(t *testing.T) {
+	// Changing one input does not guarantee rejection. Use known pairs instead.
+	const (
+		id      = "0123456789abcdef0123456789abcdef"
+		otherID = "0123456789abcdef0123456789abcdee"
+		nonce   = "1730"
+		bits    = 12
+	)
+	if err := pow.Verify(id, nonce, bits); err != nil {
+		t.Fatalf("valid proof rejected: %v", err)
 	}
-}
-
-func TestTamperedIdRejected(t *testing.T) {
-	id := pow.Issue()
-	nonce := pow.Solve(id, 8)
-	bad := id[:30] + "ff"
-	if err := pow.Verify(bad, nonce, 8); err == nil {
-		t.Fatal("tampered id must be rejected")
+	if err := pow.Verify(id, "1731", bits); !errors.Is(err, pow.ErrInvalid) {
+		t.Errorf("changed nonce: got %v, want %v", err, pow.ErrInvalid)
+	}
+	if err := pow.Verify(otherID, nonce, bits); !errors.Is(err, pow.ErrInvalid) {
+		t.Errorf("changed ID: got %v, want %v", err, pow.ErrInvalid)
 	}
 }
 
