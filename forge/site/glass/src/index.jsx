@@ -22,7 +22,7 @@ async function loadBook(controller, readme) {
   const options = { cache: 'no-cache', signal: controller.signal };
   async function text(file, request = fetch(base + file, options)) {
     const response = await request;
-    if (!response.ok) throw new Error(`HTTP ${response.status}: ${file}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${file}`, { cause: response });
     return response.text();
   }
   const timeout = setTimeout(() => controller.abort(), 30000);
@@ -35,18 +35,25 @@ async function loadBook(controller, readme) {
     const chapter = await text(file).catch(error => {
       if (!(error instanceof TypeError) || controller.signal.aborted) throw error;
       return text(file);
+    }).catch(error => {
+      // Only missing chapters are optional, including after a network retry.
+      if (error.cause?.status === 404) return null;
+      throw error;
     });
+    if (chapter === null) return null;
     const start = diagnostics && performance.now();
     const parsed = parseReadme(chapter);
+    if (!parsed.length) throw new Error(`empty: ${file}`);
     if (diagnostics) parseMs += performance.now() - start;
     return parsed;
   }));
   const start = diagnostics && performance.now();
-  const sections = chapters.flat();
-  if (!sections.length) throw new Error('empty');
+  const loaded = chapters.filter(chapter => chapter !== null);
+  if (!loaded.length) throw new Error(`HTTP 404: ${files[0]}`);
+  const sections = loaded.flat();
   const glossary = parseGlossary(md);
   if (diagnostics) parseMs += performance.now() - start;
-  return { sections, fileCount: files.length, glossary, parseMs };
+  return { sections, fileCount: loaded.length, partial: loaded.length < files.length, glossary, parseMs };
 }
 
 function useUpdates() {
@@ -163,7 +170,7 @@ export default function Index({ fallback }) {
   const freshness = state.upd.size ? updates : undefined;
   const matching = useMemo(() => matchedIds(sections, state, freshness), [sections, state, freshness]);
   const waiting = !!sections.length && freshness === null;
-  const position = usePosition({ sections, state, matching, lang, compact, waiting });
+  const position = usePosition({ sections, state, matching, lang, compact, waiting, partial: book.partial });
   const total = sections.reduce((n, section) => n + section.entries.length, 0);
   const checking = state.mode === 'selfcheck' && total > 0;
   const pendingJump = useRef(null);
@@ -258,6 +265,7 @@ export default function Index({ fallback }) {
       <div className="doc">
         {resuming && bars}
         <Introduction total={total} count={matching.size} loading={loading || waiting} error={error} />
+        {book.partial && <div className="status" id="status" role="alert" data-nosnippet="">{t.partialLoad}</div>}
         <div className="load-slot">
           {!resuming && bars}
           <div id="list" hidden={checking} aria-busy={loading || waiting} className={entering ? 'book-enter' : undefined}

@@ -64,7 +64,7 @@ test('fresh chips, update feed, and card badges are wired', () => {
 });
 
 test('every locale page carries fresh strings', () => {
-  for (const dir of ['', 'en/', 'ru/', 'zh/', 'es/', 'pt/', 'ar/', 'id/']) {
+  for (const dir of ['en/', 'ru/', 'zh/', 'es/', 'pt/', 'ar/', 'id/']) {
     const html = readFileSync(new URL(`../${dir}index.html`, import.meta.url), 'utf8');
     for (const key of ['updH:', 'updS:', 'updAdded:', 'updChanged:', 'updDaysAria:', 'updBadge:']) {
       const n = (html.match(new RegExp(`\\b${key}`, 'g')) || []).length;

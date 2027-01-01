@@ -1,6 +1,6 @@
 # Add a language
 
-English is the fork primary (`README.md`, `book/en/`, site default `/en/`). Chinese stays at upstream paths (`book/*.md`, `README.zh.md`). Every other locale follows this checklist.
+English is the fork primary (`README.md`, `book/en/`, reader `/en/`). The `x-default` page at `/` lets visitors choose a language. Chinese stays at upstream paths (`book/*.md`, `README.zh.md`). Every other locale follows this checklist.
 
 Locale registry: [`translate/langs.json`](../../translate/langs.json). Upstream sync: [`docs/upstream-sync.md`](upstream-sync.md).
 
@@ -15,7 +15,7 @@ Locale registry: [`translate/langs.json`](../../translate/langs.json). Upstream 
    - `shortLabel` (nav chip), `menuLabel` (dropdown)
    - Order in the array = order in the language menu after the next build.
 
-2. **UI strings** — add `I18N.<code>:{ … }` in [`site/index.html`](../../site/index.html) (copy from `en:` / `ru:` and translate). Build fails loudly if the block is missing.
+2. **UI strings** — add `I18N.<code>:{ … }` in [`forge/site/reader.html`](../../forge/site/reader.html) (copy from `en:` / `ru:` and translate). Build fails loudly if the block is missing.
 
 3. **Content** — create `book/<code>/` chapters (status line + localized slugs per [`TRANSLATION.md`](../../TRANSLATION.md)) and `README.<code>.md`. Optionally `docs/research/<code>/` long reads.
 

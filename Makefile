@@ -193,7 +193,7 @@ update-readme:  ## Audit README/OG. Usage: make update-readme [ARGS=--fix]
 
 # ── Web ────────────────────────────────────────────────────────
 
-web-build:  ## Regenerate site/{lang}/ pages from site/index.html
+web-build:  ## Refresh the language selector and build locales from forge/site/reader.html
 	$(PY) forge/site/build_pages.py
 
 og-html:  ## Render forge/og/{en,ru,es,zh,pt,ar,id}.html from _template.html

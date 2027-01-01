@@ -138,6 +138,69 @@ def test_section_link_opens_a_filtered_out_section_and_survives_reload(index_pag
     )
 
 
+def route_selector(page):
+    page.route("http://localhost/", lambda r: r.fulfill(path=ROOT / "site/index.html"))
+    page.route("http://localhost/\\?*", lambda r: r.fulfill(path=ROOT / "site/index.html"))
+    page.route("**/assets/v2.css", lambda r: r.fulfill(path=ROOT / "site/assets/v2.css"))
+
+
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+@pytest.mark.parametrize("javascript", [True, False])
+def test_selector_offers_all_languages_regardless_of_browser_locale(index_page, javascript):
+    page = index_page.context.browser.new_page(java_script_enabled=javascript, locale="ru-RU")
+    page.set_default_timeout(6000)
+    page.route("**/*", lambda r: r.abort())
+    route_selector(page)
+    page.route("**/ru/", lambda r: r.fulfill(path=ROOT / "site/ru/index.html"))
+    page.goto("http://localhost/")
+    for width in (375, 1280):
+        page.set_viewport_size({"width": width, "height": 760})
+        assert page.locator("nav a:visible").count() == 7
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('nav a[hreflang="ru"]').click()
+    page.wait_for_url("http://localhost/ru/")
+    assert page.locator("#f-sec a").count() == 35
+    if javascript:
+        assert page.evaluate("localStorage.getItem('htlb-lang')") == "ru"
+        page.goto("http://localhost/", wait_until="commit")
+        page.wait_for_url("http://localhost/ru/")
+    page.close()
+
+
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+def test_selector_prefers_explicit_language_and_preserves_reader_state(index_page):
+    page = index_page
+    route_selector(page)
+    page.add_init_script("localStorage.setItem('htlb-lang', 'en')")
+    page.route("**/ru/**", lambda r: r.fulfill(path=ROOT / "site/ru/index.html"))
+    page.goto("http://localhost/?lang=ru&perf=1#e-1-20", wait_until="commit")
+    page.wait_for_url("http://localhost/ru/?perf=1#e-1-20")
+    for visit in range(2):
+        if visit:
+            page.reload()
+        page.wait_for_function(
+            "Math.abs(document.querySelector('#e-1-20')?.getBoundingClientRect().top - 76) <= 1"
+        )
+        assert page.evaluate("window.__HTLB_LANG__") == "ru"
+    page.goto("http://localhost/ru/?lang=en")
+    page.wait_for_selector("#e-1-1")
+    assert page.evaluate("window.__HTLB_LANG__") == "ru"
+
+
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+def test_selector_handles_blocked_storage_and_legacy_bookmarks(index_page):
+    page = index_page
+    route_selector(page)
+    page.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw Error()}})")
+    page.route("**/en/**", lambda r: r.fulfill(body="English"))
+    page.goto("http://localhost/?lang=unknown&q=hello#choose")
+    page.locator('nav a[hreflang="en"]').click()
+    page.wait_for_url("http://localhost/en/?q=hello#choose")
+    for fragment in ("#sec-2", "#e-2-1"):
+        page.goto("http://localhost/" + fragment, wait_until="commit")
+        page.wait_for_url("http://localhost/en/" + fragment)
+
+
 @pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
 def test_language_menu_links_keep_search_and_reading_position(index_page):
     page = index_page
@@ -857,7 +920,7 @@ def test_only_retry_a_disconnected_chapter_once(index_page, failure):
 
     def second(route):
         if failure == "http":
-            route.fulfill(status=404)
+            route.fulfill(status=503)
         elif failure == "persistent" or requests.count(route.request.url) == 1:
             route.abort("connectionreset")
         else:
@@ -870,10 +933,84 @@ def test_only_retry_a_disconnected_chapter_once(index_page, failure):
         assert page.locator("#e-1-1").count() == 1
     else:
         page.wait_for_selector("#status[role=alert]")
-        assert not page.locator("[aria-busy=true],.skel-bar").count()
+        assert not page.locator("#list .card, [aria-busy=true],.skel-bar").count()
     assert requests.count("http://localhost/README.ru.md") == 1
     assert requests.count("http://localhost/book/01.md") == 1
     assert requests.count("http://localhost/book/02.md") == (1 if failure == "http" else 2)
+
+
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+@pytest.mark.parametrize("missing", ["one", "all"])
+def test_chapter_404_preserves_available_chapters_and_reload_recovers(index_page, missing):
+    page = index_page
+    catalog = "[3](book/03.md) [1](book/01.md) [2](book/02.md)"
+    page.route("**/README.ru.md", lambda r: r.fulfill(body=catalog))
+    attempts = []
+
+    def chapter(route):
+        number = int(route.request.url[-5:-3])
+        attempts.append(number)
+        if attempts.count(number) == 1 and (missing == "all" or number == 2):
+            route.fulfill(status=404)
+        else:
+            route.fulfill(body=f"# {number}. Section\n### 1. Advice")
+
+    page.route("**/book/*.md", chapter)
+    page.goto("http://localhost/ru/")
+    alert = page.locator("#status[role=alert]")
+    alert.wait_for()
+    page.wait_for_selector("#skel", state="detached")
+    assert sorted(attempts) == [1, 2, 3]
+    assert not page.locator("[aria-busy=true]").count()
+    cards = page.locator("#list .card")
+    if missing == "one":
+        assert "Не удалось загрузить некоторые главы" in alert.inner_text()
+        assert cards.evaluate_all("els => els.map(e => e.id)") == ["e-1-1", "e-3-1"]
+        assert page.locator("#f-sec a").evaluate_all("els => els.map(e => e.dataset.v)") == [
+            "1",
+            "3",
+        ]
+        assert page.locator("#cnt, #tot").all_text_contents() == ["2", "2"]
+        assert "2 файла" in page.locator(".hint").text_content()
+    else:
+        assert "HTTP 404" in alert.inner_text()
+        assert cards.count() == 0
+        assert page.locator("#f-sec a").count() == 35
+    page.reload()
+    page.wait_for_selector("#e-2-1")
+    assert cards.count() == 3
+    assert not alert.count()
+    assert sorted(attempts) == [1, 1, 2, 2, 3, 3]
+
+
+@pytest.mark.parametrize("index_page", ["webkit", "chromium"], indirect=True)
+def test_missing_bookmark_shows_warning_instead_of_saved_card(index_page):
+    page = index_page
+    page.add_init_script("sessionStorage.setItem('htlb-pos:ru', 'e-1-20')")
+    page.route("**/README.ru.md", lambda r: r.fulfill(body="[1](book/01.md) [2](book/02.md)"))
+    page.route("**/book/02.md", lambda r: r.fulfill(status=404))
+    page.goto("http://localhost/ru/#e-2-1")
+    page.wait_for_selector("#status[role=alert]")
+    page.wait_for_selector("#skel", state="detached")
+    assert page.locator("#status").bounding_box()["y"] == pytest.approx(76, abs=1)
+    assert page.url.endswith("#e-2-1")
+    page.evaluate("location.hash = 'e-1-20'")
+    page.wait_for_function("document.querySelector('#status').getBoundingClientRect().bottom < 0")
+    page.evaluate("location.hash = 'sec-2'")
+    page.wait_for_function(
+        "Math.abs(document.querySelector('#status').getBoundingClientRect().top - 76) <= 1"
+    )
+    assert page.url.endswith("#sec-2")
+
+
+def test_non_markdown_chapter_is_not_a_successful_download(index_page):
+    page = index_page
+    page.route("**/README.ru.md", lambda r: r.fulfill(body="[1](book/01.md) [2](book/02.md)"))
+    page.route("**/book/02.md", lambda r: r.fulfill(body="<html>Unavailable</html>"))
+    page.goto("http://localhost/ru/")
+    page.wait_for_selector("#status[role=alert]")
+    assert "empty: book/02.md" in page.locator("#status").inner_text()
+    assert not page.locator("#list .card").count()
 
 
 @pytest.mark.parametrize("failure", ["http", "network"])
@@ -1378,9 +1515,9 @@ def test_resume_keeps_the_page_and_loading_bars_in_place(index_page, width, dest
         start, abs=1
     )
     assert page.evaluate("barTop") == pytest.approx(bar, abs=1)
-    assert page.locator("#e-1-20").bounding_box()["y"] == pytest.approx(
-        68 if width == 375 else 76, abs=1
-    )
+    # Compare at CSS pixel precision: Chromium can settle at 69.03125px for 68px padding.
+    top = page.locator("#e-1-20").bounding_box()["y"]
+    assert round(top) == pytest.approx(68 if width == 375 else 76, abs=1)
 
 
 @pytest.mark.parametrize("destination", ["#e-1-20", ""])

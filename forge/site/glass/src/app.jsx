@@ -4,8 +4,7 @@ import { GlassProvider, Toaster } from './ui/index.js';
 import Index from './index.jsx';
 import Account from './account.jsx';
 
-// The root language selector redirects before rendering; leave its static
-// navigation intact if the browser delays or prevents that redirect.
+// Only locale pages replace the static chapter list with the interactive reader.
 const hub = window.__HTLB_LANG__ && document.getElementById('book');
 const container = hub || (window.__HTLB_ACCOUNT__ && document.querySelector('.account-header'));
 if (container) {
