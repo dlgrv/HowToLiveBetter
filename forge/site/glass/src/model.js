@@ -119,7 +119,8 @@ export function hrefOf(p){
   // ссылки на главы книги — переход к разделу на той же странице, а не уход на GitHub
   const ch = /^(?:\.\.\/)*(\d{2})-[^/]+\.md$/.exec(p);
   if (ch) return '#sec-' + Number(ch[1]);
-  return REPO_BLOB + p.replace(/^(\.\.?\/)+/, '').split('/').map(encodeURIComponent).join('/');
+  // Encode Unicode paths without turning query strings or fragments into filenames.
+  return new URL(REPO_BLOB + p.replace(/^(\.\.?\/)+/, '')).href;
 }
 
 export function linkProps(href){

@@ -18,6 +18,16 @@ test('other relative links stay on GitHub blob', () => {
   );
 });
 
+test('research links preserve fragments, query strings and existing escapes', () => {
+  const guide = new URL(hrefOf('../../docs/research/id/Panduan-Untuk-Indonesia.md#bab-12'));
+  assert.equal(guide.pathname, '/dlgrv/HowToLiveBetter/blob/main/docs/research/id/Panduan-Untuk-Indonesia.md');
+  assert.equal(guide.hash, '#bab-12');
+  const paper = new URL(hrefOf('../docs/研究%20notes.md?raw=1#part-2'));
+  assert.equal(decodeURIComponent(paper.pathname), '/dlgrv/HowToLiveBetter/blob/main/docs/研究 notes.md');
+  assert.equal(paper.search, '?raw=1');
+  assert.equal(paper.hash, '#part-2');
+});
+
 test('absolute and hash hrefs pass through', () => {
   for (const href of ['https://example.com/x', '#sec-10', 'mailto:a@b.c']) {
     assert.equal(hrefOf(href), href);

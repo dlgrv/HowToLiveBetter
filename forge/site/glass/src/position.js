@@ -95,7 +95,7 @@ function useChapterMarker(currentSection, loaded) {
   }, [currentSection, loaded]);
 }
 
-export function usePosition({ sections, matching, lang, state, compact, waiting }) {
+export function usePosition({ sections, matching, lang, state, compact, waiting, partial }) {
   const [currentSection, setCurrentSection] = useState('');
   const loaded = sections.length > 0 && !waiting;
   const key = `htlb-pos:${lang}`;
@@ -118,18 +118,25 @@ export function usePosition({ sections, matching, lang, state, compact, waiting 
   // Restore only when the book arrives, not on subsequent filter changes.
   useLayoutEffect(() => {
     if (!loaded) return;
-    if (!followHash()) {
+    function navigate() {
+      if (followHash()) return true;
+      if (!partial || !/^#(?:sec-\d+|e-\d+-\d+)$/.test(location.hash)) return false;
+      // A missing bookmark should reveal the warning, not an unrelated saved card.
+      scrollToEl(document.getElementById('status'));
+      return true;
+    }
+    if (!navigate()) {
       try {
         const id = sessionStorage.getItem(key);
         if (id) scrollToEl(document.getElementById(id));
       } catch {}
     }
-    window.addEventListener('hashchange', followHash);
+    window.addEventListener('hashchange', navigate);
     return () => {
       cancelAnchor?.();
-      window.removeEventListener('hashchange', followHash);
+      window.removeEventListener('hashchange', navigate);
     };
-  }, [loaded, key]);
+  }, [loaded, key, partial]);
 
   useLayoutEffect(() => {
     if (!loaded || selfcheck) return;

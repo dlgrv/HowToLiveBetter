@@ -2,7 +2,8 @@
 """Generate language pages under site/ from site/index.html + translate/langs.json.
 
 Layout (git):
-  site/index.html              language router / template
+  site/index.html              language selector / shared head
+  forge/site/reader.html       reader template and UI strings
   site/{lang}/index.html       generated locale pages
   site/assets/v2.css           copy of forge/v2.css (synced each run)
   site/assets/og/{lang}.png    OG images (make og)
@@ -11,7 +12,7 @@ Published Pages artifact flattens site/ to the host root and adds book/ + README
 beside it (see forge/site/pages_artifact.py). Locale pages use __HTLB_BASE__='../'
 so fetch paths resolve to that flat root.
 
-I18N prose lives in site/index.html; every langs.json code needs I18N.{code}:{…}.
+I18N prose lives in forge/site/reader.html; every langs.json code needs I18N.{code}:{…}.
 
 Run from repo root:  python3 forge/site/build_pages.py
 """
@@ -74,7 +75,6 @@ LANGS_BLOCK_RE = re.compile(
     r"<script>\s*/\* HTLB_LANGS_BEGIN \*/.*?/\* HTLB_LANGS_END \*/\s*</script>",
     re.DOTALL,
 )
-BOOTSTRAP_RE = re.compile(r"<script>/\* per-language override.*?</script>", re.DOTALL)
 
 
 def write(path: str, text: str) -> None:
@@ -150,10 +150,12 @@ def langs_script(payload) -> str:
 
 
 def i18n_block(src_html: str, lang: str) -> str:
-    """Slice the I18N.{lang}:{ ... } object body from index.html (brace-aware)."""
+    """Slice the I18N.{lang}:{ ... } object body from reader.html (brace-aware)."""
     start = re.search(rf"\n {lang}:\{{", src_html)
     if not start:
-        sys.exit(f"I18N block not found for lang={lang} (add I18N.{lang}:{{…}} in site/index.html)")
+        sys.exit(
+            f"I18N block not found for lang={lang} (add I18N.{lang}:{{…}} in forge/site/reader.html)"
+        )
     i = start.end()
     depth = 1
     while i < len(src_html) and depth:
@@ -225,11 +227,11 @@ def language_links(langs, routes, current):
     return '<div class="editions" dir="ltr">' + " ".join(links) + "</div>"
 
 
-def hub_content(page, langs, lang, router=False):
+def hub_content(page, langs, lang):
     code = lang["code"]
     block = i18n_block(page, code)
     routes = {entry["code"]: f"/{entry['code']}/" for entry in langs}
-    languages = language_links(langs, routes, None if router else code)
+    languages = language_links(langs, routes, code)
     label = esc_attr(i18n_str(block, "ddTitle"))
     summary = (
         f'<summary title="{label}" aria-label="{label}">'
@@ -266,7 +268,7 @@ def hub_content(page, langs, lang, router=False):
     ):
         page, count = re.subn(pattern, lambda _, html=content: html, page, flags=re.DOTALL)
         if count != 1:
-            sys.exit(f"site/index.html: expected one match for {pattern}")
+            sys.exit(f"reader.html: expected one match for {pattern}")
     return page
 
 
@@ -283,7 +285,7 @@ def apply_lang_head(html: str, src_for_i18n: str, lang_meta: dict, path_suffix: 
         title = f"HowToLiveBetter · {i18n_str(block, 'ddTitle')}"
         meta_desc = "Choose a language to read the full guide to health, safety, money and personal freedom. Browse the chapters or search by cost, benefit and evidence."
     keywords = i18n_str(block, "keywords")
-    author = i18n_str(block, "author")
+    author = i18n_str(block, "author") if path_suffix else "HowToLiveBetter"
     html_lang = lang_meta["htmlLang"] or i18n_str(block, "htmlLang")
     about = i18n_about(block)
     page_url = f"{HOST}/{path_suffix}"
@@ -308,8 +310,9 @@ def apply_lang_head(html: str, src_for_i18n: str, lang_meta: dict, path_suffix: 
     html = OGURL_RE.sub(f'<meta property="og:url" content="{page_url}">', html, count=1)
     html = OGIMG_RE.sub(f'<meta property="og:image" content="{og}">', html, count=1)
     html = TWIMG_RE.sub(f'<meta name="twitter:image" content="{og}">', html, count=1)
+    site_name = title if path_suffix else "HowToLiveBetter"
     html = OG_PROP_RE["og:site_name"].sub(
-        f'<meta property="og:site_name" content="{esc_attr(title)}">', html, count=1
+        f'<meta property="og:site_name" content="{esc_attr(site_name)}">', html, count=1
     )
     html = OG_PROP_RE["og:locale"].sub(
         f'<meta property="og:locale" content="{locale}">', html, count=1
@@ -365,6 +368,14 @@ def apply_lang_head(html: str, src_for_i18n: str, lang_meta: dict, path_suffix: 
             },
         ],
     }
+    if not path_suffix:
+        ld = {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "HowToLiveBetter",
+            "url": page_url,
+            "description": meta_desc,
+        }
     ld_html = f'<script type="application/ld+json">\n{json.dumps(ld, ensure_ascii=False, indent=1)}\n</script>'
     html, n = LD_RE.subn(ld_html, html, count=1)
     if n != 1:
@@ -385,19 +396,16 @@ def inject_root(src: str, langs, primary: str) -> str:
     return TWIMG_RE.sub(f'<meta name="twitter:image" content="{og}">', src, count=1)
 
 
-def build_locale_page(src: str, bootstrap_tpl: str, v2css: str, lang_meta: dict) -> str:
+def build_locale_page(src: str, v2css: str, lang_meta: dict) -> str:
     lang = lang_meta["code"]
     page = src.replace(
-        bootstrap_tpl,
+        "<!-- locale -->",
         f"<script>window.__HTLB_LANG__='{lang}';window.__HTLB_BASE__='../';</script>",
     )
-    # Locale pages live in site/{lang}/; content is fetched from the flat Pages root.
-    page = page.replace('href="README', 'href="../README').replace('href="book/', 'href="../book/')
-    page = page.replace('src="assets/interactive.js', 'src="../assets/interactive.js')
     # Locale pages inline the same stylesheet that the router links to.
     page, count = STYLESHEET_V2_RE.subn(lambda _: "<style>\n" + v2css + "\n</style>\n", page)
     if count != 1:
-        sys.exit("site/index.html: expected one assets/v2.css link")
+        sys.exit("reader.html: expected one assets/v2.css link")
     return apply_lang_head(page, src, lang_meta, lang + "/")
 
 
@@ -429,17 +437,11 @@ def main() -> int:
     sync_account_init()
 
     src = open(INDEX_PATH, encoding="utf-8").read()
-    m = BOOTSTRAP_RE.search(src)
-    if not m:
-        print(
-            "WARNING: bootstrap placeholder not found — skipping per-language pages",
-            file=sys.stderr,
-        )
-        return 0
-    bootstrap_tpl = m.group(0)
-
+    reader = Path(__file__).with_name("reader.html").read_text(encoding="utf-8")
+    if reader.count("<!-- locale -->") != 1:
+        sys.exit("reader.html: expected one locale marker")
     for code in codes:
-        i18n_block(src, code)
+        i18n_block(reader, code)
 
     src = inject_root(src, langs, primary)
     routes = {code: f"/{code}/" for code in codes}
@@ -447,12 +449,20 @@ def main() -> int:
         r'^<link rel="alternate" hreflang="[^"\n]+" href="[^"\n]+">\n', "", src, flags=re.MULTILINE
     )
     src = CANON_RE.sub(lambda m: m[0] + "\n" + alternates(routes, "/"), src, count=1)
-    src = apply_lang_head(src, src, meta[primary], "")
-    src = hub_content(src, langs, meta[primary], router=True)
+    src = apply_lang_head(src, reader, meta[primary], "")
+    src, count = re.subn(
+        r'<div class="editions" dir="ltr">.*?</div>',
+        lambda _: language_links(langs, routes, None),
+        src,
+        flags=re.DOTALL,
+    )
+    if count != 1 or src.count("<!-- selector -->") != 1:
+        sys.exit("site/index.html: expected one selector and edition list")
     write(INDEX_PATH, src)
 
+    template = src.split("<!-- selector -->")[0] + reader
     for lang in codes:
-        page = build_locale_page(src, bootstrap_tpl, v2css, meta[lang])
+        page = build_locale_page(template, v2css, meta[lang])
         page = hub_content(page, langs, meta[lang])
         write(os.path.join(SITE, lang, "index.html"), page)
 

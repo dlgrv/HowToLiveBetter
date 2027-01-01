@@ -40,6 +40,18 @@ def test_hubs_offer_real_localized_navigation_without_script():
     versions = {lang["code"]: f"/{lang['code']}/" for lang in langs}
     root = (ROOT / "site/index.html").read_text(encoding="utf-8")
     check_head(root, "/", versions, "/")
+    nav = root.split("<nav ")[1].split("</nav>")[0]
+    assert dict(re.findall(r'hreflang="([^"]+)" href="([^"]+)"', nav)) == versions
+    assert "<h1>HowToLiveBetter</h1>" in root
+    for token in (
+        'id="book"',
+        'id="f-sec"',
+        "app.min.js",
+        "interactive.js",
+        "SearchAction",
+        '"Book"',
+    ):
+        assert token not in root
     for lang in langs:
         code = lang["code"]
         html = (ROOT / "site" / code / "index.html").read_text(encoding="utf-8")
@@ -78,10 +90,15 @@ def test_staged_book_has_only_locale_routes_and_all_sources(tmp_path, monkeypatc
         assert (assets / asset).stat().st_size > 0
     langs = {lang["code"]: lang for lang in load_langs()}
     assert not (assets / "reading.js").exists()
-    assert (out / "index.html").is_file()
+    assert (out / "index.html").read_bytes() == (ROOT / "site/index.html").read_bytes()
+    assert not (out / "reader.html").exists()
     for code, lang in langs.items():
         html = (out / code / "index.html").read_text(encoding="utf-8")
         assert "/chapters/" not in html
+        assert f"window.__HTLB_LANG__='{code}';window.__HTLB_BASE__='../';" in html
+        assert "<!-- locale -->" not in html
+        assert html.count("partialLoad:") == len(langs)
+        assert '"@type": "Book"' in html
         assert f'<html lang="{lang["htmlLang"]}"' in html
         assert ('dir="rtl"' in html.split("<head>")[0]) == (code == "ar")
         assert (out / lang["readme"]).is_file()

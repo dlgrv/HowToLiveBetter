@@ -63,7 +63,7 @@ test('sidebar exposes all localized situation chips', () => {
 });
 
 test('every locale page carries situation strings', () => {
-  for (const dir of ['', 'en/', 'ru/', 'zh/', 'es/', 'pt/', 'ar/', 'id/']) {
+  for (const dir of ['en/', 'ru/', 'zh/', 'es/', 'pt/', 'ar/', 'id/']) {
     const html = readFileSync(new URL(`../${dir}index.html`, import.meta.url), 'utf8');
     for (const key of ['sitH:', 'sitFree:', 'sitD30:', 'sit35:', 'sit60:', 'sitS:']) {
       const n = (html.match(new RegExp(`\\b${key}`, 'g')) || []).length;

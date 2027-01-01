@@ -11,11 +11,11 @@ index_page = test_index_browser.index_page
 SITE = Path(__file__).resolve().parents[3] / "site"
 
 
-@pytest.mark.parametrize(("path", "base"), [("index.html", ""), ("en/index.html", "../")])
-def test_service_loaded_before_react_book(path, base):
-    html = (SITE / path).read_text(encoding="utf-8")
+@pytest.mark.parametrize("lang", ["en", "ru", "zh", "es", "pt", "ar", "id"])
+def test_service_loaded_before_react_book(lang):
+    html = (SITE / lang / "index.html").read_text(encoding="utf-8")
     config = html.index("__HTLB_API__")
-    service = html.index(f'src="{base}assets/interactive.js')
+    service = html.index('src="../assets/interactive.js')
     app = html.index('src="/assets/app.min.js')
     assert config < service < app
     assert "window.CARDS" not in html

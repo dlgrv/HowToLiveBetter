@@ -106,7 +106,7 @@ O texto tenta falar de forma direta, mas citar pesquisa exige alguns termos esta
 35. [Grandes desastres: até que ponto vale a pena se preparar?](book/pt/35-Grandes-desastres.md)
 Textos longos: [Kit de emergência doméstico](docs/research/pt/Home-Emergency-Kit.md), [Quais licenças uma plataforma precisa](docs/research/pt/What-Licenses-A-Platform-Needs.md), [Vale a pena casar](docs/research/pt/Is-Marriage-Worth-It.md), [Devo parar para ajudar um estranho](docs/research/pt/Should-You-Stop-To-Help-A-Stranger.md), e três checklists por tempo: [Depois de uma demissão](docs/research/pt/After-A-Layoff-What-To-Do-First.md), [Coisas a resolver no parto](docs/research/pt/Things-To-Handle-Around-Childbirth.md) e [Logo após diagnóstico de doença crônica](docs/research/pt/Right-After-A-Chronic-Disease-Diagnosis.md). O rastro de verificação das fontes está em [docs/核实记录](docs/research/核实记录/).
 
-`site/index.html` é o modelo da busca online; `make web-build` gera páginas em `site/{en,ru,es,zh,pt}/`. Localmente: `make serve` e abra http://127.0.0.1:8000/pt/.
+`site/index.html` é o seletor de idioma. `make web-build` gera as páginas em `site/{lang}/` a partir do cabeçalho comum e de `forge/site/reader.html`. Localmente: `make serve` e abra http://127.0.0.1:8000/pt/.
 
 ## O livro em si
 

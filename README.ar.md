@@ -226,7 +226,7 @@
 
 داخل كل قسم ترتب العناصر من الأعلى إلى الأدنى قيمة مقابل المال. عناوين الأقسام مثل لا تمت مبكرا أو لا تهدر الوقت تسمي النتيجة التي يحاول القسم منعها؛ وهل العنصر أمر أو نهي فيقرره عنوان العنصر. قراءات مطولة: [عدة الطوارئ المنزلية (قراءة مطولة)](docs/research/ar/Home-Emergency-Kit.md)، و[ما التراخيص التي تحتاجها المنصة (قراءة مطولة)](docs/research/ar/What-Licenses-A-Platform-Needs.md)، و[هل الزواج يستحق (قراءة مطولة)](docs/research/ar/Is-Marriage-Worth-It.md)، و[هل تتوقف لمساعدة غريب (قراءة مطولة)](docs/research/ar/Should-You-Stop-To-Help-A-Stranger.md). وسجل التحقق لكل مصدر مستشهد به في [docs/核实记录](docs/research/核实记录/).
 
-`site/index.html` هو قالب صفحة البحث عبر الإنترنت؛ ويكتب `make web-build` صفحات اللغات تحت `site/{en,ru,es,zh}/`. تقرأ البيانات من `README*.md` الجذرية ومن `book/` (تنسخ بجانب الموقع في مصنوع Pages). ينشر GitHub Pages عبر Actions (`.github/workflows/pages.yml`)، وفي إعدادات المستودع ثم Pages اضبط المصدر على **GitHub Actions**. محليا: شغل `make serve` ثم افتح [http://127.0.0.1:8000/ar/](http://127.0.0.1:8000/ar/).
+`site/index.html` هي صفحة اختيار اللغة. ينشئ `make web-build` صفحات `site/{lang}/` من الترويسة المشتركة والقالب `forge/site/reader.html`. تقرأ البيانات من `README*.md` الجذرية ومن `book/` (تنسخ بجانب الموقع في مصنوع Pages). [يُنشر الكتاب على الخادم الافتراضي](docs/pipeline/deploy-book-api.md)، ويقتصر دور GitHub Pages على إعادة التوجيه إليه. محليا: شغل `make serve` ثم افتح [http://127.0.0.1:8000/ar/](http://127.0.0.1:8000/ar/).
 
 ## الكتاب نفسه
 

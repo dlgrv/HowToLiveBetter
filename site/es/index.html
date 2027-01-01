@@ -3,39 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>window.__HTLB_LANG__='es';window.__HTLB_BASE__='../';</script>
 <script>
 /* HTLB_LANGS_BEGIN */
 window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"en","shortLabels":{"en":"EN","ru":"РУ","zh":"中","es":"ES","pt":"PT","ar":"ع","id":"ID"},"menuLabels":{"en":"English","ru":"Русский","zh":"中文","es":"Español","pt":"Português","ar":"العربية","id":"Bahasa Indonesia"},"readmes":{"en":"README.md","ru":"README.ru.md","zh":"README.zh.md","es":"README.es.md","pt":"README.pt.md","ar":"README.ar.md","id":"README.id.md"},"ogLocales":{"en":"en_US","ru":"ru_RU","zh":"zh_CN","es":"es_419","pt":"pt_BR","ar":"ar_SA","id":"id_ID"},"inLanguages":{"en":"en","ru":"ru","zh":"zh-CN","es":"es-419","pt":"pt-BR","ar":"ar","id":"id"}};
 /* HTLB_LANGS_END */
-</script>
-<script>
-/* Route only the language selector; locale pages already have their language. */
-(function(){
-  if (window.__HTLB_LANG__) return;
-  try {
-    var L = window.__HTLB_LANGS__ || {codes:['en'], primary:'en'};
-    var codes = L.codes || ['en'];
-    var primary = L.primary || 'en';
-    var segs = location.pathname.replace(/\/+$/,'').split('/').filter(Boolean);
-    if (segs.length && segs[segs.length-1] === 'index.html') segs.pop();
-    var last = segs[segs.length-1] || '';
-    if (codes.includes(last)) return;
-    var p = new URLSearchParams(location.search);
-    var saved;
-    try { saved = localStorage.getItem('htlb-lang'); } catch {}
-    var nav = (navigator.language || '').toLowerCase();
-    var sys = null;
-    var sorted = codes.slice().sort(function(a,b){ return b.length - a.length; });
-    for (var i = 0; i < sorted.length; i++) {
-      if (nav.startsWith(sorted[i])) { sys = sorted[i]; break; }
-    }
-    var lang = p.get('lang') || saved || sys || primary;
-    if (codes.indexOf(lang) < 0) lang = primary;
-    var prefix = segs.length ? '/' + segs.join('/') + '/' : '/';
-    location.replace(prefix + lang + '/' + location.search + location.hash);
-  } catch (e) {}
-})();
 </script>
 <title>Guía de la vida al mejor precio</title>
 <meta name="description" content="Guía ordenada por relación valor-precio: 786 recomendaciones — salud y longevidad, primeros auxilios, dinero, protección contra fraudes, límites legales, trabajo, familia. Cada una indica costo, beneficio, nivel de evidencia y fuente primaria; filtra por dinero, tiempo y voluntad.">
@@ -123,6 +94,7 @@ window.__HTLB_LANGS__={"codes":["en","ru","zh","es","pt","ar","id"],"primary":"e
   try { if (localStorage.getItem('htlb-compact') === '1') root.classList.add('compact'); } catch (e) {}
 })();
 </script>
+<script>window.__HTLB_LANG__='es';window.__HTLB_BASE__='../';</script>
 <script>
 if (window.__HTLB_LANG__){
   let resume = /^#(?:e|sec)-/.test(location.hash);
@@ -769,12 +741,12 @@ h1,h2,h3{text-wrap:wrap}
   <script>
     {
       const shell = document.currentScript.parentElement;
-      shell.dataset.starting = window.__HTLB_LANG__ ? 'locale' : 'router';
+      shell.dataset.starting = 'locale';
       document.addEventListener('DOMContentLoaded', () => { delete shell.dataset.starting; });
     }
   </script>
   <style>
-    #book[data-starting=router],#book[data-starting] :is(.nav,#sidebar,.foot-legal){display:none}
+    #book[data-starting] :is(.nav,#sidebar,.foot-legal){display:none}
     #book:not([data-starting]){display:flex;flex-direction:column;--column-shift:0px;--side-w:0px}
     .resuming #book:not([data-starting]) .doc-head{visibility:visible}
     #book .skel{display:none}
@@ -867,7 +839,6 @@ h1,h2,h3{text-wrap:wrap}
 </main>
 </div>
 <script>
-window.__HTLB_LANG__ ||= window.__HTLB_LANGS__.primary;
 window.I18N = {
  ru:{ htmlLang:'ru', title:'Пособие по выгодной жизни', search:'Поиск по рекомендациям', searchShort:'Поиск',
    docHead:'Каждая рекомендация отвечает на два вопроса: чем рискуешь — и что получаешь.',
@@ -899,6 +870,7 @@ window.I18N = {
    willL2:{'否':'Без силы воли','些':'Немного усилий','是':'Серьёзные усилия'},
    ratioFull:'Выгода/затраты: ', gradeFull:'Доказательность: ',
    errFile:'Страница открывается только по http. Запустите в каталоге репозитория <code>python -m http.server</code> и откройте <code>http://localhost:8000/</code>, либо используйте адрес GitHub Pages.',
+   partialLoad:'Не удалось загрузить некоторые главы. Обновите страницу, чтобы попробовать ещё раз.',
    errLoad:(m)=>`Не удалось загрузить текст (${m}). Проверьте, что README и каталог book/ лежат рядом с index.html.`,
    cap:true,
    allSections:'Разделы',
@@ -939,6 +911,7 @@ window.I18N = {
    willL2:{'否':'No willpower','些':'A little effort','是':'Serious effort'},
    ratioFull:'Benefit/costs: ', gradeFull:'Evidence: ',
    errFile:'This page only opens over http. Run <code>python -m http.server</code> in the repository directory and open <code>http://localhost:8000/</code>, or use the GitHub Pages address.',
+   partialLoad:'Some chapters could not be loaded. Reload the page to try again.',
    errLoad:(m)=>`Failed to load the text (${m}). Make sure the README and the book/ directory sit next to index.html.`,
    cap:true,
    allSections:'Sections',
@@ -979,6 +952,7 @@ window.I18N = {
    willL2:{'否':'Sin esfuerzo','些':'Un poco de esfuerzo','是':'Esfuerzo serio'},
    ratioFull:'Beneficio/costos: ', gradeFull:'Evidencia: ',
    errFile:'Esta página solo se abre por http. Ejecuta <code>python -m http.server</code> en el directorio del repositorio y abre <code>http://localhost:8000/</code>, o usa la dirección de GitHub Pages.',
+   partialLoad:'No se pudieron cargar algunos capítulos. Recarga la página para volver a intentarlo.',
    errLoad:(m)=>`No se pudo cargar el texto (${m}). Asegúrate de que el README y el directorio book/ estén junto a index.html.`,
    cap:true,
    allSections:'Secciones',
@@ -1019,6 +993,7 @@ window.I18N = {
    willL2:{'否':'Sem esforço','些':'Um pouco de esforço','是':'Esforço sério'},
    ratioFull:'Benefício/custos: ', gradeFull:'Evidência: ',
    errFile:'Esta página só abre por http. Execute <code>python -m http.server</code> no diretório do repositório e abra <code>http://localhost:8000/</code>, ou use o endereço do GitHub Pages.',
+   partialLoad:'Não foi possível carregar alguns capítulos. Recarregue a página para tentar novamente.',
    errLoad:(m)=>`Não foi possível carregar o texto (${m}). Confira se o README e o diretório book/ estão ao lado de index.html.`,
    cap:true,
    allSections:'Seções',
@@ -1059,6 +1034,7 @@ window.I18N = {
    willL2:{'否':'Tidak perlu usaha ekstra','些':'Sedikit usaha','是':'Usaha besar'},
    ratioFull:'Manfaat/biaya: ', gradeFull:'Tingkat bukti: ',
    errFile:'Buka halaman ini melalui http. Jalankan <code>python -m http.server</code> di folder repo lalu buka <code>http://localhost:8000/</code>, atau gunakan GitHub Pages.',
+   partialLoad:'Beberapa bab gagal dimuat. Muat ulang halaman untuk mencoba lagi.',
    errLoad:(m)=>`Gagal memuat isi (${m}). Pastikan README dan folder book/ ada di samping index.html.`,
    cap:true, allSections:'Semua bab',
    readmeHref:'README.id.md', readmeTitle:'Buka README bahasa Indonesia',
@@ -1099,6 +1075,7 @@ window.I18N = {
    willL2:{'否':'دون إرادة','些':'بعض الجهد','是':'جهد كبير'},
    ratioFull:'الفائدة/التكلفة: ', gradeFull:'الدليل: ',
    errFile:'هذه الصفحة لا تفتح إلا عبر http. نفّذ <code>python -m http.server</code> في مجلد المستودع وافتح <code>http://localhost:8000/</code>، أو استخدم عنوان GitHub Pages.',
+   partialLoad:'تعذّر تحميل بعض الفصول. أعد تحميل الصفحة للمحاولة مجددًا.',
    errLoad:(m)=>`تعذّر تحميل النص (${m}). تأكد من وجود README ومجلد book/ بجانب index.html.`,
    cap:false,
    allSections:'الأقسام',
@@ -1140,6 +1117,7 @@ window.I18N = {
    willL2:{'否':'不需要毅力','些':'一点毅力','是':'明显毅力'},
    ratioFull:'性价比: ', gradeFull:'证据: ',
    errFile:'本页只能通过 http 打开。请在仓库目录运行 <code>python -m http.server</code> 并访问 <code>http://localhost:8000/</code>，或使用 GitHub Pages 地址。',
+   partialLoad:'部分章节加载失败，请刷新页面重试。',
    errLoad:(m)=>`正文载入失败（${m}）。请确认 README 与 book/ 目录就在 index.html 旁边。`,
    cap:false,
    allSections:'小节',
@@ -1154,6 +1132,6 @@ window.I18N = {
 </script>
 <script>window.__HTLB_API__=window.__HTLB_API__||'https://api.dlgrv.com/api/htlb/v1';window.__HTLB_PB__=window.__HTLB_PB__||'https://api.dlgrv.com';</script>
 <script src="../assets/interactive.js?v=8"></script>
-<script type="module" src="/assets/app.min.js?v=12"></script>
+<script type="module" src="/assets/app.min.js?v=13"></script>
 </body>
 </html>

@@ -86,7 +86,7 @@ test('React wires the sidebar, mode, exit and answer controls', () => {
 
 test('all locale pages carry all self-check strings', () => {
   const keys = ['scStart', 'scExit', 'scYes', 'scNo', 'scBack', 'scResultsH', 'scTopH', 'scRestart', 'scOf', 'scNote'];
-  for (const dir of ['', 'en/', 'ru/', 'zh/', 'es/', 'pt/', 'ar/', 'id/']) {
+  for (const dir of ['en/', 'ru/', 'zh/', 'es/', 'pt/', 'ar/', 'id/']) {
     const html = read(`../${dir}index.html`);
     for (const key of keys) {
       assert.equal(html.match(new RegExp(`\\b${key}:`, 'g'))?.length, 7, `${dir}index.html: ${key}`);
